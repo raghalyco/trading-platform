@@ -5,7 +5,7 @@ For each symbol in STOCK_FOR_DAY_UNIVERSE (Nifty 50/100):
   1. Build historical BUY signals with vectorized Smart Money gates
   2. Simulate trades with the shared backtest engine (next-open entry,
      TARGET_MAX_PCT / time-stop / optional stop-loss)
-  3. Return the same summary + trade-log shape as /api/backtest
+  3. Return the same summary + trade-log shape as backtest.py's summarize()
 """
 from __future__ import annotations
 

@@ -1,0 +1,52 @@
+[stage2] downloaded 40/150
+[stage2] downloaded 80/150
+[stage2] downloaded 120/150
+[stage2] downloaded 150/150
+    symbol                                  status    close  pct_of_52w_high  thrust_pct  pullback_pct    pattern  entry     sl  target_1to4
+PHOENIXLTD                                   SETUP  2253.00            87.85       53.32         14.54 Inside Bar 2253.0 2192.1       2496.6
+KALYANKJIL WATCH (pullback ok, waiting inside bar)   677.50            92.89      123.92         15.40               NaN    NaN          NaN
+  DIVISLAB   WATCH (thrust done, shallow pullback) 12841.00            99.34      101.21          2.13               NaN    NaN          NaN
+LAURUSLABS   WATCH (thrust done, shallow pullback)  2592.00            99.70       93.69          6.50               NaN    NaN          NaN
+     PAYTM WATCH (pullback ok, waiting inside bar)  1745.00            89.03       93.29         15.09               NaN    NaN          NaN
+    MEESHO   WATCH (thrust done, shallow pullback)   268.70            97.52       71.64          7.26 Inside Bar    NaN    NaN          NaN
+   COFORGE   WATCH (thrust done, shallow pullback)  2122.00            97.09       61.53         10.98               NaN    NaN          NaN
+       MCX   WATCH (thrust done, shallow pullback)  4112.30            99.81       60.99          1.87               NaN    NaN          NaN
+     LODHA WATCH (pullback ok, waiting inside bar)  1244.00            92.82       58.60         30.08               NaN    NaN          NaN
+  LENSKART   WATCH (thrust done, shallow pullback)   720.00            94.40       58.20          8.80               NaN    NaN          NaN
+MOTILALOFS   WATCH (thrust done, shallow pullback)  1240.70            97.10       57.32          7.12               NaN    NaN          NaN
+       PNB   WATCH (thrust done, shallow pullback)   149.10            95.28       56.85          7.51               NaN    NaN          NaN
+  BOSCHLTD   WATCH (thrust done, shallow pullback) 53995.00            99.27       53.12          2.46 Inside Bar    NaN    NaN          NaN
+PERSISTENT   WATCH (thrust done, shallow pullback)  6160.00            94.01       52.29          5.29 Inside Bar    NaN    NaN          NaN
+       DLF   WATCH (thrust done, shallow pullback)   799.00            97.92       48.74          5.60               NaN    NaN          NaN
+    NAUKRI WATCH (pullback ok, waiting inside bar)  1207.40            87.02       47.02         18.16               NaN    NaN          NaN
+  INDHOTEL   WATCH (thrust done, shallow pullback)   905.85            97.85       46.44          5.17               NaN    NaN          NaN
+  GLENMARK   WATCH (thrust done, shallow pullback)  3015.60            99.16       44.88          4.63               NaN    NaN          NaN
+  PRESTIGE   WATCH (thrust done, shallow pullback)  1810.00            95.67       44.49          8.98               NaN    NaN          NaN
+ UNIONBANK   WATCH (thrust done, shallow pullback)   208.97            95.11       43.14          7.13               NaN    NaN          NaN
+     NYKAA   WATCH (thrust done, shallow pullback)   355.05            96.26       43.08          3.89               NaN    NaN          NaN
+  TVSMOTOR   WATCH (thrust done, shallow pullback)  4375.00            94.37       41.97          7.21               NaN    NaN          NaN
+    RADICO   WATCH (thrust done, shallow pullback)  4599.60            95.65       41.32          5.75               NaN    NaN          NaN
+  MAHABANK   WATCH (thrust done, shallow pullback)    99.99            98.59       39.37          4.33               NaN    NaN          NaN
+ BANKINDIA   WATCH (thrust done, shallow pullback)   168.59            97.61       37.50          5.71               NaN    NaN          NaN
+AUROPHARMA   WATCH (thrust done, shallow pullback)  1901.60            99.95       37.30          1.88               NaN    NaN          NaN
+     GROWW   WATCH (thrust done, shallow pullback)   241.09            99.47       36.55          6.04               NaN    NaN          NaN
+ SOLARINDS WATCH (pullback ok, waiting inside bar) 20040.00            88.28       34.94         21.98               NaN    NaN          NaN
+BAJAJHLDNG   WATCH (thrust done, shallow pullback) 12015.00            93.15       33.81          8.68               NaN    NaN          NaN
+FEDERALBNK   WATCH (thrust done, shallow pullback)   355.90            94.14       33.76          9.51 Inside Bar    NaN    NaN          NaN
+       HAL   WATCH (thrust done, shallow pullback)  5452.00            98.97       33.04          1.57 Inside Bar    NaN    NaN          NaN
+BANKBARODA                                 STAGE 2   289.00            91.66       29.75          6.03               NaN    NaN          NaN
+BLUESTARCO                                 STAGE 2  1763.00            87.29       29.15          7.28 Inside Bar    NaN    NaN          NaN
+ LICHSGFIN                                 STAGE 2   604.00            96.52       28.98          6.96               NaN    NaN          NaN
+HEROMOTOCO                                 STAGE 2  5413.00            88.17       28.96         18.73               NaN    NaN          NaN
+ ABCAPITAL                                 STAGE 2   421.00            97.75       28.64         22.35               NaN    NaN          NaN
+ MOTHERSON                                 STAGE 2   163.32            94.26       26.96         15.01               NaN    NaN          NaN
+      BHEL                                 STAGE 2   437.50            94.29       26.63         18.60               NaN    NaN          NaN
+   MANKIND                                 STAGE 2  2750.00            99.13       26.32          1.50               NaN    NaN          NaN
+   INDIANB                                 STAGE 2   913.40            93.20       25.38          6.79               NaN    NaN          NaN
+  LGEINDIA                                 STAGE 2  1755.80            95.63       25.29          8.93               NaN    NaN          NaN
+    MARICO                                 STAGE 2   929.75            98.59       24.60          2.06               NaN    NaN          NaN
+ ZYDUSLIFE                                 STAGE 2  1188.00            93.79       20.86          9.04               NaN    NaN          NaN
+      GAIL                                 STAGE 2   192.28            99.99       19.66          4.15               NaN    NaN          NaN
+
+Nifty 200 ex-Nifty50: scanned 150/150, 44 pass Stage 2, 1 setups, 30 watch.
+Saved to C:\Users\LENOVO\code\trading-platform\scanner\results

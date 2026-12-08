@@ -190,20 +190,6 @@ TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
 
 # ---------------------------------------------------------------------------
-# Intraday live monitor — opening-range breakout + volume surge + VWAP
-# ---------------------------------------------------------------------------
-INTRADAY_MARKET_OPEN = "09:15"
-INTRADAY_MARKET_CLOSE = "15:30"
-INTRADAY_OPENING_RANGE_MINUTES = 15      # first N minutes define the opening range
-INTRADAY_VOLUME_SURGE_MULTIPLIER = 2.0   # current minute's volume vs opening-range avg minute volume
-INTRADAY_SHORTLIST_MAX = 100             # cap on how many symbols to stream live (bandwidth/sanity)
-# Move-size target is informational only (shown in the alert) — this module
-# alerts on the setup, it does not manage an exit; 3-5% / 8% are just the
-# language used in the alert message.
-INTRADAY_MOVE_TARGET_LOW_PCT = 3.0
-INTRADAY_MOVE_TARGET_HIGH_PCT = 5.0
-
-# ---------------------------------------------------------------------------
 # Smart Money pipeline — top trending sectors → sector leaders → Pine-style
 # multi-TF / structure / momentum / volume / breakout signal → Telegram
 # ---------------------------------------------------------------------------
@@ -221,7 +207,6 @@ SMART_MONEY_BREAKOUT_PERIOD = 5
 SMART_MONEY_PRE_MOMENTUM_FACTOR = 0.5     # Pine pre_momentum_factor_base for READY
 SMART_MONEY_STRUCTURE_LOOKBACK = 3        # CHoCH/BOS lookback for structure labels
 SMART_MONEY_REQUIRE_STRUCTURE = False     # Pine: BUY/SELL gates do not require CHoCH/BOS
-SMART_MONEY_DAILY_DOWNTREND_EMA = 50      # intraday SELL backtest hard gate: daily close < this EMA
 SMART_MONEY_SHOW_GET_READY = True         # surface READY when near full signal (Pine get_ready)
 SMART_MONEY_HTF_INTERVAL = "15minute"     # higher-TF trend filter
 SMART_MONEY_LTF_INTERVAL = "5minute"      # lower-TF alignment filter
@@ -238,7 +223,6 @@ STOCK_FOR_DAY_BACKTEST_MONTHS = 3         # success-rate window for Stock for da
 STOCK_FOR_DAY_INCLUDE_SELL = True         # show Pine-style SELL labels alongside BUY
 
 # Previous Support Bounce — trendlines, bottoms, wedges, triangles, flags, cup&handle
-SUPPORT_BOUNCE_UNIVERSE = "nifty100"      # "nifty50" | "nifty100" | "nifty200" | "nifty500"
 SUPPORT_BOUNCE_LOOKBACK_DAYS = 400        # need multi-month swing history (chart-style)
 SUPPORT_BOUNCE_PIVOT_LENGTH = 5           # short swing pivot
 SUPPORT_BOUNCE_MAJOR_PIVOT_LENGTH = 12    # major swing lows for trendlines
@@ -300,41 +284,8 @@ SUPPORT_BOUNCE_PROXIMITY_PENALTY_MULT = 2.5    # score points lost per % away fr
 SUPPORT_BOUNCE_REQUIRE_NON_BEARISH_TREND = True  # hard-gate out htf_trend == bearish (-1)
 
 # ---------------------------------------------------------------------------
-# Swing Trade (Weekly) — resistance breakout (descending trendline or
-# horizontal box) confirmed by a volume spike, mirrors Previous Support
-# Bounce's trendline/horizontal detection but flipped to breakout-above and
-# run on weekly candles instead of daily.
-# ---------------------------------------------------------------------------
-SWING_TRADE_UNIVERSE = "nifty200"         # "nifty50" | "nifty100" | "nifty200" | "nifty500"
-SWING_TRADE_LOOKBACK_DAYS = 750           # ~3y daily -> enough weekly bars for long bases
-SWING_TRADE_PIVOT_LENGTH = 3              # weekly swing pivot (bars each side)
-SWING_TRADE_MAJOR_PIVOT_LENGTH = 6
-SWING_TRADE_MIN_TREND_SEP = 8             # min weeks between trendline anchors
-SWING_TRADE_MAX_PIVOTS_FOR_LINE = 8       # recent swing highs considered for trendlines
-SWING_TRADE_MIN_HORIZONTAL_TOUCHES = 2
-SWING_TRADE_TOUCH_PCT = 2.5               # % band around resistance / trendline
-SWING_TRADE_ATR_TOUCH_MULT = 0.6          # also allow ATR-scaled touch band
-SWING_TRADE_BREAKOUT_LOOKBACK_WEEKS = 6   # recent weekly bars scanned for a breakout candle
-SWING_TRADE_VOLUME_SMA_WEEKS = 20
-SWING_TRADE_VOLUME_MULT = 2.0             # breakout week volume >= this x the SMA (hard gate)
-SWING_TRADE_BREAKOUT_BUFFER_PCT = 0.5     # close must clear resistance by this % to count
-SWING_TRADE_RETEST_MAX_WEEKS = 6          # re-test must land within N weeks of the breakout
-SWING_TRADE_RETEST_BAND_PCT = 3.0         # % band around old resistance for a re-test
-SWING_TRADE_TRIGGER_MAX_WEEKS = 8         # recency cap — stale breakouts drop off the list
-SWING_TRADE_EMA_FAST = 10                 # informational only, never gates a result
-SWING_TRADE_EMA_SLOW = 20
-SWING_TRADE_SL_ATR_MULT = 1.5             # stop distance = weekly ATR(14) * mult
-SWING_TRADE_TP_ATR_MULT = 3.0             # target distance = weekly ATR(14) * mult
-SWING_TRADE_MIN_SCORE = 45                # soft quality-score floor (0-100) — CANDIDATE/TRIGGERED
-SWING_TRADE_WATCH_BAND_PCT = 6.0          # % below (or just at) resistance still counted as "pressing"
-SWING_TRADE_MIN_SCORE_WATCHING = 25       # lower floor — WATCHING rows have no breakout/volume bonus yet
-SWING_TRADE_MAX_EXTENSION_PCT = 15.0      # drop TRIGGERED rows already this far past the breakout high
-SWING_TRADE_SEND_TELEGRAM = True
-
-# ---------------------------------------------------------------------------
 # My Trades tracking — whether scanners auto-add every signal they produce
-# (darvax breakouts, support_bounce BUYs, swing_trade TRIGGERED rows, stock
-# for day BUYs) to My Trades, versus only tracking what you explicitly click
+# (darvax breakouts, episodic pivot triggers, stock for day BUYs) to My Trades, versus only tracking what you explicitly click
 # "☆ Track" on. Off by default: My Trades should reflect trades YOU chose to
 # track, not every signal the scanners happened to produce.
 AUTO_TRACK_ENABLED = False
@@ -373,7 +324,7 @@ DARVAX_UPTREND_LOOKBACK_BARS = 20     # how far back to confirm the EMA has actu
 # Drop TRIGGERED rows already this far past the breakout close - a stock
 # that ran 20%+ past its box top isn't a fresh setup anymore, it's a
 # continuation move with a stop-loss (box bottom) now far below current
-# price. Same pattern as SWING_TRADE_MAX_EXTENSION_PCT. Does NOT apply to
+# price. Does NOT apply to
 # BREAKOUT (today) or INVALIDATED rows - those stay visible regardless.
 DARVAX_MAX_EXTENSION_PCT = 12.0
 # "At least 3 to 5 touches inside the box (more is better)" - a base that's
@@ -589,3 +540,14 @@ BREAKOUT_RADAR_STRENGTH_WEIGHTS = {
 }
 BREAKOUT_RADAR_MOMENTUM_CAP_PCT = 3.0     # daily % move that maxes out the momentum component
 BREAKOUT_RADAR_TOP_PICKS_MAX = 2          # default shortlist size for the "Top Picks" toggle
+
+# ---------------------------------------------------------------------------
+# Market data source (see data_source.py)
+#   auto  - use Kite if today's login is valid, otherwise fall back to Yahoo
+#           Finance instead of refusing to start (default)
+#   kite  - Kite only (old behaviour: interactive login, exit if it fails)
+#   yahoo - Yahoo Finance only (free, no login; no live option quotes)
+# Set in scanner/.env, e.g. DATA_SOURCE=yahoo
+# ---------------------------------------------------------------------------
+DATA_SOURCE = os.environ.get("DATA_SOURCE", "auto").strip().lower()
+YAHOO_REQUESTS_PER_SECOND = float(os.environ.get("YAHOO_REQUESTS_PER_SECOND", "4"))

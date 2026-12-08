@@ -1,0 +1,46 @@
+[stage2] downloaded 40/150
+[stage2] downloaded 80/150
+[stage2] downloaded 120/150
+[stage2] downloaded 150/150
+{
+  "universe": "Nifty 200 ex-Nifty50",
+  "months": 6,
+  "scanned": 150,
+  "universe_size": 150,
+  "trades": 67,
+  "winners": 14,
+  "losers": 53,
+  "win_rate_pct": 20.9,
+  "avg_R": -0.15,
+  "total_R": -9.85,
+  "avg_win_R": 3.05,
+  "avg_loss_R": -0.99,
+  "profit_factor": 0.81,
+  "best_R": 7.63,
+  "worst_R": -1.1,
+  "avg_hold_days": 6.3,
+  "avg_risk_pct": 2.37,
+  "avg_ret_pct_on_position": -0.2,
+  "still_open": 5,
+  "by_exit": {
+    "SL": 52,
+    "20EMA-trail": 10,
+    "OPEN (MTM)": 5
+  },
+  "by_month_R": {
+    "2026-06": 3.0,
+    "2026-07": 10.07,
+    "2026-08": -4.33,
+    "2026-09": -13.01,
+    "2026-10": -4.0,
+    "2026-11": -1.58
+  },
+  "by_month_trades": {
+    "2026-06": 9,
+    "2026-07": 13,
+    "2026-08": 14,
+    "2026-09": 13,
+    "2026-10": 4,
+    "2026-11": 14
+  }
+}

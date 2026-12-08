@@ -19,9 +19,7 @@ have yet, all against the F&O (derivatives-eligible) universe:
   4. A "Money Flow" pair (RVOL + a directional volume-flow ratio, named
      OVS here as a proxy — the vendor never published its formula either).
 
-Unlike the Intraday Monitor tab (which is a genuinely live, streaming
-WebSocket engine — see intraday_engine.py), this is a poll/request-response
-scanner, same shape as sector_scanner.py / trending_scanner.py / nday_scanner.py:
+This is a poll/request-response scanner (not a streaming tick engine), same shape as sector_scanner.py / trending_scanner.py / nday_scanner.py:
 click Run Scan (or let it auto-refresh while the tab is open) and it
 snapshots current data. PDH/PDL breach time, multi-timeframe ORB, and Money
 Flow all need TODAY's intraday candles, so those fields are only meaningful

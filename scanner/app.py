@@ -1,7 +1,8 @@
 """
-Local web dashboard: a "Run Scan" button that shows today's stocks passing
-the scanner (like a Chartink screener result), and a "Run Backtest" button
-that shows historical win rate / P&L / trade log for the same rules.
+Local web dashboard: sector/trending overview, Breakout Radar, Stock for day,
+Stage 2, DarvaX, Martin Luk, AVWAP and Episodic Pivot screeners, plus a
+My Trades journal. Martin Luk / AVWAP / Stage 2 charts come from the
+stage2_chart.py blueprint registered below.
 
 Run with: python app.py
 Then open: http://127.0.0.1:5000
@@ -15,8 +16,9 @@ import bootstrap
 bootstrap.bootstrap()
 
 import sys
+import os
 import datetime as dt
-from datetime import datetime, time as dtime
+from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
@@ -27,32 +29,23 @@ from flask import Flask, jsonify, render_template
 from flask.json.provider import DefaultJSONProvider
 
 import config
-import backtest
 import live_scan
 import universe as universe_mod
-import intraday_engine
 import smart_money_pipeline
 import smart_money_backtest
 import support_bounce
-import swing_trade
 import darvax
 import breakout_radar
 import trade_tracker
-import strategy_performance
-import index_movers
-import options_chain
 import alert_dedup
 import custom_baskets
 import episodic_pivot
 import ep_backtest_report
 import darvax_backtest_report
-import smart_money_intraday_backtest_report
-import code_browser
 import market_hours
 import trending_alerts
 import telegram_alerts
-from kite_auth import get_kite_session
-from kite_client import KiteDataClient
+from data_source import get_data_client, resolve_source
 
 
 class ISODateJSONProvider(DefaultJSONProvider):
@@ -69,6 +62,26 @@ class ISODateJSONProvider(DefaultJSONProvider):
 app = Flask(__name__)
 app.config["TEMPLATES_AUTO_RELOAD"] = True
 app.json = ISODateJSONProvider(app)
+from stage2_chart import bp as _s2chart_bp
+app.register_blueprint(_s2chart_bp)
+
+
+# Optional password gate for internet exposure (Cloudflare Tunnel without
+# Cloudflare Access). Off unless APP_PASSWORD is set in scanner/.env.
+import hmac as _hmac
+from flask import request as _req, Response as _Resp
+
+
+@app.before_request
+def _basic_auth_gate():
+    pw = os.environ.get("APP_PASSWORD", "")
+    if not pw:
+        return None
+    user = os.environ.get("APP_USERNAME", "admin")
+    a = _req.authorization
+    if a and _hmac.compare_digest(a.username or "", user) and _hmac.compare_digest(a.password or "", pw):
+        return None
+    return _Resp("Login required", 401, {"WWW-Authenticate": 'Basic realm="Trading platform"'})
 
 
 def _check_credentials():
@@ -96,16 +109,20 @@ def _check_credentials():
         sys.exit(1)
 
 
-_check_credentials()
+_REQUESTED_SOURCE = resolve_source(scanner="dashboard")
+if _REQUESTED_SOURCE == "kite":
+    _check_credentials()
 
-# --- One login for the whole server session (access token is valid all day) ---
-print("Logging into Kite...")
+# --- One data client for the whole server session ---
+# DATA_SOURCE_DASHBOARD or DATA_SOURCE (scanner/.env): auto = Kite if today's
+# login is valid, else Yahoo Finance; kite = Kite only; yahoo = Yahoo only.
+# See data_source.py.
+print(f"Connecting market data (requested: {_REQUESTED_SOURCE})...")
 try:
-    _kite = get_kite_session()
-    _client = KiteDataClient(_kite)
-    print("Logged in.")
+    _kite, _client, DATA_SOURCE = get_data_client(scanner="dashboard")
+    print(f"Market data source: {DATA_SOURCE}.")
 except Exception as e:
-    print(f"FATAL: could not log into Kite: {e}")
+    print(f"FATAL: could not connect market data: {e}")
     sys.exit(1)
 
 # Universe is rebuilt once per server run (cheap for nifty500, avoid
@@ -120,16 +137,13 @@ _ema10_cache = {"generated_at": None, "payload": None}
 _nday_cache = {}  # lookback -> {generated_at, payload}
 _sector_cache = {"generated_at": None, "results": []}
 _trending_cache = {"generated_at": None, "sectors": {}}
-_index_movers_cache: dict = {}  # index_label -> {generated_at, payload}
-_option_chain_cache: dict = {}  # underlying -> {generated_at, payload}
 _custom_basket_cache = {"generated_at": None, "results": []}
 # Per-universe cache: mode -> {generated_at, payload}
 _stock_for_day_cache: dict = {}
-_support_bounce_cache: dict = {}
-_swing_trade_cache: dict = {}
 _darvax_cache: dict = {}
 _breakout_radar_cache: dict = {}
 _episodic_pivot_cache: dict = {}
+_stage2_cache: dict = {}
 
 
 def _enrich_hits(hits):
@@ -147,6 +161,7 @@ def _hits_payload(hits, generated_at=None, extra=None):
     payload = {
         "generated_at": generated_at or datetime.now().isoformat(),
         "market_open": _is_market_open(),
+        "data_source": DATA_SOURCE,
         "universe_size": len(_universe_df),
         "num_signals": len(hits),
         "up": up,
@@ -218,7 +233,7 @@ def _refresh_custom_basket_cache():
     print(f"Custom Sector Baskets ready: {len(results)} basket(s).")
 
     # Alert only on a FRESH breakout (dedup keyed by basket+date, persisted
-    # across restarts - same alert_dedup pattern as swing_trade/smart_money)
+    # across restarts - same alert_dedup pattern as smart_money)
     # so a basket that's still above its breakout level doesn't re-alert on
     # every 15-30s poll, only the day it actually breaks out.
     if config.CUSTOM_BASKET_SEND_TELEGRAM and market_hours.is_market_open():
@@ -259,8 +274,6 @@ def _find_cached_chart(symbol: str):
     if payload is not None:
         return payload
     caches = []
-    for cached in _support_bounce_cache.values():
-        caches.append(cached.get("payload") or {})
     for cached in _stock_for_day_cache.values():
         caches.append(cached.get("payload") or {})
     if _last_scan_cache.get("payload"):
@@ -296,69 +309,6 @@ def _refresh_stock_for_day_cache(mode=None):
     }
     support_bounce.rehydrate_charts(payload.get("charts"))
     print(f"Stock for day ready: {payload.get('num_buys', 0)} BUY / {payload.get('num_sells', 0)} SELL on {payload.get('universe_label', mode)}.")
-    return payload
-
-
-def _refresh_support_bounce_cache(mode=None):
-    mode = mode or (config.SUPPORT_BOUNCE_UNIVERSE or "nifty100")
-    try:
-        mode = universe_mod.normalize_nifty_mode(mode)
-    except ValueError:
-        mode = "nifty100"
-    print(f"Warming Previous Support Bounce cache ({mode})...")
-    payload = support_bounce.scan_support_bounce(
-        _client, _universe_df, universe_mode=mode
-    )
-    _support_bounce_cache[mode] = {
-        "generated_at": payload["generated_at"],
-        "payload": payload,
-    }
-    support_bounce.rehydrate_charts(payload.get("charts"))
-    print(
-        f"Support Bounce ready: {payload.get('num_results', 0)} hit(s) on "
-        f"{payload.get('universe_label', mode)}."
-    )
-    return payload
-
-
-def _refresh_support_bounce_all_cache():
-    """Startup-only: scans every unique symbol across all 5 universe tabs
-    ONCE (Nifty 500 is a superset of 50/100/200) and partitions the result
-    into each tab's cache slot - avoids the old approach of running 5 full,
-    heavily-overlapping scans back to back at startup. A single tab's "Run
-    Scan" button still uses _refresh_support_bounce_cache(mode) above for
-    an on-demand single-universe refresh."""
-    print("Warming Previous Support Bounce cache (all 5 tabs, combined scan)...")
-    payloads = support_bounce.scan_support_bounce_all_universes(_client)
-    for mode, payload in payloads.items():
-        _support_bounce_cache[mode] = {
-            "generated_at": payload["generated_at"],
-            "payload": payload,
-        }
-        support_bounce.rehydrate_charts(payload.get("charts"))
-    total_unique = len({r["symbol"] for p in payloads.values() for r in p.get("results", [])})
-    print(f"Support Bounce ready: all 5 tabs warmed, {total_unique} unique symbol(s) hit across tabs.")
-
-
-def _refresh_swing_trade_cache(mode=None):
-    mode = mode or (config.SWING_TRADE_UNIVERSE or "nifty200")
-    try:
-        mode = universe_mod.normalize_nifty_mode(mode)
-    except ValueError:
-        mode = "nifty200"
-    print(f"Warming Swing Trade (Weekly) cache ({mode})...")
-    payload = swing_trade.scan_swing_trade(
-        _client, _universe_df, universe_mode=mode
-    )
-    _swing_trade_cache[mode] = {
-        "generated_at": payload["generated_at"],
-        "payload": payload,
-    }
-    swing_trade.rehydrate_charts(payload.get("charts"))
-    print(
-        f"Swing Trade ready: {payload.get('num_results', 0)} hit(s) on "
-        f"{payload.get('universe_label', mode)}."
-    )
     return payload
 
 
@@ -419,7 +369,7 @@ def _refresh_episodic_pivot_cache(mode=None):
     )
 
     # Alert + auto-track only on a FRESH trigger (dedup keyed by symbol +
-    # pivot date, same pattern as swing_trade/custom_baskets), and only
+    # pivot date, same pattern as custom_baskets), and only
     # during market hours.
     if config.EP_SEND_TELEGRAM and market_hours.is_market_open():
         for row in payload.get("results") or []:
@@ -512,12 +462,6 @@ def _warm_all_caches():
         _refresh_sector_cache()  # default landing tab - warm this one first
         _refresh_trending_cache()
         _refresh_stock_for_day_cache()
-        # Previous Support Bounce: warm ALL universe tabs at startup with ONE
-        # combined scan (Nifty 500 is a superset of 50/100/200 - scanning each
-        # tab separately was redundantly re-fetching/re-evaluating the same
-        # symbols up to 5x over).
-        _refresh_support_bounce_all_cache()
-        _refresh_swing_trade_cache()
         _refresh_darvax_cache()
         _refresh_breakout_radar_cache()
         _refresh_custom_basket_cache()
@@ -624,8 +568,6 @@ def index():
         ema10_max_distance=config.EMA10_MAX_DISTANCE_PCT,
         nday_proximity=config.NDAY_PROXIMITY_PCT,
         stock_for_day_universe=config.STOCK_FOR_DAY_UNIVERSE or "nifty100",
-        support_bounce_universe=config.SUPPORT_BOUNCE_UNIVERSE or "nifty100",
-        swing_trade_universe=config.SWING_TRADE_UNIVERSE or "nifty200",
         darvax_universe=config.DARVAX_UNIVERSE or "nifty200",
         episodic_pivot_universe=config.EP_UNIVERSE or "nifty50",
         max_holding_days=config.MAX_HOLDING_DAYS,
@@ -657,6 +599,35 @@ def api_scan_ema10():
     _rehydrate_payload_charts(out)
     out["market_open"] = _is_market_open()
     out["cached"] = not refresh
+    return jsonify(out)
+
+
+@app.route("/api/stage2", methods=["POST", "GET"])
+def api_stage2():
+    """Stage 2 scan. ?universe=nifty200  ?source=yahoo|kite (default:
+    DATA_SOURCE_STAGE2, else the same source as the dashboard)."""
+    from flask import request
+    import stage2_scanner
+    mode = (request.args.get("universe") or "nifty200").lower()
+    if mode not in stage2_scanner.INDEX_URLS:
+        return jsonify({"error": f"universe must be one of {list(stage2_scanner.INDEX_URLS)}"}), 400
+    src = (request.args.get("source") or "").lower() or None
+    if src not in (None, "auto", "kite", "yahoo"):
+        return jsonify({"error": "source must be auto, kite or yahoo"}), 400
+    if src is None and not _os.environ.get("DATA_SOURCE_STAGE2"):
+        src = DATA_SOURCE
+    key = (mode, src)
+    cached = _stage2_cache.get(key)
+    if _want_refresh() or not cached:
+        try:
+            payload = stage2_scanner.scan_stage2(mode, src)
+        except Exception as e:
+            return jsonify({"error": f"{type(e).__name__}: {e}"}), 500
+        _stage2_cache[key] = payload
+    else:
+        payload = cached
+    out = dict(payload)
+    out["cached"] = not _want_refresh()
     return jsonify(out)
 
 
@@ -708,60 +679,6 @@ def api_custom_baskets():
     })
 
 
-@app.route("/api/index_movers", methods=["GET"])
-def api_index_movers():
-    from flask import request
-    index_label = (request.args.get("index") or "NIFTY 50")
-    if index_label not in index_movers.INDEX_MOVER_UNIVERSES:
-        index_label = "NIFTY 50"
-    refresh = _want_refresh()
-    cached = _index_movers_cache.get(index_label)
-    if _should_refresh(refresh, cached):
-        payload = index_movers.compute_index_movers(_client, index_label)
-        _index_movers_cache[index_label] = {"generated_at": payload["generated_at"], "payload": payload}
-        cached = _index_movers_cache[index_label]
-    out = dict(cached["payload"])
-    out["market_open"] = _is_market_open()
-    out["cached"] = not refresh
-    return jsonify(out)
-
-
-@app.route("/api/option_chain", methods=["GET"])
-def api_option_chain():
-    from flask import request
-    underlying = (request.args.get("underlying") or "NIFTY").upper()
-    if underlying not in ("NIFTY", "BANKNIFTY"):
-        underlying = "NIFTY"
-    refresh = _want_refresh()
-    cached = _option_chain_cache.get(underlying)
-    if _should_refresh(refresh, cached):
-        payload = options_chain.compute_option_chain(_client, underlying)
-        _option_chain_cache[underlying] = {"generated_at": payload["generated_at"], "payload": payload}
-        cached = _option_chain_cache[underlying]
-    out = dict(cached["payload"])
-    out["market_open"] = _is_market_open()
-    out["cached"] = not refresh
-    return jsonify(out)
-
-
-@app.route("/api/intraday/start", methods=["POST"])
-def api_intraday_start():
-    result = intraday_engine.engine.start(_kite, _client, _universe_df)
-    status_code = 400 if result.get("error") else 200
-    return jsonify(result), status_code
-
-
-@app.route("/api/intraday/stop", methods=["POST"])
-def api_intraday_stop():
-    result = intraday_engine.engine.stop()
-    return jsonify(result)
-
-
-@app.route("/api/intraday/status", methods=["GET"])
-def api_intraday_status():
-    return jsonify(intraday_engine.engine.get_status())
-
-
 @app.route("/api/scan_trending", methods=["POST", "GET"])
 def api_scan_trending():
     refresh = _want_refresh()
@@ -798,26 +715,6 @@ def _stock_for_day_universe_arg() -> str:
         return universe_mod.normalize_nifty_mode(raw)
     except ValueError:
         return "nifty100"
-
-
-def _support_bounce_universe_arg() -> str:
-    from flask import request
-    import universe as universe_mod
-    raw = (request.args.get("universe") or config.SUPPORT_BOUNCE_UNIVERSE or "nifty100")
-    try:
-        return universe_mod.normalize_nifty_mode(raw)
-    except ValueError:
-        return "nifty100"
-
-
-def _swing_trade_universe_arg() -> str:
-    from flask import request
-    import universe as universe_mod
-    raw = (request.args.get("universe") or config.SWING_TRADE_UNIVERSE or "nifty200")
-    try:
-        return universe_mod.normalize_nifty_mode(raw)
-    except ValueError:
-        return "nifty200"
 
 
 def _episodic_pivot_universe_arg() -> str:
@@ -899,37 +796,6 @@ def api_scan_breakout_radar():
         return jsonify({"error": str(e), "results": [], "num_results": 0}), 500
 
 
-@app.route("/api/support_bounce", methods=["POST", "GET"])
-def api_support_bounce():
-    """Previous support touch/bounce filtered by Smart Money buy zone."""
-    try:
-        mode = _support_bounce_universe_arg()
-        refresh = _want_refresh()
-        cached = _support_bounce_cache.get(mode) or {}
-        if _should_refresh(refresh, cached.get("generated_at")):
-            print(f"Running Support Bounce scan ({mode})...")
-            payload = support_bounce.scan_support_bounce(
-                _client, _universe_df, universe_mode=mode
-            )
-            cached = {"generated_at": payload["generated_at"], "payload": payload}
-            _support_bounce_cache[mode] = cached
-        out = dict(cached.get("payload") or {})
-        # Keep chart geometry available even after a reloader restart / cold cache.
-        support_bounce.rehydrate_charts(out.get("charts"))
-        for row in out.get("results") or []:
-            sym = row.get("symbol")
-            if sym:
-                row["chart_url"] = support_bounce.local_chart_url(sym)
-        out["market_open"] = _is_market_open()
-        out["cached"] = not refresh
-        return jsonify(out)
-    except Exception as e:
-        print(f"[support_bounce] failed: {e}")
-        import traceback
-        traceback.print_exc()
-        return jsonify({"error": str(e), "results": [], "num_results": 0}), 500
-
-
 @app.route("/support-chart/<path:symbol>")
 def support_chart_page(symbol):
     """Local candlestick chart with detected support / wedge lines drawn."""
@@ -973,43 +839,6 @@ def api_support_bounce_chart(symbol):
         import traceback
         traceback.print_exc()
         return jsonify({"error": str(e)}), 500
-
-
-@app.route("/api/swing_trade", methods=["POST", "GET"])
-def api_swing_trade():
-    """Weekly resistance-breakout scan (descending trendline / horizontal box)
-    confirmed by a volume spike."""
-    try:
-        mode = _swing_trade_universe_arg()
-        refresh = _want_refresh()
-        cached = _swing_trade_cache.get(mode) or {}
-        if _should_refresh(refresh, cached.get("generated_at")):
-            print(f"Running Swing Trade scan ({mode})...")
-            payload = swing_trade.scan_swing_trade(
-                _client, _universe_df, universe_mode=mode
-            )
-            cached = {"generated_at": payload["generated_at"], "payload": payload}
-            _swing_trade_cache[mode] = cached
-        out = dict(cached.get("payload") or {})
-        swing_trade.rehydrate_charts(out.get("charts"))
-        for row in out.get("results") or []:
-            sym = row.get("symbol")
-            if sym:
-                row["chart_url"] = swing_trade.local_chart_url(sym)
-        out["market_open"] = _is_market_open()
-        out["cached"] = not refresh
-        return jsonify(out)
-    except Exception as e:
-        print(f"[swing_trade] failed: {e}")
-        import traceback
-        traceback.print_exc()
-        return jsonify({"error": str(e), "results": [], "num_results": 0}), 500
-
-
-@app.route("/swing-chart/<path:symbol>")
-def swing_chart_page(symbol):
-    """Weekly candlestick chart with resistance line/box + breakout markers."""
-    return render_template("swing_chart.html", symbol=str(symbol).upper())
 
 
 @app.route("/api/episodic_pivot", methods=["POST", "GET"])
@@ -1082,32 +911,13 @@ def api_darvax_backtest():
         return jsonify({"error": str(e), "trades": 0, "trades_detail": []}), 500
 
 
-@app.route("/api/swing_trade/chart/<path:symbol>")
-def api_swing_trade_chart(symbol):
-    """Weekly OHLC + volume + resistance geometry + BREAKOUT/RE-TEST markers."""
-    symbol = str(symbol).upper()
+def _darvax_universe_arg() -> str:
+    from flask import request
+    raw = (request.args.get("universe") or config.DARVAX_UNIVERSE or "nifty200")
     try:
-        payload = swing_trade.get_chart_payload(symbol)
-        need_refresh = payload is None or not payload.get("candles")
-        if need_refresh:
-            row = _universe_df[_universe_df["tradingsymbol"] == symbol]
-            if row.empty:
-                return jsonify({"error": f"Unknown symbol {symbol}"}), 404
-            token = int(row.iloc[0]["instrument_token"])
-            today = datetime.now().date()
-            from_date = today - dt.timedelta(days=config.SWING_TRADE_LOOKBACK_DAYS)
-            daily = _client.get_daily_history(token, symbol, from_date, today)
-            if daily is None or daily.empty or len(daily) < 150:
-                return jsonify({"error": f"No history for {symbol}"}), 404
-            payload = swing_trade.rebuild_chart_for_symbol(symbol, daily)
-            if payload is None:
-                return jsonify({"error": f"Not enough weekly history for {symbol}"}), 404
-        return jsonify(payload)
-    except Exception as e:
-        print(f"[swing_trade/chart] failed: {e}")
-        import traceback
-        traceback.print_exc()
-        return jsonify({"error": str(e)}), 500
+        return universe_mod.normalize_nifty_mode(raw)
+    except ValueError:
+        return "nifty200"
 
 
 def _darvax_timeframe_arg() -> str:
@@ -1121,7 +931,7 @@ def api_darvax():
     """Darvas Box breakout scan (3-session-stall box construction,
     volume-confirmed breakout, near-ATH bias) - daily or weekly candles."""
     try:
-        mode = _swing_trade_universe_arg()  # same nifty50/100/200/500 selector pattern
+        mode = _darvax_universe_arg()
         timeframe = _darvax_timeframe_arg()
         refresh = _want_refresh()
         cache_key = f"{mode}_{timeframe}"
@@ -1206,44 +1016,6 @@ def api_stock_for_day_backtest():
         }), 500
 
 
-@app.route("/api/smart_money/intraday_sell_backtest", methods=["POST", "GET"])
-def api_smart_money_intraday_sell_backtest():
-    """Intraday SELL-only Smart Money backtest (see
-    smart_money_intraday_backtest.py / smart_money_intraday_backtest_report.py)
-    — hard-gated to stocks already in a daily downtrend, over the F&O
-    universe, same-session entry/exit only. A fresh run pulls 5-min +
-    15-min history for the whole F&O universe and can take a while, so
-    the last run's trade log is cached to results/ and reloaded instantly
-    unless ?refresh=1 is passed."""
-    from flask import request
-    months = request.args.get("months", type=int)
-    try:
-        refresh = _want_refresh()
-        report = smart_money_intraday_backtest_report.get_report(
-            _client, refresh=refresh, months=months
-        )
-        return jsonify(report)
-    except Exception as e:
-        print(f"[smart_money/intraday_sell_backtest] failed: {e}")
-        import traceback
-        traceback.print_exc()
-        return jsonify({"error": str(e), "trades": 0, "trades_detail": []}), 500
-
-
-@app.route("/api/backtest", methods=["POST", "GET"])
-def api_backtest():
-    trades_df = backtest.run_backtest(_client, _universe_df)
-    summary = backtest.summarize(trades_df)
-    trades = [] if trades_df.empty else trades_df.to_dict(orient="records")
-    trades.sort(key=lambda t: t["signal_date"], reverse=True)
-    return jsonify({
-        "window_start": str(config.BACKTEST_START),
-        "window_end": str(config.BACKTEST_END),
-        "summary": summary,
-        "trades": trades,
-    })
-
-
 @app.route("/api/tracked", methods=["GET", "POST"])
 def api_tracked():
     """GET: list tracked trades (with a live LTP/P&L refresh).
@@ -1310,106 +1082,6 @@ def api_tracked_delete(trade_id):
     if not ok:
         return jsonify({"error": f"No tracked trade with id {trade_id}"}), 404
     return jsonify({"ok": True})
-
-
-def _largest_cached(cache: dict) -> dict:
-    """Pick the cached scan entry with the most results, across whichever
-    universe/timeframe combos have been run - avoids double-counting a
-    symbol that appears in both e.g. nifty100 and nifty200 caches."""
-    best = {}
-    best_n = -1
-    for entry in cache.values():
-        results = (entry.get("payload") or {}).get("results") or []
-        if len(results) > best_n:
-            best_n = len(results)
-            best = entry.get("payload") or {}
-    return best
-
-
-@app.route("/api/performance/strategy")
-def api_performance_strategy():
-    """Cross-screener performance: aggregates every tracked trade by which
-    screener it was tracked from ('which strategy is actually working')."""
-    try:
-        return jsonify({"strategies": strategy_performance.strategy_performance()})
-    except Exception as e:
-        return jsonify({"error": str(e), "strategies": []}), 500
-
-
-@app.route("/api/performance/industry")
-def api_performance_industry():
-    """Industry-level breakout performance for DarvaX or Swing Trade's
-    most recently cached scan - 'which industries are producing stronger
-    breakout candidates', using each result's own breakout price vs
-    today's price (no extra data fetches)."""
-    from flask import request
-    source = (request.args.get("source") or "darvax").strip().lower()
-    try:
-        if source == "swing_trade":
-            payload = _largest_cached(_swing_trade_cache)
-            entry_field, current_field = "resistance_price", "current_price"
-        else:
-            source = "darvax"
-            payload = _largest_cached(_darvax_cache)
-            entry_field, current_field = "breakout_close", "current_close"
-
-        results = payload.get("results") or []
-        industries = strategy_performance.industry_breakout_performance(
-            results, entry_field, current_field
-        )
-        return jsonify({
-            "source": source,
-            "universe_label": payload.get("universe_label"),
-            "generated_at": payload.get("generated_at"),
-            "num_breakouts": len(results),
-            "industries": industries,
-        })
-    except Exception as e:
-        return jsonify({"error": str(e), "industries": []}), 500
-
-
-@app.route("/api/code/tree")
-def api_code_tree():
-    """File tree for the Source Code viewer tab — scanner/ folder only,
-    read-only, secrets/caches excluded (see code_browser.py)."""
-    try:
-        return jsonify(code_browser.build_tree())
-    except Exception as e:
-        return jsonify({"error": str(e)}), 500
-
-
-@app.route("/api/code/file")
-def api_code_file():
-    from flask import request
-    rel_path = request.args.get("path", "")
-    out = code_browser.read_file(rel_path)
-    if out is None:
-        return jsonify({"error": "not found or not viewable"}), 404
-    return jsonify(out)
-
-
-@app.route("/api/code/search")
-def api_code_search():
-    from flask import request
-    q = request.args.get("q", "")
-    try:
-        return jsonify({"query": q, "results": code_browser.search(q)})
-    except Exception as e:
-        return jsonify({"error": str(e), "results": []}), 500
-
-
-@app.route("/api/code/download")
-def api_code_download():
-    from flask import request, Response
-    rel_path = request.args.get("path", "")
-    out = code_browser.read_file(rel_path)
-    if out is None:
-        return jsonify({"error": "not found or not viewable"}), 404
-    filename = rel_path.rsplit("/", 1)[-1] or "file.txt"
-    return Response(
-        out["content"], mimetype="text/plain",
-        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
-    )
 
 
 if __name__ == "__main__":

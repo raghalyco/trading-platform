@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Martin Luk Scanner</title>
+<style>
+:root{--bg:#0f1218;--card:#171c25;--text:#e6e9ef;--muted:#8a93a3;--accent:#6aa8ff;--pos:#5fe0bc;--neg:#fa7c76}
+@media (prefers-color-scheme: light){:root{--bg:#f4f6fa;--card:#fff;--text:#1b2230;--muted:#5d6676;--accent:#1f5fd1;--pos:#0d8a63;--neg:#c23b34}}
+body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui,Segoe UI,sans-serif;padding:16px}
+h1{margin:0 0 4px;font-size:20px}.meta,.help-text{color:var(--muted);margin:4px 0;font-size:12px}
+.topbar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.card{background:var(--card);border-radius:8px;padding:12px;overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;text-align:left;border-bottom:1px solid rgba(128,128,128,.2);white-space:nowrap}
+.num{text-align:right}.pos{color:var(--pos)}.neg{color:var(--neg)}.empty,.loading{color:var(--muted);padding:12px}
+button,select{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid rgba(128,128,128,.4);background:var(--card);color:var(--text)}
+button.primary{background:var(--accent);color:#fff;border:0}
+</style>
+</head><body>
+<div class="topbar"><div><h1>Martin Luk Swing Scanner (Yahoo Finance)</h1>
+<p class="meta" id="meta">Click Run Scan</p>
+<p id="mkt" class="meta"></p>
+<p class="help-text">Leaders only: ADR &ge; 3.5%, 3m+6m relative-strength rank &ge; 70th pctl, liquid. Trend: close &gt; EMA9 &gt; EMA21 &gt; EMA50 (EMA21 rising). Setups: <b>PULLBACK</b> first dip &ge;1 ADR into EMA21 / swing-high AVWAP that holds &middot; <b>INSIDE</b> inside day near highs, EMAs converged &middot; <b>BREAKOUT</b> close above a tight 8-day base with range expansion + volume &middot; <b>EP</b> gap &ge;4% on &ge;3&times; volume. Buy-stop above the signal-bar high, SL = signal-bar low, risk 0.5%/trade, position &le; 35%, trim 10&ndash;15% at 3R, trail EMA9. His intraday (1m/5m) entry refinement is not possible on daily data.</p>
+<p class="help-text" id="navlinks"><a href="/" style="color:var(--accent)">&larr; Stage 2</a> &nbsp; <a href="/avwap" style="color:var(--accent)">AVWAP scanner</a></p></div>
+<div><input id="cap" type="number" value="500000" step="50000" title="Capital (&#8377;)" style="width:100px"> <input id="rk" type="number" value="0.5" step="0.25" title="Risk per trade (%)" style="width:60px">%
+<select id="uni"><option value="nifty200">Nifty 200</option><option value="nifty500" selected>Nifty 500</option><option value="fno">F&amp;O stocks</option></select>
+<button class="primary" id="btn" onclick="run()">Run Scan</button></div></div>
+<div class="card"><div id="wrap"><div class="empty">Click Run Scan (about a minute).</div></div></div>
+<script>
+// Inside the main dashboard (iframe tab) its own sidebar is the navigation.
+if (window.self !== window.top) document.getElementById('navlinks').style.display = 'none';
+let DATA=null;
+const f=(x,n=2)=>x==null?'—':Number(x).toFixed(n);
+function note(s){ if(s.primary==='EP'||(s.ep_gap_pct!=null)) return `gap ${s.ep_gap_pct}% · vol ${s.ep_vol_x}× · ${s.ep_age}d ago`;
+  const a=[]; if(s.touch) a.push('touch '+s.touch+' · dip '+s.pb_depth_pct+'%'); if(s.consol_range_pct!=null) a.push('base '+s.consol_range_pct+'% · range '+s.expansion_x+'×');
+  if(s.range5_pct!=null) a.push('5d range '+s.range5_pct+'% · EMA spread '+s.ema_spread_pct+'%'); return a.join(' · ')||'—'; }
+function render(){
+  if(!DATA) return; const cap=parseFloat(document.getElementById('cap').value)||500000, rk=parseFloat(document.getElementById('rk').value)||0.5;
+  const tbl=rows=>{ if(!rows.length) return '<div class="empty">None.</div>';
+    let h='<table><thead><tr><th>Symbol</th><th>Setup</th><th>Status</th><th class="num">Close</th><th class="num">Entry (above)</th><th class="num">SL</th><th class="num">Risk %</th><th class="num">Risk/ADR</th><th class="num">Qty</th><th class="num">Cost</th><th class="num">3R trim</th><th class="num">Trail EMA9</th><th class="num">ADR %</th><th class="num">RS pctl</th><th class="num">3m %</th><th class="num">Vol ×</th><th>Detail</th></tr></thead><tbody>';
+    for(const s of rows){ const sym=encodeURIComponent(s.symbol); const per=s.entry-s.sl; let q=Math.floor(cap*rk/100/per); const mx=Math.floor(cap*0.35/s.entry); const capped=q>mx; q=Math.min(q,mx);
+      h+=`<tr><td><a href="/s2chart/${sym}?entry=${s.entry}&sl=${s.sl}" target="_blank" style="color:var(--accent);font-weight:600">${s.symbol}</a> <a href="https://chartink.com/stocks/${sym}.html" target="_blank" style="font-size:11px;color:var(--muted)">CI</a> <a href="https://www.screener.in/company/${sym}/" target="_blank" style="font-size:11px;color:var(--muted)">SC</a></td>
+      <td>${s.setup}</td><td>${s.status}</td><td class="num">₹${f(s.close)}</td><td class="num pos">₹${f(s.entry)}</td><td class="num neg">₹${f(s.sl)}</td><td class="num">${f(s.risk_pct,1)}%</td><td class="num">${f(s.risk_adr,1)}</td><td class="num">${q}${capped?'*':''}</td><td class="num">₹${(q*s.entry).toLocaleString('en-IN',{maximumFractionDigits:0})}</td><td class="num">₹${f(s.target_3r)}</td><td class="num">₹${f(s.trail_ema9)}</td><td class="num">${f(s.adr_pct,1)}</td><td class="num">${s.rs_pctl}</td><td class="num">${f(s.ret3m,0)}</td><td class="num">${f(s.vol_x,1)}</td><td>${note(s)}</td></tr>`; }
+    return h+'</tbody></table><div class="help-text">* qty capped at 35% of capital</div>'; };
+  const t=DATA.results.filter(r=>r.status==='TRIGGER'||r.status==='EP-HELD'), w=DATA.results.filter(r=>r.status==='SETUP');
+  document.getElementById('wrap').innerHTML='<h3 style="margin:0 0 8px;font-size:14px;color:#5fe0bc">🎯 Triggered / EP ('+t.length+')</h3>'+tbl(t)+'<h3 style="margin:18px 0 8px;font-size:14px">👀 Setups — buy-stop for next session ('+w.length+')</h3>'+tbl(w);
+}
+async function run(){
+  const b=document.getElementById('btn'); b.disabled=true; b.textContent='Scanning…';
+  document.getElementById('wrap').innerHTML='<div class="loading">Downloading Yahoo data and scanning…</div>';
+  try{
+    const d=await (await fetch('/api/luk?refresh=1&universe='+document.getElementById('uni').value)).json();
+    if(d.error) throw new Error(d.error); DATA=d;
+    document.getElementById('meta').textContent=`${d.num_triggers} trigger(s) · ${d.num_results} setup(s) · ${d.passed_filters} leaders passed filters · ${d.universe_label} · scanned ${d.scanned}/${d.universe_size} · ${new Date(d.generated_at).toLocaleTimeString()}`;
+    const m=d.market||{}; document.getElementById('mkt').innerHTML= m.ok==null?'Market filter: unavailable':(m.ok?`<span class="pos">Market healthy</span>`:`<span class="neg">Market weak — Luk reduces size / activity</span>`)+` · Nifty ${m.nifty} vs EMA50 ${m.ema50} (${m.pct_vs_ema50}%)`;
+    render();
+  }catch(e){ document.getElementById('wrap').innerHTML='<div class="empty">Scan failed: '+(e.message||e)+'</div>'; }
+  finally{ b.disabled=false; b.textContent='Run Scan'; }
+}
+['cap','rk'].forEach(i=>document.getElementById(i).addEventListener('input',render));
+</script></body></html>

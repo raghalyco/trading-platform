@@ -1,0 +1,82 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AVWAP Base Scanner</title>
+<style>
+:root{--bg:#0f1218;--card:#171c25;--text:#e6e9ef;--muted:#8a93a3;--accent:#6aa8ff;--pos:#5fe0bc;--neg:#fa7c76}
+@media (prefers-color-scheme: light){:root{--bg:#f4f6fa;--card:#fff;--text:#1b2230;--muted:#5d6676;--accent:#1f5fd1;--pos:#0d8a63;--neg:#c23b34}}
+body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui,Segoe UI,sans-serif;padding:16px}
+h1{margin:0 0 4px;font-size:20px}.meta,.help-text{color:var(--muted);margin:4px 0;font-size:12px}
+.topbar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.card{background:var(--card);border-radius:8px;padding:12px;overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;text-align:left;border-bottom:1px solid rgba(128,128,128,.2);white-space:nowrap}
+.num{text-align:right}.pos{color:var(--pos)}.neg{color:var(--neg)}.empty,.loading{color:var(--muted);padding:12px}
+button,select{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid rgba(128,128,128,.4);background:var(--card);color:var(--text)}
+button.primary{background:var(--accent);color:#fff;border:0}
+</style>
+</head><body>
+<div class="topbar"><div><h1>AVWAP Base Breakout (Yahoo Finance)</h1>
+<p class="meta" id="meta">Click Run Scan</p>
+<p class="help-text">&#10003; Prior advance (&ge;15%) &nbsp;&#10003; AVWAP anchored at the swing high <i>or</i> the high-volume thrust bar &nbsp;&#10003; Mini-coil: tight range, flat AVWAP, closes hugging it (a shakeout wick/dip is fine) &nbsp;&#10003; Range expansion above the coil high = buy trigger. TRIGGER = fired in the last 3 sessions; WATCH = still contracting near the top. Entry above the trigger bar high; SL below the contraction low (tighter: trigger-bar low).</p>
+<p class="help-text" id="navlinks"><a href="/" style="color:var(--accent)">&larr; Stage 2 scanner</a> &nbsp; <a href="/luk" style="color:var(--accent)">Martin Luk scanner &rarr;</a></p></div>
+<div><input id="s2Capital" type="number" value="500000" step="50000" title="Capital (&#8377;)" style="width:100px"> <input id="s2Risk" type="number" value="1" step="0.25" title="Risk per trade (%)" style="width:60px">%
+<select id="uni"><option value="nifty100">Nifty 100</option><option value="nifty200" selected>Nifty 200</option><option value="nifty500">Nifty 500</option><option value="fno">F&amp;O stocks</option></select>
+<button class="primary" id="btn" onclick="runAvwap()">Run Scan</button></div></div>
+<div class="card"><div id="wrap"><div class="empty">Click Run Scan (about a minute).</div></div></div>
+<script>
+// Inside the main dashboard (iframe tab) its own sidebar is the navigation.
+if (window.self !== window.top) document.getElementById('navlinks').style.display = 'none';
+async function runAvwap(){
+  const b=document.getElementById('btn'); b.disabled=true; b.textContent='Scanning…';
+  document.getElementById('wrap').innerHTML='<div class="loading">Downloading Yahoo data and scanning…</div>';
+  try{
+    const d=await (await fetch('/api/avwap?refresh=1&universe='+document.getElementById('uni').value)).json();
+    if(d.error) throw new Error(d.error);
+    document.getElementById('meta').textContent=`${d.num_triggers} trigger(s) · ${d.num_watch} watch · ${d.universe_label} · scanned ${d.scanned}/${d.universe_size} · ${new Date(d.generated_at).toLocaleTimeString()}`;
+    const f=(x,n=2)=>x==null?'—':Number(x).toFixed(n);
+    const tbl=rows=>{ if(!rows.length) return '<div class="empty">None.</div>';
+      let h='<table><thead><tr><th>Symbol</th><th>Status</th><th>Trigger</th><th class="num">Close</th><th class="num">Entry (above)</th><th class="num">SL (window low)</th><th class="num">SL (bar low)</th><th class="num">Risk %</th><th class="num">AVWAP</th><th class="num">vs AVWAP</th><th>Anchor</th><th class="num">Uptrend</th><th class="num">Base days</th><th class="num">Coil above</th><th class="num">Range ×</th><th class="num">Vol ×</th><th class="num">Since</th><th>Pre-entry</th></tr></thead><tbody>';
+      for(const s of rows){ const sym=encodeURIComponent(s.symbol);
+        h+=`<tr><td><a href="/s2chart/${sym}?entry=${s.entry}&sl=${s.sl}&anchor=${s.anchor_date}" target="_blank" style="color:var(--accent);font-weight:600">${s.symbol}</a> <a href="https://chartink.com/stocks/${sym}.html" target="_blank" style="font-size:11px;color:var(--muted)">CI</a> <a href="https://www.screener.in/company/${sym}/" target="_blank" style="font-size:11px;color:var(--muted)">SC</a></td>
+        <td>${s.status}${s.status==='TRIGGER'?(s.sessions_ago?` (${s.sessions_ago}d ago)`:' (today)'):''}</td><td>${s.trigger_date}</td><td class="num">₹${f(s.close)}</td><td class="num pos">₹${f(s.entry)}</td><td class="num neg">₹${f(s.sl)}</td><td class="num neg">₹${f(s.sl_bar)}</td><td class="num">${f(s.risk_pct,1)}%</td><td class="num">₹${f(s.avwap)}</td><td class="num">${f(s.pct_vs_avwap,1)}%</td><td>${s.anchor_type||""}</td><td class="num">${f(s.uptrend_pct,0)}%</td><td class="num">${s.base_days}</td><td class="num">${f(s.coil_above_pct,0)}%</td><td class="num">${f(s.expansion_x,1)}</td><td class="num">${f(s.volume_x,1)}</td><td class="num">${f(s.since_trigger_pct,1)}%</td>
+        <td><button onclick="s2Precheck(this,'${s.symbol}',${s.entry},${s.sl_bar})">Check</button></td></tr>`; }
+      return h+'</tbody></table>'; };
+    const t=d.results.filter(r=>r.status==='TRIGGER'), w=d.results.filter(r=>r.status!=='TRIGGER');
+    document.getElementById('wrap').innerHTML='<h3 style="margin:0 0 8px;font-size:14px;color:#5fe0bc">🎯 Triggered — range expansion out of the base ('+t.length+')</h3>'+tbl(t)+'<h3 style="margin:18px 0 8px;font-size:14px">👀 Watch — contracting above AVWAP ('+w.length+')</h3>'+tbl(w);
+  }catch(e){ document.getElementById('wrap').innerHTML='<div class="empty">Scan failed: '+(e.message||e)+'</div>'; }
+  finally{ b.disabled=false; b.textContent='Run Scan'; }
+}
+// ---- pre-entry check ----
+function s2Cap() {
+  const c = parseFloat((document.getElementById('s2Capital') || {}).value) || 500000;
+  const r = parseFloat((document.getElementById('s2Risk') || {}).value) || 1;
+  try { localStorage.setItem('s2cap', c); localStorage.setItem('s2risk', r); } catch (e) {}
+  return [c, r];
+}
+async function s2Precheck(btn, sym, entry, sl) {
+  const tr = btn.closest('tr'); const next = tr.nextElementSibling;
+  if (next && next.classList.contains('s2-detail')) { next.remove(); return; }
+  const [cap, risk] = s2Cap();
+  const row = document.createElement('tr'); row.className = 's2-detail';
+  row.innerHTML = '<td colspan="20" style="white-space:normal;padding:10px 12px;background:rgba(128,128,128,.08)">Checking…</td>';
+  tr.after(row);
+  try {
+    const d = await (await fetch(`/api/s2precheck/${encodeURIComponent(sym)}?entry=${entry}&sl=${sl}&capital=${cap}&risk=${risk}`)).json();
+    if (d.error) throw new Error(d.error);
+    const z = d.size || {}, r = d.results || {}, i = d.insiders || {}, dl = d.deals || {};
+    const inr = x => x == null ? '—' : '₹' + Number(x).toLocaleString('en-IN', {maximumFractionDigits: 0});
+    let h = `<b>${sym}</b> · plan: buy above ₹${entry}, SL ₹${sl}`;
+    h += '<div style="margin-top:6px"><b>Size</b> (capital ' + inr(cap) + ', risk ' + risk + '%): ' + (z.qty ? `<b>${z.qty} shares</b> · cost ${inr(z.cost)} (${z.pct_of_capital}% of capital) · max loss incl. charges ${inr(z.max_loss)} · est. charges ${inr(z.charges_roundtrip)} · 1:4 target ₹${z.target_1to4} → book ${z.book_third_qty} (1/3)` : (z.note || '—')) + '</div>';
+    h += '<div><b>Results:</b> ' + (r.next ? `next ${r.next}` + (r.days_to_next != null ? ` (${r.days_to_next}d)` : '') : (r.note || '—')) + (r.last ? ` · last ${r.last}` : '') + '</div>';
+    h += '<div><b>Insiders (90d):</b> ' + (i.filings != null ? `${i.filings} filing(s) · buy ₹${i.buy_value_cr} cr · sell ₹${i.sell_value_cr} cr` + (i.note ? ' · ' + i.note : '') : (i.note || '—')) + '</div>';
+    h += '<div><b>Bulk/block (latest file):</b> ' + ((dl.deals || []).length ? dl.deals.map(x => `${x.kind} ${x.side || ''} ${x.qty || ''} @ ${x.price || ''} (${x.client || ''})`).join('; ') : (dl.note || '—')) + '</div>';
+    if ((d.flags || []).length) h += '<div style="margin-top:6px;color:#fa7c76"><b>⚠ ' + d.flags.join(' · ') + '</b></div>';
+    row.firstChild.innerHTML = h;
+  } catch (e) { row.firstChild.textContent = 'Pre-entry check failed: ' + (e.message || e); }
+}
+window.s2Precheck = s2Precheck;
+try { window.addEventListener('DOMContentLoaded', () => {
+  const c = document.getElementById('s2Capital'), r = document.getElementById('s2Risk');
+  if (c && localStorage.getItem('s2cap')) c.value = localStorage.getItem('s2cap');
+  if (r && localStorage.getItem('s2risk')) r.value = localStorage.getItem('s2risk');
+}); } catch (e) {}
+
+</script></body></html>

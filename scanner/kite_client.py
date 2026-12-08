@@ -33,6 +33,8 @@ class RateLimiter:
 
 
 class KiteDataClient:
+    source = "kite"
+
     def __init__(self, kite):
         self.kite = kite
         self.limiter = RateLimiter(config.REQUESTS_PER_SECOND)

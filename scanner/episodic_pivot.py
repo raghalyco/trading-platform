@@ -34,8 +34,7 @@ Core logic, translated from the podcast into rules:
      below the 20 EMA) — is surfaced separately as `target_1_3` for
      reference/alerts, but deliberately does NOT gate what appears here.
 
-State machine per symbol, mirroring swing_trade.py's WATCHING/TRIGGERED
-pattern:
+State machine per symbol (WATCHING/TRIGGERED):
   - Find the most recent Day-0 event within EP_LOOKFORWARD_DAYS.
   - Walk forward from there tracking the latest un-broken tight candle.
   - If its high was broken recently (<= EP_TRIGGER_MAX_STALE_DAYS ago) and

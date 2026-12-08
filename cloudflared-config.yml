@@ -1,0 +1,10 @@
+# Cloudflare Tunnel config for the trading platform (no secrets in this file).
+# Run:  cloudflared tunnel --config C:\Users\LENOVO\code\trading-platform\cloudflared-config.yml run trading-pc
+tunnel: 5bee2228-89e7-48bb-b188-11088bc074d4
+credentials-file: C:\Users\LENOVO\.cloudflared\5bee2228-89e7-48bb-b188-11088bc074d4.json
+ingress:
+  - hostname: scanner.lycogent.com
+    service: http://localhost:5000
+  - hostname: signals.lycogent.com
+    service: http://localhost:8000
+  - service: http_status:404

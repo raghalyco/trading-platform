@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ symbol }} — Chart</title>
-<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@luxalgo/vela@0.11.0/dist/vela.global.min.js"></script>
+<script src="/static/velakit.js"></script>
 <style>
   :root {
     --bg: #0d0d0c; --surface: #171715; --border: #2b2b27;
@@ -97,7 +98,7 @@ async function load() {
   const status = document.getElementById('status');
   const chartEl = document.getElementById('chart');
   try {
-    if (typeof LightweightCharts === 'undefined') {
+    if (typeof Vela === 'undefined' || typeof VelaKit === 'undefined') {
       status.textContent = 'Chart library failed to load (CDN). Check network and refresh.';
       return;
     }
@@ -155,56 +156,32 @@ async function load() {
     }
     legend.innerHTML = legendHtml || '<span class="leg">No pattern lines — SM label only</span>';
 
-    const chart = LightweightCharts.createChart(chartEl, {
-      layout: {
-        background: { type: 'solid', color: '#0d0d0c' },
-        textColor: '#9a998f',
-      },
-      grid: {
-        vertLines: { color: '#1e1e1b' },
-        horzLines: { color: '#1e1e1b' },
-      },
-      rightPriceScale: { borderColor: '#2b2b27' },
-      timeScale: { borderColor: '#2b2b27', timeVisible: false },
-      crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
-    });
+    // Vela needs the container to have a height before it mounts.
+    chartEl.style.flex = 'none';
+    const sizeChart = () => { chartEl.style.height = Math.max(480, window.innerHeight - 120) + 'px'; };
+    sizeChart();
+    window.addEventListener('resize', sizeChart);
 
-    const candleSeries = chart.addCandlestickSeries({
+    const kit = await VelaKit.create(chartEl, {
+      candles: data.candles || [],
+      volume: data.volume || [],
+      timeframe: '1D',
+      theme: { background: '#0d0d0c', textColor: '#9a998f', gridColor: '#1e1e1b', borderColor: '#2b2b27' },
       upColor: '#22c58a',
       downColor: '#f0554a',
-      borderUpColor: '#22c58a',
-      borderDownColor: '#f0554a',
-      wickUpColor: '#22c58a',
-      wickDownColor: '#f0554a',
     });
-    candleSeries.setData(data.candles || []);
-    const allMarkers = [...(data.markers || []), ...(data.structure_markers || [])]
-      .sort((a, b) => (a.time < b.time ? -1 : a.time > b.time ? 1 : 0));
-    if (allMarkers.length) {
-      candleSeries.setMarkers(allMarkers);
-    }
 
     for (const line of (data.lines || [])) {
-      const series = chart.addLineSeries({
+      kit.line(line.points || [], {
         color: line.color,
         lineWidth: line.lineWidth || 2,
-        lineStyle: line.dashed ? LightweightCharts.LineStyle.Dashed : LightweightCharts.LineStyle.Solid,
+        dashed: !!line.dashed,
         title: line.name,
-        priceLineVisible: false,
-        lastValueVisible: !line.dashed,
       });
-      series.setData(line.points || []);
     }
 
-    chart.timeScale().fitContent();
-    const resize = () => {
-      chart.applyOptions({
-        width: chartEl.clientWidth,
-        height: Math.max(480, window.innerHeight - 120),
-      });
-    };
-    resize();
-    window.addEventListener('resize', resize);
+    kit.markers([...(data.markers || []), ...(data.structure_markers || [])]);
+    kit.fit();
   } catch (e) {
     status.textContent = 'Failed to load chart: ' + (e.message || e);
   }

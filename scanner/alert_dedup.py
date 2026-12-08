@@ -2,7 +2,7 @@
 Persistent Telegram-alert dedup.
 
 The previous approach (a plain in-memory `set()` per module, e.g.
-swing_trade.py's old `_alerted_breakouts` / smart_money_pipeline.py's old
+smart_money_pipeline.py's old
 `_seen_signal_keys`) only dedups "within a process lifetime" - restarting
 the app (`python app.py`) wipes that set back to empty, so the startup
 cache-warm scan re-evaluates the same still-active signals and, since
@@ -13,7 +13,7 @@ app start.
 
 Fix: persist alerted keys to a small JSON file in cache/, so a restart
 doesn't reset what's already been alerted. Callers should still prefix
-their keys by source (e.g. "swing_trade:", "smart_money:") so different
+their keys by source (e.g. "episodic_pivot:", "smart_money:") so different
 scanners' dedup namespaces can't collide.
 """
 import json

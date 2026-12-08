@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Trade chart</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@luxalgo/vela@0.11.0/dist/vela.global.min.js"></script>
+<script src="/static/velakit.js"></script>
 <style>
 :root{
   --bg:#131722; --panel:#1e222d; --text:#d1d4dc; --muted:#787b86;
@@ -65,57 +66,13 @@ function fmtNum(n, dig=2){
   return Number(n).toFixed(dig);
 }
 
+// Vela takes real epoch-ms times and renders the axis in the zone we give it
+// (Asia/Kolkata), so no manual IST shifting is needed.
 function toChartTime(iso){
-  // lightweight-charts wants unix seconds (UTC) - it renders the axis using
-  // the browser's local zone by default, so we shift the value by the IST
-  // offset and tell the chart to treat it as UTC. That way the axis always
-  // reads true IST wall-clock time regardless of the viewer's own timezone.
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return null;
-  const IST_OFFSET_MIN = 5.5 * 60;
-  const localOffsetMin = -d.getTimezoneOffset();
-  const shiftMin = IST_OFFSET_MIN - localOffsetMin;
-  return Math.floor((d.getTime() + shiftMin * 60000) / 1000);
+  return VelaKit.toMs(iso);
 }
 
-function fmtAxisIst(unixSeconds){
-  const d = new Date(unixSeconds * 1000);
-  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const hh = String(d.getUTCHours()).padStart(2,'0');
-  const mm = String(d.getUTCMinutes()).padStart(2,'0');
-  return `${d.getUTCDate()} ${months[d.getUTCMonth()]} ${hh}:${mm}`;
-}
-
-let chart, candleSeries, markerApi;
-
-function buildChart(){
-  const wrap = document.getElementById('chart');
-  chart = LightweightCharts.createChart(wrap, {
-    width: wrap.clientWidth,
-    height: wrap.clientHeight,
-    layout: { background: { color: '#131722' }, textColor: '#d1d4dc', fontFamily: 'Inter,-apple-system,sans-serif' },
-    grid: { vertLines: { color: '#1e222d' }, horzLines: { color: '#1e222d' } },
-    rightPriceScale: { borderColor: '#2a2e39' },
-    timeScale: {
-      borderColor: '#2a2e39',
-      timeVisible: true,
-      secondsVisible: false,
-      tickMarkFormatter: fmtAxisIst,
-    },
-    crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
-    localization: {
-      timeFormatter: fmtAxisIst,
-      priceFormatter: (p) => fmtNum(p),
-    },
-  });
-  candleSeries = chart.addSeries(LightweightCharts.CandlestickSeries, {
-    upColor: '#26a69a', downColor: '#ef5350', borderVisible: false,
-    wickUpColor: '#26a69a', wickDownColor: '#ef5350',
-  });
-  window.addEventListener('resize', () => {
-    chart.resize(wrap.clientWidth, wrap.clientHeight);
-  });
-}
+let kit;
 
 async function load(){
   let url;
@@ -162,10 +119,10 @@ async function load(){
   badge.className = 'badge ' + (d.result === 'WIN' ? 'win' : d.result === 'LOSS' ? 'loss' : '');
   if (d.note) document.getElementById('note').textContent = d.note + ` · candles: ${d.candle_source}`;
   else document.getElementById('note').textContent = `Candles: ${d.candle_source}`;
-  draw(d);
+  await draw(d);
 }
 
-function draw(d){
+async function draw(d){
   const candles = (d.candles || [])
     .map(c => ({ time: toChartTime(c.time), open: c.open, high: c.high, low: c.low, close: c.close }))
     .filter(c => c.time != null)
@@ -176,8 +133,18 @@ function draw(d){
     return;
   }
 
-  buildChart();
-  candleSeries.setData(candles);
+  try {
+    kit = await VelaKit.create(document.getElementById('chart'), {
+      candles,
+      timeframe: '1',  // 1-minute option candles
+      timezone: d.timezone || 'Asia/Kolkata',
+      theme: { background: '#131722', textColor: '#d1d4dc', gridColor: '#1e222d', borderColor: '#2a2e39' },
+      upColor: '#26a69a', downColor: '#ef5350',
+    });
+  } catch (e) {
+    document.getElementById('chart').innerHTML = '<div class="err">' + (e.message || e) + '</div>';
+    return;
+  }
 
   const entry = d.entry?.price;
   const exitPx = d.exit?.price ?? d.target;
@@ -187,37 +154,18 @@ function draw(d){
   const exitTime = toChartTime(d.exit?.time) ?? candles[candles.length - 1].time;
 
   // Price lines: entry / target / stop
-  if (entry != null) {
-    candleSeries.createPriceLine({
-      price: entry, color: '#787b86', lineWidth: 1, lineStyle: LightweightCharts.LineStyle.Dashed,
-      axisLabelVisible: true, title: 'Entry',
-    });
-  }
-  if (target != null) {
-    candleSeries.createPriceLine({
-      price: target, color: '#26a69a', lineWidth: 1, lineStyle: LightweightCharts.LineStyle.Dashed,
-      axisLabelVisible: true, title: 'Target',
-    });
-  }
-  if (stop != null) {
-    candleSeries.createPriceLine({
-      price: stop, color: '#ef5350', lineWidth: 1, lineStyle: LightweightCharts.LineStyle.Dashed,
-      axisLabelVisible: true, title: 'Stop',
+  if (entry != null) kit.priceLine(entry, { color: '#787b86', dashed: true, title: 'Entry ' + fmtNum(entry) });
+  if (target != null) kit.priceLine(target, { color: '#26a69a', dashed: true, title: 'Target ' + fmtNum(target) });
+  if (stop != null) kit.priceLine(stop, { color: '#ef5350', dashed: true, title: 'Stop ' + fmtNum(stop) });
+
+  // Entry -> exit trend line
+  if (exitPx != null && entry != null && exitTime !== entryTime) {
+    kit.line([{ time: entryTime, value: entry }, { time: exitTime, value: exitPx }], {
+      color: exitPx >= entry ? '#26a69a' : '#ef5350', lineWidth: 2, dashed: true,
     });
   }
 
-  // Entry -> exit trend line (actual line series, like drawing a trendline)
-  if (exitPx != null && exitTime !== entryTime) {
-    const trendSeries = chart.addSeries(LightweightCharts.LineSeries, {
-      color: exitPx >= entry ? '#26a69a' : '#ef5350',
-      lineWidth: 2, lineStyle: LightweightCharts.LineStyle.Dashed,
-      pointMarkersVisible: false, lastValueVisible: false, priceLineVisible: false,
-      crosshairMarkerVisible: false,
-    });
-    trendSeries.setData([{ time: entryTime, value: entry }, { time: exitTime, value: exitPx }]);
-  }
-
-  // Entry / exit markers on the candlestick series
+  // Entry / exit markers
   const markers = [];
   if (entry != null) {
     markers.push({ time: entryTime, position: 'belowBar', color: '#2962ff', shape: 'arrowUp', text: 'Entry ' + fmtNum(entry) });
@@ -232,12 +180,9 @@ function draw(d){
       text: 'Exit ' + fmtNum(exitPx),
     });
   }
-  if (markers.length) {
-    markers.sort((a, b) => a.time - b.time);
-    LightweightCharts.createSeriesMarkers(candleSeries, markers);
-  }
+  kit.markers(markers);
 
-  chart.timeScale().fitContent();
+  kit.fit();
 
   // Center P&L card
   const pnl = d.pnl_points;

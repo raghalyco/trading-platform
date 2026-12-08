@@ -27,6 +27,7 @@ import pandas as pd
 
 from app.data_feed.simulator import SimulatorFeed
 from app.data_feed.kite_feed import KiteFeed, SESSION_FILE
+from app.data_feed.yahoo_feed import YahooFeed
 from app.signal_engine.orchestrator import generate_signal
 from app.signal_engine.risk import RiskManager
 from app.signal_engine.strike_selector import pick_strike, fixed_points_levels
@@ -60,6 +61,28 @@ from shared import kite_auth as shared_kite_auth  # noqa: E402
 
 app = FastAPI(title="Trading Signal Engine")
 
+
+# Optional password gate for internet exposure (Cloudflare Tunnel without
+# Cloudflare Access). Off unless APP_PASSWORD is set in signal_engine/.env.
+@app.middleware("http")
+async def _basic_auth_gate(request, call_next):
+    import base64
+    pw = os.environ.get("APP_PASSWORD", "")
+    if pw:
+        user = os.environ.get("APP_USERNAME", "admin")
+        ok = False
+        hdr = request.headers.get("authorization", "")
+        if hdr.lower().startswith("basic "):
+            try:
+                u, _, p = base64.b64decode(hdr[6:]).decode("utf-8").partition(":")
+                ok = secrets.compare_digest(u, user) and secrets.compare_digest(p, pw)
+            except Exception:
+                ok = False
+        if not ok:
+            return Response("Login required", status_code=401,
+                            headers={"WWW-Authenticate": 'Basic realm="Signal engine"'})
+    return await call_next(request)
+
 # Phone-friendly daily re-login: Kite access tokens expire every day, and
 # this app deliberately does NOT automate the actual login (Zerodha's bot
 # detection can block automated logins) - a human still completes it in a
@@ -78,22 +101,40 @@ ADMIN_TOKEN = os.environ.get("SIGNAL_ENGINE_ADMIN_TOKEN", "")
 # `python -m shared.kite_auth` from the trading-platform root each morning).
 # Falls back to the legacy per-app kite_session.json if present, then to the
 # simulator so the app still runs standalone with neither.
-DATA_SOURCE = "simulator"
-try:
-    feed = KiteFeed.from_shared_auth()
-    DATA_SOURCE = "kite"
-except Exception as shared_exc:
-    if os.path.exists(SESSION_FILE):
+# Without Kite it now tries Yahoo Finance (real but possibly delayed index
+# data, no option quotes) before the simulator. DATA_SOURCE in
+# signal_engine/.env picks: auto (default) | kite | yahoo | simulator.
+_DATA_SOURCE_PREF = os.environ.get("DATA_SOURCE", "auto").strip().lower()
+
+
+def _fallback_feed():
+    if _DATA_SOURCE_PREF in ("auto", "yahoo"):
         try:
-            feed = KiteFeed.from_session_file()
-            DATA_SOURCE = "kite"
+            return YahooFeed(), "yahoo"
         except Exception as e:
-            print(f"[warn] Found kite_session.json but failed to load it ({e}); "
-                  f"falling back to simulator.")
-            feed = SimulatorFeed()
-    else:
-        print(f"[info] No shared Kite auth available ({shared_exc}); using simulator.")
-        feed = SimulatorFeed()
+            print(f"[warn] Yahoo Finance feed unavailable ({e}); using simulator.")
+    return SimulatorFeed(), "simulator"
+
+
+DATA_SOURCE = "simulator"
+if _DATA_SOURCE_PREF in ("yahoo", "simulator"):
+    feed, DATA_SOURCE = _fallback_feed()
+else:
+    try:
+        feed = KiteFeed.from_shared_auth()
+        DATA_SOURCE = "kite"
+    except Exception as shared_exc:
+        if os.path.exists(SESSION_FILE):
+            try:
+                feed = KiteFeed.from_session_file()
+                DATA_SOURCE = "kite"
+            except Exception as e:
+                print(f"[warn] Found kite_session.json but failed to load it ({e}).")
+                feed, DATA_SOURCE = _fallback_feed()
+        else:
+            print(f"[info] No shared Kite auth available ({str(shared_exc).splitlines()[0][:160]}).")
+            feed, DATA_SOURCE = _fallback_feed()
+print(f"[info] Market data source: {DATA_SOURCE}")
 
 risk_mgr = RiskManager()
 

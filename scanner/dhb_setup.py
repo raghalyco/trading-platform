@@ -17,7 +17,7 @@ per the reference PDF:
 This module is pure detection + backtest logic - deliberately NOT wired
 into any live monitor yet. Validate against real Kite intraday history
 first (run_dhb_backtest), review the numbers, THEN decide whether to wire
-it into intraday_engine.py as a live mode.
+it into a live mode.
 
 ASSUMPTIONS made where the PDF doesn't fully specify a rule (flagged in
 the backtest report's `assumptions` field too):

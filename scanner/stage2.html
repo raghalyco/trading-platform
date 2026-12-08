@@ -1,0 +1,118 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stage 2 Scanner (Yahoo)</title>
+<style>
+:root{--bg:#0f1218;--card:#171c25;--text:#e6e9ef;--muted:#8a93a3;--accent:#6aa8ff;--pos:#5fe0bc;--neg:#fa7c76}
+@media (prefers-color-scheme: light){:root{--bg:#f4f6fa;--card:#fff;--text:#1b2230;--muted:#5d6676;--accent:#1f5fd1;--pos:#0d8a63;--neg:#c23b34}}
+body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui,Segoe UI,sans-serif;padding:16px}
+h1{margin:0 0 4px;font-size:20px}.meta,.help-text{color:var(--muted);margin:4px 0;font-size:12px}
+.topbar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.card{background:var(--card);border-radius:8px;padding:12px;overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;text-align:left;border-bottom:1px solid rgba(128,128,128,.2);white-space:nowrap}
+.num{text-align:right}.pos{color:var(--pos)}.neg{color:var(--neg)}.empty,.loading{color:var(--muted);padding:12px}
+button,select{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid rgba(128,128,128,.4);background:var(--card);color:var(--text)}
+button.primary{background:var(--accent);color:#fff;border:0}
+</style></head><body>
+<div class="topbar"><div><h1>Stage 2 Scanner (Yahoo Finance)</h1>
+<p class="meta" id="stage2Meta">Click Run Scan</p>
+<p class="help-text"><a href="/avwap" style="color:var(--accent)">AVWAP Base Breakout scanner &rarr;</a> &nbsp; <a href="/luk" style="color:var(--accent)">Martin Luk scanner &rarr;</a></p>
+<p class="help-text">Filter: turnover &ge; &#8377;3 cr, Close &ge; 75% of 52-week high, Close &ge; weekly SMA10 &ge; weekly SMA30, Close &ge; SMA50; Nifty 50 excluded. Setup: &ge;30% thrust, &ge;12% pullback, then Inside Bar / Doji. Entry above its high, SL below its low, book 1/3 (bull) or 1/2 (bear) at 1:4, trail 10 EMA then 20 EMA.</p></div>
+<div><input id="s2Capital" type="number" value="500000" step="50000" title="Capital (₹)" style="width:100px"> <input id="s2Risk" type="number" value="1" step="0.25" title="Risk per trade (%)" style="width:60px">% <select id="stage2Universe"><option value="nifty100">Nifty 100</option><option value="nifty200" selected>Nifty 200</option><option value="nifty500">Nifty 500</option><option value="fno">F&amp;O stocks</option></select>
+<button class="primary" id="stage2Btn" onclick="runStage2(true)">Run Scan</button></div></div>
+<div class="card"><div id="stage2TableWrap"><div class="empty">Click Run Scan (about a minute).</div></div></div>
+<script>
+// ---------------- Stage 2 (Yahoo Finance) ----------------
+let stage2Data = null;
+async function runStage2(refresh) {
+  const btn = document.getElementById('stage2Btn');
+  const mode = document.getElementById('stage2Universe').value;
+  btn.disabled = true; btn.textContent = 'Scanning…';
+  document.getElementById('stage2TableWrap').innerHTML = '<div class="loading">Downloading Yahoo data and scanning… this takes about a minute.</div>';
+  try {
+    const res = await fetch('/api/stage2?universe=' + encodeURIComponent(mode) + (refresh ? '&refresh=1' : ''));
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    stage2Data = data;
+    renderStage2();
+  } catch (e) {
+    document.getElementById('stage2TableWrap').innerHTML = '<div class="empty">Scan failed: ' + (e.message || e) + '</div>';
+  } finally {
+    btn.disabled = false; btn.textContent = 'Run Scan';
+  }
+}
+window.runStage2 = runStage2;
+
+function stage2RowsHtml(rows, withLevels) {
+  const f = (x, d = 2) => (x == null ? '—' : Number(x).toFixed(d));
+  let html = '<table><thead><tr><th></th><th>Status</th><th class="num">Price</th><th class="num">% of 52W high</th><th class="num">Thrust %</th><th class="num">Pullback %</th><th>Pattern</th>' +
+    (withLevels ? '<th class="num">Entry (above)</th><th class="num">SL</th><th class="num">1:4 target</th><th class="num">Risk %</th>' : '') +
+    '<th class="num">EMA10</th><th class="num">EMA20</th><th class="num">Turnover cr</th><th>Pre-entry</th></tr></thead><tbody>';
+  for (const s of rows) {
+    html += `<tr>
+      <td><a href="/s2chart/${encodeURIComponent(s.symbol)}?entry=${s.entry||''}&sl=${s.sl||''}&target=${s.target_1to4||''}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600">${s.symbol}</a> <a href="https://chartink.com/stocks/${encodeURIComponent(s.symbol)}.html" target="_blank" rel="noopener" style="font-size:11px;color:var(--muted)" title="Chartink">CI</a> <a href="https://www.screener.in/company/${encodeURIComponent(s.symbol)}/" target="_blank" rel="noopener" style="font-size:11px;color:var(--muted)" title="Screener.in">SC</a></td>
+      <td>${s.status}</td>
+      <td class="num">₹${f(s.close)}</td>
+      <td class="num">${f(s.pct_of_52w_high, 1)}%</td>
+      <td class="num">${f(s.thrust_pct, 1)}%</td>
+      <td class="num">${f(s.pullback_pct, 1)}%</td>
+      <td>${s.pattern || '—'}</td>` +
+      (withLevels ? `<td class="num pos">₹${f(s.entry)}</td><td class="num neg">₹${f(s.sl)}</td><td class="num">₹${f(s.target_1to4)}</td><td class="num">${f(s.risk_pct, 1)}%</td>` : '') +
+      `<td class="num">₹${f(s.ema10)}</td><td class="num">₹${f(s.ema20)}</td><td class="num">${f(s.turnover_cr, 1)}</td><td><button onclick="s2Precheck(this,'${s.symbol}',${s.entry || s.bar_high},${s.sl || s.bar_low})" title="Plan: ${s.entry ? 'inside-bar entry/SL' : 'PDH entry / PDL stop'}">Check</button></td></tr>`;
+  }
+  return html + '</tbody></table>';
+}
+
+function renderStage2() {
+  const d = stage2Data;
+  if (!d) return;
+  document.getElementById('stage2Meta').textContent =
+    `${d.num_results} pass Stage 2 · ${d.num_setups} setup(s) · ${d.num_watch} watch · ${d.universe_label} ex-Nifty 50 · scanned ${d.scanned}/${d.universe_size} · ${d.source} · ${new Date(d.generated_at).toLocaleTimeString()}`;
+  const setups = d.results.filter(r => r.setup);
+  const watch = d.results.filter(r => !r.setup && r.status.startsWith('WATCH'));
+  const rest = d.results.filter(r => !r.setup && !r.status.startsWith('WATCH'));
+  let html = `<h3 style="margin:0 0 8px;font-size:14px;color:#5fe0bc">🎯 Setup — inside bar / doji after pullback (${setups.length})</h3>`;
+  html += setups.length ? stage2RowsHtml(setups, true) : '<div class="empty">No inside-bar/doji setups today.</div>';
+  html += `<h3 style="margin:18px 0 8px;font-size:14px">👀 Watchlist — thrust done, waiting for pattern (${watch.length})</h3>`;
+  html += watch.length ? stage2RowsHtml(watch, false) : '<div class="empty">None.</div>';
+  html += `<h3 style="margin:18px 0 8px;font-size:14px">Stage 2 qualifiers (${rest.length})</h3>`;
+  html += rest.length ? stage2RowsHtml(rest, false) : '<div class="empty">None.</div>';
+  document.getElementById('stage2TableWrap').innerHTML = html;
+}
+
+
+
+// ---- pre-entry check ----
+function s2Cap() {
+  const c = parseFloat((document.getElementById('s2Capital') || {}).value) || 500000;
+  const r = parseFloat((document.getElementById('s2Risk') || {}).value) || 1;
+  try { localStorage.setItem('s2cap', c); localStorage.setItem('s2risk', r); } catch (e) {}
+  return [c, r];
+}
+async function s2Precheck(btn, sym, entry, sl) {
+  const tr = btn.closest('tr'); const next = tr.nextElementSibling;
+  if (next && next.classList.contains('s2-detail')) { next.remove(); return; }
+  const [cap, risk] = s2Cap();
+  const row = document.createElement('tr'); row.className = 's2-detail';
+  row.innerHTML = '<td colspan="20" style="white-space:normal;padding:10px 12px;background:rgba(128,128,128,.08)">Checking…</td>';
+  tr.after(row);
+  try {
+    const d = await (await fetch(`/api/s2precheck/${encodeURIComponent(sym)}?entry=${entry}&sl=${sl}&capital=${cap}&risk=${risk}`)).json();
+    if (d.error) throw new Error(d.error);
+    const z = d.size || {}, r = d.results || {}, i = d.insiders || {}, dl = d.deals || {};
+    const inr = x => x == null ? '—' : '₹' + Number(x).toLocaleString('en-IN', {maximumFractionDigits: 0});
+    let h = `<b>${sym}</b> · plan: buy above ₹${entry}, SL ₹${sl}`;
+    h += '<div style="margin-top:6px"><b>Size</b> (capital ' + inr(cap) + ', risk ' + risk + '%): ' + (z.qty ? `<b>${z.qty} shares</b> · cost ${inr(z.cost)} (${z.pct_of_capital}% of capital) · max loss incl. charges ${inr(z.max_loss)} · est. charges ${inr(z.charges_roundtrip)} · 1:4 target ₹${z.target_1to4} → book ${z.book_third_qty} (1/3)` : (z.note || '—')) + '</div>';
+    h += '<div><b>Results:</b> ' + (r.next ? `next ${r.next}` + (r.days_to_next != null ? ` (${r.days_to_next}d)` : '') : (r.note || '—')) + (r.last ? ` · last ${r.last}` : '') + '</div>';
+    h += '<div><b>Insiders (90d):</b> ' + (i.filings != null ? `${i.filings} filing(s) · buy ₹${i.buy_value_cr} cr · sell ₹${i.sell_value_cr} cr` + (i.note ? ' · ' + i.note : '') : (i.note || '—')) + '</div>';
+    h += '<div><b>Bulk/block (latest file):</b> ' + ((dl.deals || []).length ? dl.deals.map(x => `${x.kind} ${x.side || ''} ${x.qty || ''} @ ${x.price || ''} (${x.client || ''})`).join('; ') : (dl.note || '—')) + '</div>';
+    if ((d.flags || []).length) h += '<div style="margin-top:6px;color:#fa7c76"><b>⚠ ' + d.flags.join(' · ') + '</b></div>';
+    row.firstChild.innerHTML = h;
+  } catch (e) { row.firstChild.textContent = 'Pre-entry check failed: ' + (e.message || e); }
+}
+window.s2Precheck = s2Precheck;
+try { window.addEventListener('DOMContentLoaded', () => {
+  const c = document.getElementById('s2Capital'), r = document.getElementById('s2Risk');
+  if (c && localStorage.getItem('s2cap')) c.value = localStorage.getItem('s2cap');
+  if (r && localStorage.getItem('s2risk')) r.value = localStorage.getItem('s2risk');
+}); } catch (e) {}
+
+</script></body></html>

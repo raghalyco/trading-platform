@@ -14,8 +14,7 @@ from datetime import datetime, timedelta
 import config
 import ema10_scanner
 import scanner
-from kite_auth import get_kite_session
-from kite_client import KiteDataClient
+from data_source import get_data_client
 
 
 def _fmt(label, value, threshold, passed):
@@ -26,8 +25,7 @@ def _fmt(label, value, threshold, passed):
 def explain(symbol: str, target_date_str: str, show_ema10: bool):
     target_date = datetime.strptime(target_date_str, "%Y-%m-%d").date()
 
-    kite = get_kite_session()
-    client = KiteDataClient(kite)
+    kite, client, _source = get_data_client(scanner="backtest")
 
     instruments = client.get_nse_equity_instruments()
     match = instruments[instruments["tradingsymbol"] == symbol.upper()]

@@ -1,0 +1,207 @@
+ * Serving Flask app 'stage2_app'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5001
+Press CTRL+C to quit
+127.0.0.1 - - [03/Dec/2026 09:39:16] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 09:39:17] "GET /favicon.ico HTTP/1.1" 404 -
+$BAGMANE.NS: No data found, symbol may be delisted
+
+1 Failed download:
+['BAGMANE.NS']: No data found, symbol may be delisted
+127.0.0.1 - - [03/Dec/2026 09:44:40] "GET /api/stage2?universe=nifty500&refresh=1 HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 14:06:12] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 14:07:03] "GET /api/stage2?universe=nifty200&refresh=1 HTTP/1.1" 200 -
+$BAGMANE.NS: No data found, symbol may be delisted
+
+1 Failed download:
+['BAGMANE.NS']: No data found, symbol may be delisted
+127.0.0.1 - - [03/Dec/2026 14:36:00] "GET /api/stage2?universe=nifty500&refresh=1 HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 14:37:27] "GET /s2chart/GAIL?entry=&sl=&target= HTTP/1.1" 404 -
+127.0.0.1 - - [03/Dec/2026 14:37:31] "GET /s2chart/KAJARIACER?entry=&sl=&target= HTTP/1.1" 404 -
+127.0.0.1 - - [03/Dec/2026 14:37:50] "GET /s2chart/PAYTM?entry=1759.7&sl=1735.9&target=1854.9 HTTP/1.1" 404 -
+127.0.0.1 - - [03/Dec/2026 17:42:13] "GET / HTTP/1.1" 200 -
+$BAGMANE.NS: No data found, symbol may be delisted
+
+1 Failed download:
+['BAGMANE.NS']: No data found, symbol may be delisted
+127.0.0.1 - - [03/Dec/2026 17:43:03] "GET /api/stage2?universe=nifty500&refresh=1 HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 17:43:40] "GET /api/s2precheck/PAYTM?entry=1762&sl=1735.9&capital=500000&risk=1 HTTP/1.1" 404 -
+127.0.0.1 - - [03/Dec/2026 17:43:45] "GET /api/s2precheck/SYRMA?entry=1627.8&sl=1599&capital=500000&risk=1 HTTP/1.1" 404 -
+127.0.0.1 - - [03/Dec/2026 21:23:48] "GET / HTTP/1.1" 304 -
+$BAGMANE.NS: No data found, symbol may be delisted
+
+1 Failed download:
+['BAGMANE.NS']: No data found, symbol may be delisted
+127.0.0.1 - - [03/Dec/2026 21:24:42] "GET /api/stage2?universe=nifty500&refresh=1 HTTP/1.1" 200 -
+ * Serving Flask app 'stage2_app'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5002
+Press CTRL+C to quit
+127.0.0.1 - - [03/Dec/2026 21:24:51] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 21:24:51] "GET /favicon.ico HTTP/1.1" 404 -
+$BAGMANE.NS: No data found, symbol may be delisted
+
+1 Failed download:
+['BAGMANE.NS']: No data found, symbol may be delisted
+127.0.0.1 - - [03/Dec/2026 21:25:41] "GET /api/stage2?universe=nifty500&refresh=1 HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 21:26:10] "GET /api/s2precheck/INOXINDIA?entry=2270&sl=2230&capital=500000&risk=1 HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 21:27:16] "GET /s2chart/GLAND?entry=&sl=&target= HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 21:27:16] "GET /api/s2chart/GLAND HTTP/1.1" 200 -
+ * Serving Flask app 'stage2_app'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5002
+Press CTRL+C to quit
+127.0.0.1 - - [03/Dec/2026 21:32:03] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 21:33:15] "GET /avwap HTTP/1.1" 200 -
+$BAGMANE.NS: No data found, symbol may be delisted
+
+1 Failed download:
+['BAGMANE.NS']: No data found, symbol may be delisted
+127.0.0.1 - - [03/Dec/2026 21:33:57] "GET /api/avwap?refresh=1&universe=nifty500 HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 21:34:04] "GET /s2chart/GESHIP?entry=1694&sl=1525 HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 21:34:05] "GET /api/s2chart/GESHIP HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 21:35:41] "GET /s2chart/SONACOMS?entry=&sl=&target= HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 21:35:41] "GET /api/s2chart/SONACOMS HTTP/1.1" 200 -
+ * Serving Flask app 'stage2_app'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5002
+Press CTRL+C to quit
+127.0.0.1 - - [03/Dec/2026 21:36:06] "GET / HTTP/1.1" 304 -
+127.0.0.1 - - [03/Dec/2026 21:40:39] "GET / HTTP/1.1" 304 -
+127.0.0.1 - - [03/Dec/2026 21:40:41] "GET /avwap HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 21:40:41] "GET /avwap HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 21:40:42] "GET /avwap HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 21:40:42] "GET /avwap HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 21:40:42] "GET /avwap HTTP/1.1" 200 -
+$BAGMANE.NS: No data found, symbol may be delisted
+
+1 Failed download:
+['BAGMANE.NS']: No data found, symbol may be delisted
+127.0.0.1 - - [03/Dec/2026 21:41:31] "GET /api/avwap?refresh=1&universe=nifty500 HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 21:41:54] "GET /s2chart/RAINBOW?entry=1360&sl=1238.6&anchor=2026-09-22 HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 21:41:54] "GET /api/s2chart/RAINBOW?anchor=2026-09-22 HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 21:45:18] "GET /s2chart/GESHIP?entry=1694&sl=1525&anchor=2026-10-29 HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 21:45:18] "GET /api/s2chart/GESHIP?anchor=2026-10-29 HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 21:59:59] "GET /s2chart/RAINBOW?entry=1360&sl=1238.6&anchor=2026-09-22 HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 21:59:59] "GET /api/s2chart/RAINBOW?anchor=2026-09-22 HTTP/1.1" 200 -
+ * Serving Flask app 'stage2_app'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5002
+Press CTRL+C to quit
+127.0.0.1 - - [03/Dec/2026 22:13:21] "GET / HTTP/1.1" 304 -
+$BAGMANE.NS: No data found, symbol may be delisted
+
+1 Failed download:
+['BAGMANE.NS']: No data found, symbol may be delisted
+127.0.0.1 - - [03/Dec/2026 22:13:57] "GET /api/stage2?universe=nifty500&refresh=1 HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 22:35:52] "GET /awap HTTP/1.1" 404 -
+ * Serving Flask app 'stage2_app'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5002
+Press CTRL+C to quit
+127.0.0.1 - - [03/Dec/2026 22:36:10] "GET / HTTP/1.1" 304 -
+127.0.0.1 - - [03/Dec/2026 22:36:14] "GET / HTTP/1.1" 304 -
+127.0.0.1 - - [03/Dec/2026 22:36:24] "GET /avwap HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 22:36:31] "GET /avwap HTTP/1.1" 200 -
+$BAGMANE.NS: No data found, symbol may be delisted
+
+1 Failed download:
+['BAGMANE.NS']: No data found, symbol may be delisted
+127.0.0.1 - - [03/Dec/2026 22:36:46] "GET /api/avwap?refresh=1&universe=nifty200 HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 22:37:18] "GET /api/avwap?refresh=1&universe=nifty500 HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 22:43:13] "GET /s2chart/CYIENT?entry=1353.2&sl=1135.2&anchor=2026-10-26 HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 22:43:13] "GET /api/s2chart/CYIENT?anchor=2026-10-26 HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 22:43:25] "GET /s2chart/FORTIS?entry=880.5&sl=801.75&anchor=2026-09-22 HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 22:43:25] "GET /api/s2chart/FORTIS?anchor=2026-09-22 HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 22:43:38] "GET /s2chart/UNOMINDA?entry=1446.3&sl=1353&anchor=2026-11-05 HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 22:43:38] "GET /api/s2chart/UNOMINDA?anchor=2026-11-05 HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 22:43:41] "GET /s2chart/BIOCON?entry=380.65&sl=355.5&anchor=2026-09-23 HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 22:43:41] "GET /api/s2chart/BIOCON?anchor=2026-09-23 HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 22:43:43] "GET /s2chart/AUROPHARMA?entry=1880&sl=1782.4&anchor=2026-11-11 HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 22:43:44] "GET /api/s2chart/AUROPHARMA?anchor=2026-11-11 HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 22:43:46] "GET /s2chart/TRENT?entry=3465&sl=3183.4&anchor=2026-10-06 HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 22:43:47] "GET /api/s2chart/TRENT?anchor=2026-10-06 HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 23:14:35] "GET /s2chart/FSL?entry=295.9&sl=272&anchor=2026-09-15 HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 23:14:35] "GET /api/s2chart/FSL?anchor=2026-09-15 HTTP/1.1" 200 -
+127.0.0.1 - - [03/Dec/2026 23:15:14] "GET /api/stage2?universe=nifty200&refresh=1 HTTP/1.1" 200 -
+ * Serving Flask app 'stage2_app'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5002
+Press CTRL+C to quit
+127.0.0.1 - - [04/Dec/2026 21:55:41] "GET / HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 21:55:41] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [04/Dec/2026 21:55:55] "GET /avwap HTTP/1.1" 200 -
+$BAGMANE.NS: No data found, symbol may be delisted
+
+1 Failed download:
+['BAGMANE.NS']: No data found, symbol may be delisted
+$BAGMANE.NS: No data found, symbol may be delisted
+
+1 Failed download:
+['BAGMANE.NS']: No data found, symbol may be delisted
+127.0.0.1 - - [04/Dec/2026 21:57:25] "GET /api/avwap?refresh=1&universe=nifty500 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 21:57:29] "GET /api/stage2?universe=nifty500&refresh=1 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:14:00] "GET /s2chart/JSWINFRA?entry=354.5&sl=348.75&target=377.5 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:14:00] "GET /static/velakit.js HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:14:01] "GET /api/s2chart/JSWINFRA HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:14:48] "GET /s2chart/GRAPHITE?entry=837.5&sl=817.5&target=917.5 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:14:48] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 22:14:49] "GET /api/s2chart/GRAPHITE HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:14:51] "GET /s2chart/PHOENIXLTD?entry=2253&sl=2192.1&target=2496.6 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:14:51] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 22:14:52] "GET /api/s2chart/PHOENIXLTD HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:14:54] "GET /s2chart/DEVYANI?entry=126.22&sl=122.05&target=142.9 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:14:54] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 22:14:54] "GET /api/s2chart/DEVYANI HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:15:11] "GET /s2chart/ABB?entry=7520&sl=6855&anchor=2026-09-10 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:15:11] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 22:15:11] "GET /api/s2chart/ABB?anchor=2026-09-10 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:15:19] "GET /s2chart/GESHIP?entry=1694&sl=1525&anchor=2026-10-29 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:15:19] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 22:15:20] "GET /api/s2chart/GESHIP?anchor=2026-10-29 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:15:23] "GET /s2chart/TRENT?entry=3465&sl=3183.4&anchor=2026-10-06 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:15:23] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 22:15:23] "GET /api/s2chart/TRENT?anchor=2026-10-06 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:15:28] "GET /s2chart/AUROPHARMA?entry=1880&sl=1782.4&anchor=2026-11-11 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:15:28] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 22:15:29] "GET /api/s2chart/AUROPHARMA?anchor=2026-11-11 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:15:34] "GET /s2chart/BIOCON?entry=380.65&sl=355.5&anchor=2026-09-23 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:15:34] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 22:15:35] "GET /api/s2chart/BIOCON?anchor=2026-09-23 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:15:45] "GET /s2chart/RBLBANK?entry=411&sl=385.95&anchor=2026-09-23 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:15:45] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 22:15:46] "GET /api/s2chart/RBLBANK?anchor=2026-09-23 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:24:33] "GET /s2chart/KOTAKBANK?entry=537.05&sl=499.8&anchor=2026-11-23 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:24:33] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 22:24:33] "GET /api/s2chart/KOTAKBANK?anchor=2026-11-23 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:29:43] "GET /s2chart/KOTAKBANK?entry=537.05&sl=499.8&anchor=2026-11-23 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:29:43] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 22:29:44] "GET /api/s2chart/KOTAKBANK?anchor=2026-11-23 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:29:48] "GET /s2chart/PETRONET?entry=345&sl=321.3&anchor=2026-11-12 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:29:48] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 22:29:48] "GET /api/s2chart/PETRONET?anchor=2026-11-12 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:30:05] "GET /s2chart/GROWW?entry=242.38&sl=216.47&anchor=2026-11-17 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:30:05] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 22:30:06] "GET /api/s2chart/GROWW?anchor=2026-11-17 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:30:29] "GET /s2chart/ECLERX?entry=1592.7&sl=1461.3&anchor=2026-11-23 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:30:29] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 22:30:29] "GET /api/s2chart/ECLERX?anchor=2026-11-23 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:30:32] "GET /s2chart/BANKBARODA?entry=290.4&sl=272.23&anchor=2026-11-11 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:30:32] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 22:30:33] "GET /api/s2chart/BANKBARODA?anchor=2026-11-11 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:30:35] "GET /s2chart/STARHEALTH?entry=595&sl=561&anchor=2026-11-13 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:30:35] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 22:30:35] "GET /api/s2chart/STARHEALTH?anchor=2026-11-13 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:30:37] "GET /s2chart/RBLBANK?entry=411&sl=385.95&anchor=2026-09-23 HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 22:30:37] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [04/Dec/2026 22:30:37] "GET /api/s2chart/RBLBANK?anchor=2026-09-23 HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 00:08:35] "GET /luk HTTP/1.1" 404 -
+127.0.0.1 - - [05/Dec/2026 00:15:35] "GET /luk HTTP/1.1" 404 -
+127.0.0.1 - - [05/Dec/2026 00:15:37] "GET /luk HTTP/1.1" 404 -

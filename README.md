@@ -6,7 +6,7 @@ broker login:
 
 | Folder | What it does | Details |
 |---|---|---|
-| [`scanner/`](scanner/README.md) | Local research web app: daily stock scanners, sector analysis, a 6-month backtester, and a live intraday alert engine (opening-range breakout monitor with Telegram alerts). | Runs at `http://127.0.0.1:5000`. |
+| [`scanner/`](scanner/README.md) | Local research web app: daily stock scanners (Stage 2, DarvaX, Martin Luk, AVWAP, Episodic Pivot), sector analysis, backtests and Telegram alerts. | Runs at `http://127.0.0.1:5000`. |
 | [`signal_engine/`](signal_engine/README.md) | Options scalping/swing signal dashboard for NIFTY/SENSEX: 7-point indicator score (EMA/MACD/15M/5M/1M/VOL/RSI), price-action pattern detection, SCALP + SMART TRADE modes, entry-confidence meter, and pre-trade risk gate. | Can run against a `SimulatorFeed` (no broker credentials needed) or live via `KiteFeed`. |
 | [`execution/`](execution/README.md) | Telegram-driven execution bot: listens for parsed option trade signals, resolves the matching Kite contract, places market entry orders on live tick data via `KiteTicker`, and manages exits with GTT orders. | Persists pending trades in `pending_trades.json` for restart recovery. |
 
@@ -36,6 +36,17 @@ from your regular Zerodha account, ~₹2000+GST/month, from
 https://developers.kite.trade) with `KITE_API_KEY` / `KITE_API_SECRET` set
 in `.env` at the repo root (see `.env.example`).
 
+## Market data: Yahoo Finance or Kite
+
+Every scanner can run on free Yahoo Finance data (no Kite subscription or
+login) or on Kite. Pick it with `DATA_SOURCE=yahoo|kite|auto` in
+`scanner/.env`, with optional per-scanner overrides such as
+`DATA_SOURCE_LUK=kite`. Step-by-step instructions for setting up and
+running each scanner on its own are in
+[scanner/README.md, section 1](scanner/README.md#1-setup-and-running-each-scanner).
+The signal engine has the same switch in `signal_engine/.env`
+(`auto|kite|yahoo|simulator`).
+
 ## Running a subsystem
 
 Each subsystem is self-contained with its own dependencies and entry point
@@ -51,7 +62,7 @@ cd execution && python index.py       # Telegram execution bot
 
 ```
 trading-platform/
-├── scanner/         # Kite Scanner Bot (research + intraday alerts)
+├── scanner/         # Kite Scanner Bot (research scanners + alerts)
 ├── signal_engine/   # Options scalping/swing signal dashboard
 ├── execution/       # Telegram-driven order execution bot
 ├── shared/          # kite_auth.py — one login shared by all three

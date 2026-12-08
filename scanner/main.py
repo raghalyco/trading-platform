@@ -14,8 +14,7 @@ import config
 import backtest
 import universe as universe_mod
 import report
-from kite_auth import get_kite_session
-from kite_client import KiteDataClient
+from data_source import get_data_client, resolve_source
 
 
 def _check_credentials():
@@ -49,11 +48,13 @@ def main():
     print(f"Window: {config.BACKTEST_START} -> {config.BACKTEST_END} "
           f"(+{config.WARMUP_YEARS}y warmup for indicators)")
 
-    _check_credentials()
+    requested = resolve_source(scanner="backtest")
+    if requested == "kite":
+        _check_credentials()
 
-    print("\nLogging into Kite...")
-    kite = get_kite_session()
-    client = KiteDataClient(kite)
+    print(f"\nConnecting market data (requested: {requested})...")
+    kite, client, source = get_data_client(scanner="backtest")
+    print(f"Market data source: {source}")
 
     print("\nBuilding universe...")
     uni = universe_mod.build_universe(client)

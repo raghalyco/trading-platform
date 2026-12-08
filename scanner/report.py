@@ -76,13 +76,11 @@ TEMPLATE = """<!DOCTYPE html>
 
   <div class="card">
     <div class="legend">
-      <span><span class="dot" style="background:#199e70"></span>Target hit (__TARGET_MAX__%)</span>
-      <span><span class="dot" style="background:#898781"></span>Time stop (__MAX_HOLD__ trading days)</span>
-      <span><span class="dot" style="background:#e24b4a"></span>Stop loss</span>
+      <span><span class="dot" style="background:#199e70"></span>Winning trade</span>
+      <span><span class="dot" style="background:#e24b4a"></span>Losing trade</span>
+      <span>One bar per trade, from 0 to its P&amp;L %, at its exit date. Outcome (target __TARGET_MAX__% / time stop __MAX_HOLD__ days / stop loss) is in the table.</span>
     </div>
-    <div style="position: relative; height: 280px;">
-      <canvas id="pnlChart" role="img" aria-label="Bar chart of profit and loss percent for every trade in the backtest"></canvas>
-    </div>
+    <div id="pnlChart" style="position: relative; height: 320px;" role="img" aria-label="Chart of profit and loss percent for every trade in the backtest"></div>
   </div>
 
   <div class="card">
@@ -99,7 +97,10 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@luxalgo/vela@0.11.0/dist/vela.global.min.js"></script>
+<script>
+__VELAKIT_JS__
+</script>
 <script>
 const trades = __TRADES_JSON__;
 const summary = __SUMMARY_JSON__;
@@ -120,29 +121,28 @@ document.getElementById('kpis').innerHTML = kpiDefs.map(([label, value, cls]) =>
 
 // --- Chart ---
 if (trades.length) {
-  const colorFor = (r) => r === 'target_hit' ? '#199e70' : r === 'stop_loss' ? '#e24b4a' : '#898781';
-  new Chart(document.getElementById('pnlChart'), {
-    type: 'bar',
-    data: {
-      labels: trades.map(t => t.symbol + ' ' + t.signal_date),
-      datasets: [{
-        data: trades.map(t => t.pnl_pct),
-        backgroundColor: trades.map(t => colorFor(t.exit_reason)),
-        borderRadius: 3,
-      }]
-    },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: {
-        legend: { display: false },
-        tooltip: { callbacks: { label: (ctx) => fmtPct(ctx.raw) } }
-      },
-      scales: {
-        y: { grid: { color: 'rgba(128,128,128,0.15)' }, ticks: { callback: (v) => v + '%' } },
-        x: { grid: { display: false }, ticks: { display: trades.length <= 30, maxRotation: 60 } }
-      }
-    }
-  });
+  // LuxAlgo Vela (via VelaKit): each trade is a candle from 0 to its P&L %, at its
+  // exit date. Same-day exits are nudged 1 minute apart so every trade keeps its bar.
+  let prev = -Infinity;
+  const candles = trades
+    .map(t => ({ t, ms: VelaKit.toMs(String(t.exit_date || t.signal_date).slice(0, 10)) }))
+    .filter(x => x.ms != null)
+    .sort((a, b) => a.ms - b.ms)
+    .map(({ t, ms }) => {
+      const time = ms > prev ? ms : prev + 60000;
+      prev = time;
+      const p = +t.pnl_pct || 0;
+      return { time, open: 0, high: Math.max(0, p), low: Math.min(0, p), close: p };
+    });
+  const dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const el = document.getElementById('pnlChart');
+  VelaKit.create(el, {
+    candles, timeframe: '1D', upColor: '#199e70', downColor: '#e24b4a',
+    theme: dark
+      ? { background: '#201f1d', textColor: '#b8b7ae', gridColor: '#2a2a26', borderColor: '#35342f' }
+      : { background: '#ffffff', textColor: '#6b6a64', gridColor: '#f0efea', borderColor: '#e3e2dc' },
+  }).then(kit => { kit.priceLine(0, { color: '#898781', dashed: true }); kit.fit(); })
+    .catch(e => { el.innerHTML = '<div class="empty">Chart failed to load: ' + (e.message || e) + '</div>'; });
 } else {
   document.querySelector('.card').innerHTML = '<div class="empty">No trades in this backtest window.</div>';
 }
@@ -230,7 +230,13 @@ def generate_report(trades_csv_path: str, output_html_path: str = None, open_in_
         window_str = f"{trades_df['signal_date'].min()} to {trades_df['signal_date'].max()}"
 
     import config
+    # The report is opened as a file:// page, so VelaKit is inlined rather than
+    # served from /static like the Flask chart pages.
+    velakit_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "velakit.js")
+    with open(velakit_path, encoding="utf-8") as f:
+        velakit_js = f.read()
     html = (TEMPLATE
+            .replace("__VELAKIT_JS__", velakit_js)
             .replace("__GENERATED_AT__", pd.Timestamp.now().strftime("%Y-%m-%d %H:%M"))
             .replace("__WINDOW__", window_str)
             .replace("__N_TRADES__", str(len(trades_df)))

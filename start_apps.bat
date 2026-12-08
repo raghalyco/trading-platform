@@ -11,6 +11,10 @@ echo Starting SignalEngine (port 8000)...
 cd /d "%REPO%signal_engine"
 start "SignalEngine" /min cmd /c ""%REPO%signal_engine\.venv\Scripts\python.exe" -m app.api.main >> "%REPO%logs\signal_engine.log" 2>&1"
 
+rem Debug mode OFF for this launcher: the Werkzeug debugger runs Python code
+rem from the browser, which must never be reachable through the Cloudflare
+rem Tunnel. Run "python app.py" by hand if you want debug + auto-reload.
+set "FLASK_DEBUG=0"
 echo Starting Scanner (port 5000)...
 cd /d "%REPO%scanner"
 start "Scanner" /min cmd /c ""%REPO%scanner\.venv\Scripts\python.exe" app.py >> "%REPO%logs\scanner.log" 2>&1"
