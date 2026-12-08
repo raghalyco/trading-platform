@@ -298,3 +298,35 @@ INFO:     127.0.0.1:62354 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 
 INFO:     127.0.0.1:52505 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
 ==== Tue 12/08/2026 10:49:02.23 - STOPPED ==== 
 ==== Tue 12/08/2026 10:50:49.04 - START ==== 
+C:\Users\LENOVO\code\trading-platform\signal_engine\app\api\main.py:205: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+INFO:     Started server process [32292]
+INFO:     Waiting for application startup.
+[info] No shared Kite auth available (Cached Zerodha access token is stale (not from today). Run `python -m shared.kite_auth` from the trading-platform root, complete the browser login, and paste th).
+[info] Market data source: yahoo
+[background] loop thread started (every 15s, active during market hours once today's Kite login is done)
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:62494 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62494 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57920 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62424 - "GET /api/journal?symbol=SENSEX HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57920 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56235 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59291 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51608 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52331 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55254 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64576 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56411 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57610 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51832 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57102 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61877 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51906 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60771 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
