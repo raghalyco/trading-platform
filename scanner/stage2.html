@@ -1,8 +1,8 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="/static/jobfetch.js"></script>
 <title>Stage 2 Scanner (Yahoo)</title>
+<link rel="stylesheet" href="/static/swingedge.css">
 <style>
-:root{--bg:#0f1218;--card:#171c25;--text:#e6e9ef;--muted:#8a93a3;--accent:#6aa8ff;--pos:#5fe0bc;--neg:#fa7c76}
-@media (prefers-color-scheme: light){:root{--bg:#f4f6fa;--card:#fff;--text:#1b2230;--muted:#5d6676;--accent:#1f5fd1;--pos:#0d8a63;--neg:#c23b34}}
 body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui,Segoe UI,sans-serif;padding:16px}
 h1{margin:0 0 4px;font-size:20px}.meta,.help-text{color:var(--muted);margin:4px 0;font-size:12px}
 .topbar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
@@ -11,13 +11,33 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;text-align:left;
 .num{text-align:right}.pos{color:var(--pos)}.neg{color:var(--neg)}.empty,.loading{color:var(--muted);padding:12px}
 button,select{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid rgba(128,128,128,.4);background:var(--card);color:var(--text)}
 button.primary{background:var(--accent);color:#fff;border:0}
-</style></head><body>
+</style>
+<style>
+/* swingedge theme overrides (tokens from /static/swingedge.css) */
+:root{--card:var(--surface);--muted:var(--text-muted);--accent:var(--primary-deep);--pos:var(--positive);--neg:var(--negative)}
+body{font-family:var(--font-ui);font-size:14px;padding:16px 20px;background:var(--bg);color:var(--text)}
+h1{font-size:22px;font-weight:750;letter-spacing:-.02em}
+.meta,.help-text{font-size:12.5px}
+.topbar{background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--primary);border-radius:10px;padding:14px 18px;align-items:center;margin-bottom:14px}
+.card{border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-sm);padding:14px 16px}
+th{background:var(--surface-elevated);color:var(--text-muted);font-weight:600;font-size:12px;border-bottom:1px solid var(--border)}
+td{border-bottom:1px solid var(--border-light)}
+tbody tr:hover{background:var(--surface-hover)}
+button,select,input{font:500 13.5px var(--font-ui);border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);padding:7px 12px}
+button:hover:not(:disabled){border-color:var(--primary-border);color:var(--primary-deep)}
+button.primary{background:var(--primary-deep);border:1px solid var(--primary-deep);color:#fff;font-weight:600}
+button.primary:hover:not(:disabled){background:#055a40;color:#fff}
+a{color:var(--primary-deep)}
+html.embedded body{padding:0 0 20px}
+</style>
+<script>if (window.top !== window.self) document.documentElement.classList.add('embedded');</script>
+</head><body>
 <div class="topbar"><div><h1>Stage 2 Scanner (Yahoo Finance)</h1>
 <p class="meta" id="stage2Meta">Click Run Scan</p>
 <p class="help-text"><a href="/avwap" style="color:var(--accent)">AVWAP Base Breakout scanner &rarr;</a> &nbsp; <a href="/luk" style="color:var(--accent)">Martin Luk scanner &rarr;</a></p>
 <p class="help-text">Filter: turnover &ge; &#8377;3 cr, Close &ge; 75% of 52-week high, Close &ge; weekly SMA10 &ge; weekly SMA30, Close &ge; SMA50; Nifty 50 excluded. Setup: &ge;30% thrust, &ge;12% pullback, then Inside Bar / Doji. Entry above its high, SL below its low, book 1/3 (bull) or 1/2 (bear) at 1:4, trail 10 EMA then 20 EMA.</p></div>
 <div><input id="s2Capital" type="number" value="500000" step="50000" title="Capital (₹)" style="width:100px"> <input id="s2Risk" type="number" value="1" step="0.25" title="Risk per trade (%)" style="width:60px">% <select id="stage2Universe"><option value="nifty100">Nifty 100</option><option value="nifty200" selected>Nifty 200</option><option value="nifty500">Nifty 500</option><option value="fno">F&amp;O stocks</option></select>
-<button class="primary" id="stage2Btn" onclick="runStage2(true)">Run Scan</button></div></div>
+<label class="help-text" title="Re-download prices instead of reusing data fetched in the last few minutes (or since today's close)"><input type="checkbox" id="fresh"> Fresh data</label> <button class="primary" id="stage2Btn" onclick="runStage2(true)">Run Scan</button></div></div>
 <div class="card"><div id="stage2TableWrap"><div class="empty">Click Run Scan (about a minute).</div></div></div>
 <script>
 // ---------------- Stage 2 (Yahoo Finance) ----------------
@@ -26,9 +46,9 @@ async function runStage2(refresh) {
   const btn = document.getElementById('stage2Btn');
   const mode = document.getElementById('stage2Universe').value;
   btn.disabled = true; btn.textContent = 'Scanning…';
-  document.getElementById('stage2TableWrap').innerHTML = '<div class="loading">Downloading Yahoo data and scanning… this takes about a minute.</div>';
+  document.getElementById('stage2TableWrap').innerHTML = '<div class="loading">Scanning… about a minute if prices need downloading, a few seconds when they are cached.</div>';
   try {
-    const res = await fetch('/api/stage2?universe=' + encodeURIComponent(mode) + (refresh ? '&refresh=1' : ''));
+    const res = await fetch('/api/stage2?universe=' + encodeURIComponent(mode) + (refresh ? '&refresh=1' : '') + (document.getElementById('fresh').checked ? '&fresh=1' : ''));
     const data = await res.json();
     if (data.error) throw new Error(data.error);
     stage2Data = data;
@@ -65,11 +85,11 @@ function renderStage2() {
   const d = stage2Data;
   if (!d) return;
   document.getElementById('stage2Meta').textContent =
-    `${d.num_results} pass Stage 2 · ${d.num_setups} setup(s) · ${d.num_watch} watch · ${d.universe_label} ex-Nifty 50 · scanned ${d.scanned}/${d.universe_size} · ${d.source} · ${new Date(d.generated_at).toLocaleTimeString()}`;
+    `${d.num_results} pass Stage 2 · ${d.num_setups} setup(s) · ${d.num_watch} watch · ${d.universe_label} ex-Nifty 50 · scanned ${d.scanned}/${d.universe_size} · ${d.source} · ${new Date(d.generated_at).toLocaleTimeString()}`+(d.data_cache?` · ${d.data_cache.downloaded?d.data_cache.downloaded+' downloaded, ':''}${d.data_cache.from_cache} from cache`:'');
   const setups = d.results.filter(r => r.setup);
   const watch = d.results.filter(r => !r.setup && r.status.startsWith('WATCH'));
   const rest = d.results.filter(r => !r.setup && !r.status.startsWith('WATCH'));
-  let html = `<h3 style="margin:0 0 8px;font-size:14px;color:#5fe0bc">🎯 Setup — inside bar / doji after pullback (${setups.length})</h3>`;
+  let html = `<h3 style="margin:0 0 8px;font-size:14px;color:var(--positive)">🎯 Setup — inside bar / doji after pullback (${setups.length})</h3>`;
   html += setups.length ? stage2RowsHtml(setups, true) : '<div class="empty">No inside-bar/doji setups today.</div>';
   html += `<h3 style="margin:18px 0 8px;font-size:14px">👀 Watchlist — thrust done, waiting for pattern (${watch.length})</h3>`;
   html += watch.length ? stage2RowsHtml(watch, false) : '<div class="empty">None.</div>';
@@ -104,7 +124,7 @@ async function s2Precheck(btn, sym, entry, sl) {
     h += '<div><b>Results:</b> ' + (r.next ? `next ${r.next}` + (r.days_to_next != null ? ` (${r.days_to_next}d)` : '') : (r.note || '—')) + (r.last ? ` · last ${r.last}` : '') + '</div>';
     h += '<div><b>Insiders (90d):</b> ' + (i.filings != null ? `${i.filings} filing(s) · buy ₹${i.buy_value_cr} cr · sell ₹${i.sell_value_cr} cr` + (i.note ? ' · ' + i.note : '') : (i.note || '—')) + '</div>';
     h += '<div><b>Bulk/block (latest file):</b> ' + ((dl.deals || []).length ? dl.deals.map(x => `${x.kind} ${x.side || ''} ${x.qty || ''} @ ${x.price || ''} (${x.client || ''})`).join('; ') : (dl.note || '—')) + '</div>';
-    if ((d.flags || []).length) h += '<div style="margin-top:6px;color:#fa7c76"><b>⚠ ' + d.flags.join(' · ') + '</b></div>';
+    if ((d.flags || []).length) h += '<div style="margin-top:6px;color:var(--negative)"><b>⚠ ' + d.flags.join(' · ') + '</b></div>';
     row.firstChild.innerHTML = h;
   } catch (e) { row.firstChild.textContent = 'Pre-entry check failed: ' + (e.message || e); }
 }

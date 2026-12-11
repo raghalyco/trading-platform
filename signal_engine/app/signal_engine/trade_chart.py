@@ -79,7 +79,48 @@ def candles_to_list(df: pd.DataFrame) -> list[dict]:
     return out
 
 
-def build_trade_chart(feed, trade_id: int) -> dict:
+# Chart timeframes (2026-12-11): 1m is the trade window itself; the others
+# widen the window and resample the option's 1-minute candles.
+TF_RULES = {"1m": None, "5m": "5min", "15m": "15min", "1h": "60min", "1d": "1D", "1w": "W-FRI"}
+
+
+def _window(tf: str, entry_dt: datetime, exit_dt: datetime) -> tuple[datetime, datetime]:
+    """Naive IST from/to for a timeframe. Kite serves at most ~60 days of
+    1-minute candles per request, so D / W stay inside that."""
+    if tf in ("5m", "15m"):
+        a = entry_dt.replace(hour=9, minute=15, second=0, microsecond=0)
+        b = exit_dt.replace(hour=15, minute=30, second=0, microsecond=0)
+    elif tf == "1h":
+        a, b = entry_dt - timedelta(days=7), exit_dt.replace(hour=15, minute=30) + timedelta(days=1)
+    elif tf in ("1d", "1w"):
+        a, b = entry_dt - timedelta(days=55), exit_dt.replace(hour=15, minute=30) + timedelta(days=3)
+    else:
+        pad = timedelta(minutes=15)
+        a, b = entry_dt - pad, exit_dt + pad
+    b = min(b, datetime.now(IST))
+    return a.replace(tzinfo=None), b.replace(tzinfo=None)
+
+
+def resample_candles(df: pd.DataFrame, tf: str) -> pd.DataFrame:
+    rule = TF_RULES.get(tf)
+    if not rule or df is None or df.empty:
+        return df
+    d = df.copy()
+    ts = pd.to_datetime(d["timestamp"])
+    ts = ts.dt.tz_convert(IST) if ts.dt.tz is not None else ts.dt.tz_localize(IST)
+    d["timestamp"] = ts
+    kw = {"origin": "start_day", "offset": "15min"} if tf in ("5m", "15m", "1h") else {}
+    out = (d.set_index("timestamp")
+             .resample(rule, **kw)
+             .agg({"open": "first", "high": "max", "low": "min", "close": "last", "volume": "sum"})
+             .dropna(subset=["open"]).reset_index())
+    if tf == "1w":
+        out["timestamp"] = out["timestamp"] - pd.Timedelta(days=4)   # label weeks by Monday
+    return out
+
+
+def build_trade_chart(feed, trade_id: int, tf: str = "1m") -> dict:
+    tf = tf if tf in TF_RULES else "1m"
     trade = journal.get_trade(trade_id)
     if not trade:
         return {"ok": False, "error": f"Trade #{trade_id} not found"}
@@ -109,9 +150,7 @@ def build_trade_chart(feed, trade_id: int) -> dict:
     if entry_dt is None:
         entry_dt = exit_dt - timedelta(minutes=30)
 
-    pad = timedelta(minutes=15)
-    from_dt = (entry_dt - pad).replace(tzinfo=None)
-    to_dt = (exit_dt + pad).replace(tzinfo=None)
+    from_dt, to_dt = _window(tf, entry_dt, exit_dt)
 
     symbol = trade.get("symbol") or "NIFTY"
     side = trade.get("side") or "CE"
@@ -126,7 +165,7 @@ def build_trade_chart(feed, trade_id: int) -> dict:
         try:
             df = getter(symbol, expiry_iso, int(strike), side, from_dt, to_dt)
             if df is not None and len(df) > 0:
-                candles = candles_to_list(df)
+                candles = candles_to_list(resample_candles(df, tf))
                 source = "kite"
         except Exception as e:
             note = str(e)
@@ -155,6 +194,10 @@ def build_trade_chart(feed, trade_id: int) -> dict:
                 "volume": 100,
             })
         candles = rows
+        if tf != "1m":
+            sdf = pd.DataFrame(rows).rename(columns={"time": "timestamp"})
+            sdf["timestamp"] = pd.to_datetime(sdf["timestamp"])
+            candles = candles_to_list(resample_candles(sdf, tf))
         source = "synthetic"
         if note is None:
             note = "Using synthetic path (live option candles unavailable)"
@@ -191,6 +234,7 @@ def build_trade_chart(feed, trade_id: int) -> dict:
         "expiry": trade.get("expiry"),
         "expiry_iso": expiry_iso,
         "timezone": "Asia/Kolkata",
+        "tf": tf,
         "entry": {
             "price": entry,
             "time": entry_dt.isoformat(),

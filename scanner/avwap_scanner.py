@@ -150,12 +150,14 @@ def analyze(sym, d):
     return None
 
 
-def scan(universe_mode="nifty200", source=None):
+def scan(universe_mode="nifty200", source=None, fresh_data=False):
     if universe_mode not in s2.INDEX_URLS:
         raise ValueError("bad universe")
     symbols = s2._load_constituents(universe_mode)
     client, used = s2.data_client("avwap", source)
-    data = s2.fetch_daily(symbols, period="2y", scanner="avwap", source=used, client=client)
+    data = s2.fetch_daily(symbols, period="2y", scanner="avwap", source=used, client=client,
+                          fresh_data=fresh_data)
+    data_cache = s2.last_fetch_stats()
     rows = []
     for s, d in data.items():
         try:
@@ -169,7 +171,7 @@ def scan(universe_mode="nifty200", source=None):
             "universe": universe_mode, "universe_label": s2.LABELS[universe_mode],
             "universe_size": len(symbols), "scanned": len(data),
             "num_results": len(rows), "num_triggers": sum(r["status"] == "TRIGGER" for r in rows),
-            "num_watch": sum(r["status"] == "WATCH" for r in rows), "results": rows}
+            "num_watch": sum(r["status"] == "WATCH" for r in rows), "data_cache": data_cache, "results": rows}
 
 
 if __name__ == "__main__":
@@ -177,8 +179,9 @@ if __name__ == "__main__":
     ap.add_argument("--universe", default="nifty200", choices=list(s2.INDEX_URLS))
     from data_source import add_source_argument
     add_source_argument(ap)
+    ap.add_argument("--fresh-data", action="store_true", help="re-download prices instead of using the shared cache")
     a = ap.parse_args()
-    p = scan(a.universe, a.source)
+    p = scan(a.universe, a.source, fresh_data=a.fresh_data)
     s2.RESULTS_DIR.mkdir(exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d_%H%M")
     (s2.RESULTS_DIR / f"avwap_{stamp}.json").write_text(json.dumps(p, indent=2))

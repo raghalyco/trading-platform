@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Trade chart</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/swingedge.css">
 <script src="https://cdn.jsdelivr.net/npm/@luxalgo/vela@0.11.0/dist/vela.global.min.js"></script>
 <script src="/static/velakit.js"></script>
 <style>
 :root{
-  --bg:#131722; --panel:#1e222d; --text:#d1d4dc; --muted:#787b86;
-  --green:#26a69a; --red:#ef5350; --blue:#2962ff; --line:#2a2e39;
-  --font:Inter,-apple-system,sans-serif;
+  --panel:var(--surface-elevated); --muted:var(--text-muted);
+  --green:#0e9f6e; --red:#e5484d; --blue:#2563eb; --line:var(--border);
+  --font:var(--font-ui);
 }
 *{box-sizing:border-box;}
 body{
@@ -20,9 +20,9 @@ body{
 }
 .top{
   display:flex; justify-content:space-between; align-items:flex-start;
-  gap:12px; padding:12px 14px; border-bottom:1px solid var(--line);
+  gap:12px; padding:12px 18px; border-bottom:1px solid var(--line); background:var(--surface);
 }
-.title{font-size:15px; font-weight:700; margin:0 0 4px;}
+.title{font-size:20px; font-weight:750; letter-spacing:-.02em; margin:0 0 4px;}
 .sub{font-size:12px; color:var(--muted);}
 .badge{
   font-size:11px; font-weight:700; padding:4px 8px; border-radius:6px;
@@ -31,7 +31,7 @@ body{
 .badge.win{color:var(--green); background:rgba(38,166,154,.15);}
 .badge.loss{color:var(--red); background:rgba(239,83,80,.15);}
 .note{padding:0 14px 8px; font-size:11px; color:var(--muted);}
-.wrap{position:relative; height:calc(100vh - 64px); width:100%;}
+.wrap{position:relative; height:calc(100vh - 64px); width:100%; background:#fff;}
 #chart{width:100%; height:100%;}
 .pnl-card{
   position:absolute; top:12px; left:12px; z-index:5;
@@ -49,7 +49,8 @@ body{
       <h1 class="title" id="title">Loading…</h1>
       <div class="sub" id="sub"></div>
     </div>
-    <span class="badge" id="resultBadge">—</span>
+    <div style="display:flex;gap:10px;align-items:center"><span id="tfbar" title="Timeframe"></span>
+    <span class="badge" id="resultBadge">—</span></div>
   </div>
   <div class="note" id="note"></div>
   <div class="wrap">
@@ -73,8 +74,14 @@ function toChartTime(iso){
 }
 
 let kit;
+let TF = '1m', RAW = null, SEQ = 0;
+
+// Timeframe buttons: journal trades re-fetch the option candles for the wider
+// window from the server; backtest trades resample the candles they came with.
+VelaKit.tfBar(document.getElementById('tfbar'), TF, (id) => { TF = id; load(); }, ['1m', '5m', '15m', '1h', '1d', '1w']);
 
 async function load(){
+  const seq = ++SEQ;
   let url;
   if (isBacktest) {
     const qObj = {
@@ -96,13 +103,21 @@ async function load(){
     const q = new URLSearchParams(qObj);
     url = `/api/report/performance/trade-chart?${q.toString()}`;
   } else if (tradeId) {
-    url = `/api/journal/${tradeId}/chart`;
+    url = `/api/journal/${tradeId}/chart?tf=${TF}`;
   } else {
     document.getElementById('title').textContent = 'Missing trade id';
     return;
   }
-  const res = await fetch(url);
-  const d = await res.json();
+  let d;
+  if (isBacktest && RAW) {
+    d = { ...RAW };
+  } else {
+    const res = await fetch(url);
+    d = await res.json();
+    if (isBacktest) RAW = d;
+  }
+  if (seq !== SEQ) return;
+  if (isBacktest && TF !== '1m' && d.candles) d.candles = VelaKit.resample(d.candles, TF);
   if (!d.ok) {
     document.getElementById('title').textContent = d.error || 'Failed';
     return;
@@ -133,13 +148,15 @@ async function draw(d){
     return;
   }
 
+  if (kit) { try { kit.destroy(); } catch (e) {} kit = null; }
+  document.getElementById('chart').innerHTML = '';
   try {
     kit = await VelaKit.create(document.getElementById('chart'), {
       candles,
-      timeframe: '1',  // 1-minute option candles
+      timeframe: VelaKit.tf(TF).vela,
       timezone: d.timezone || 'Asia/Kolkata',
-      theme: { background: '#131722', textColor: '#d1d4dc', gridColor: '#1e222d', borderColor: '#2a2e39' },
-      upColor: '#26a69a', downColor: '#ef5350',
+      theme: { background: '#ffffff', textColor: '#475569', gridColor: '#eef2f5', borderColor: '#dce3e7' },
+      upColor: '#0e9f6e', downColor: '#e5484d',
     });
   } catch (e) {
     document.getElementById('chart').innerHTML = '<div class="err">' + (e.message || e) + '</div>';
@@ -155,13 +172,13 @@ async function draw(d){
 
   // Price lines: entry / target / stop
   if (entry != null) kit.priceLine(entry, { color: '#787b86', dashed: true, title: 'Entry ' + fmtNum(entry) });
-  if (target != null) kit.priceLine(target, { color: '#26a69a', dashed: true, title: 'Target ' + fmtNum(target) });
-  if (stop != null) kit.priceLine(stop, { color: '#ef5350', dashed: true, title: 'Stop ' + fmtNum(stop) });
+  if (target != null) kit.priceLine(target, { color: '#0e9f6e', dashed: true, title: 'Target ' + fmtNum(target) });
+  if (stop != null) kit.priceLine(stop, { color: '#e5484d', dashed: true, title: 'Stop ' + fmtNum(stop) });
 
   // Entry -> exit trend line
   if (exitPx != null && entry != null && exitTime !== entryTime) {
     kit.line([{ time: entryTime, value: entry }, { time: exitTime, value: exitPx }], {
-      color: exitPx >= entry ? '#26a69a' : '#ef5350', lineWidth: 2, dashed: true,
+      color: exitPx >= entry ? '#0e9f6e' : '#e5484d', lineWidth: 2, dashed: true,
     });
   }
 
@@ -175,7 +192,7 @@ async function draw(d){
     markers.push({
       time: exitTime,
       position: exitPx >= entry ? 'aboveBar' : 'belowBar',
-      color: won ? '#26a69a' : '#ef5350',
+      color: won ? '#0e9f6e' : '#e5484d',
       shape: exitPx >= entry ? 'arrowDown' : 'arrowUp',
       text: 'Exit ' + fmtNum(exitPx),
     });
@@ -189,7 +206,7 @@ async function draw(d){
   const card = document.getElementById('pnlCard');
   if (pnl != null) {
     card.style.display = 'block';
-    card.style.background = pnl >= 0 ? '#1b5e20' : '#7f1d1d';
+    card.style.background = pnl >= 0 ? '#066649' : '#b91c1c';
     const rr = d.rr != null ? `R:R ${d.rr}` : '';
     const pct = d.pnl_pct != null ? `${d.pnl_pct}%` : '';
     card.innerHTML = `<div class="amt">${pnl >= 0 ? '+' : ''}${fmtNum(pnl)}</div>` +

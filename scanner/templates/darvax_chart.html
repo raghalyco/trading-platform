@@ -4,17 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ symbol }} — DarvaX Box</title>
+<script src="/static/jobfetch.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@luxalgo/vela@0.11.0/dist/vela.global.min.js"></script>
 <script src="/static/velakit.js"></script>
+<link rel="stylesheet" href="/static/swingedge.css">
 <style>
   :root {
-    --bg: #0d0d0c; --surface: #171715; --border: #2b2b27;
-    --text: #f2f1ec; --text-secondary: #9a998f; --text-muted: #6b6a64;
-    --accent: #5b8cff; --green: #22c58a; --red: #f0554a; --ready: #f0b429;
+    --bg: var(--surface-elevated, #f8fafc); --surface: #ffffff; --border: #dce3e7;
+    --text: #0b1f33; --text-secondary: #334155; --text-muted: #475569;
+    --accent: #066649; --green: #059669; --red: #dc2626; --ready: #a16b05;
   }
   * { box-sizing: border-box; }
   body {
-    margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    margin: 0; font-family: var(--font-ui);
     background: var(--bg); color: var(--text); min-height: 100vh;
     display: flex; flex-direction: column;
   }
@@ -29,26 +31,29 @@
   a.btn {
     color: var(--text); text-decoration: none; font-size: 13px; font-weight: 600;
     padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
-    background: #1e1e1b;
+    background: #f1f5f9;
   }
   a.btn.primary { background: var(--accent); border-color: transparent; color: #fff; }
   .pill { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 6px; letter-spacing: 0.02em; }
-  .pill.active { background: #0f2e24; color: var(--green); }
-  .pill.invalidated { background: #3a1414; color: var(--red); }
-  .pill.neutral { background: #1e1e1b; color: var(--text-muted); }
+  .pill.active { background: #ecfdf5; color: var(--green); }
+  .pill.invalidated { background: #fef2f2; color: var(--red); }
+  .pill.neutral { background: #f1f5f9; color: var(--text-muted); }
   #legend {
     display: flex; gap: 14px; flex-wrap: wrap; padding: 8px 18px; align-items: center;
     font-size: 12px; color: var(--text-secondary); border-bottom: 1px solid var(--border);
   }
   .leg { display: inline-flex; align-items: center; gap: 6px; }
   .swatch { width: 14px; height: 3px; border-radius: 2px; }
+  #tfbar { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-right: 6px; }
+  #tfbar button { border: 0; background: #fff; padding: 5px 11px; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--text-muted); cursor: pointer; }
+  #tfbar button.active { background: #e4f3eb; color: var(--accent); }
   #chart { min-height: 480px; width: 100%; }
   #status { padding: 24px 18px; color: var(--text-muted); font-size: 14px; }
   #banner {
     padding: 10px 18px; font-size: 14px; font-weight: 700; text-align: center;
-    background: #0f2e24; color: var(--green); border-bottom: 1px solid var(--border);
+    background: #ecfdf5; color: var(--green); border-bottom: 1px solid var(--border);
   }
-  #banner.invalidated { background: #3a1414; color: var(--red); }
+  #banner.invalidated { background: #fef2f2; color: var(--red); }
   #info { display: none; padding: 16px 18px 32px; }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 4px; }
   .card {
@@ -60,9 +65,9 @@
   .card ul { margin: 0; padding-left: 18px; }
   .card li { margin: 6px 0; font-size: 13.5px; line-height: 1.5; color: var(--text); }
   .card p { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--text); }
-  .card.entry { border-color: #2a4a2f; }
-  .card.exit { border-color: #4a2a2a; }
-  .card.avg { border-color: #4a3a1a; }
+  .card.entry { border-color: #a1dfc7; }
+  .card.exit { border-color: #fecaca; }
+  .card.avg { border-color: #fcd34d; }
   .ema-table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 13px; }
   .ema-table td { padding: 4px 0; color: var(--text-secondary); }
   .ema-table td:last-child { text-align: right; color: var(--text); font-weight: 600; }
@@ -79,11 +84,12 @@
   </div>
   <div class="actions">
     <a class="btn" href="/">← Dashboard</a>
-    <a class="btn primary" id="tvLink" href="#" target="_blank" rel="noopener">TradingView ↗</a>
+    <a class="btn primary" id="tvLink" href="#" target="_blank" rel="noopener">Stock chart ↗</a>
   </div>
 </header>
 <div id="banner" hidden></div>
-<div id="legend"></div>
+<div id="legend"><span id="tfbar" title="Timeframe">
+  <button data-v="5m">5m</button><button data-v="15m">15m</button><button data-v="1h">1h</button><button data-v="daily">D</button><button data-v="weekly">W</button></span><span id="legendItems" style="display:contents"></span></div>
 <div id="status">Fetching chart data…</div>
 <div id="chart" hidden></div>
 
@@ -137,7 +143,7 @@ async function load() {
     document.getElementById('title').textContent = data.symbol + ' · Darvas Box (' + (TF === 'weekly' ? 'Weekly' : 'Daily') + ')';
     const pill = document.getElementById('statusPill');
     pill.className = 'pill ' + statusPillClass(data.status);
-    pill.textContent = data.status || '—';
+    pill.textContent = (data.status || '—').replace('_', ' ');
 
     const bits = [];
     if (data.box_top != null) bits.push('box top ₹' + Number(data.box_top).toFixed(2));
@@ -158,11 +164,11 @@ async function load() {
 
     if (data.tv_chart_url) document.getElementById('tvLink').href = data.tv_chart_url;
 
-    const legend = document.getElementById('legend');
+    const legend = document.getElementById('legendItems');
     legend.innerHTML = `
-      <span class="leg"><span class="swatch" style="background:#f0554a"></span>Box top (resistance)</span>
-      <span class="leg"><span class="swatch" style="background:#3d8bfd"></span>Box bottom (stop-loss)</span>
-      <span class="leg"><span class="swatch" style="background:#f0b429"></span>ENTRY + vol spike</span>
+      <span class="leg"><span class="swatch" style="background:rgba(14,159,110,0.15);border:1.5px solid #e5484d"></span>Darvas box</span>
+      <span class="leg"><span class="swatch" style="background:#e5484d"></span>Breakout level (dotted)</span>
+      ${data.breakout_close != null ? '<span class="leg"><span class="swatch" style="background:#3d8bfd"></span>Stop (box bottom)</span><span class="leg"><span class="swatch" style="background:#f0b429"></span>ENTRY + vol spike</span>' : ''}
       ${data.status === 'INVALIDATED' ? '<span class="leg"><span class="swatch" style="background:#f0554a"></span>EXIT — invalidated</span>' : ''}
     `;
 
@@ -186,31 +192,94 @@ async function load() {
     const sizeChart = () => { chartEl.style.height = Math.max(480, window.innerHeight * 0.55) + 'px'; };
     sizeChart();
     window.addEventListener('resize', sizeChart);
-
-    const kit = await VelaKit.create(chartEl, {
-      candles: data.candles || [],
-      volume: data.volume || [],
-      timeframe: TF === 'weekly' ? '1W' : '1D',
-      theme: { background: '#0d0d0c', textColor: '#9a998f', gridColor: '#1e1e1b', borderColor: '#2b2b27' },
-      upColor: '#22c58a',
-      downColor: '#f0554a',
-    });
-
-    for (const line of (data.lines || [])) {
-      kit.line(line.points || [], {
-        color: line.color,
-        lineWidth: line.lineWidth || 2,
-        dashed: !!line.dashed,
-        title: line.name,
-      });
-    }
-
-    kit.markers(data.markers || []);
-    kit.fit();
+    DATA = data;
+    await drawChart(TF);
   } catch (e) {
     status.textContent = 'Failed to load chart: ' + (e.message || e);
   }
 }
+let DATA = null, KIT = null, VIEW = null, SEQ = 0;
+const THEME = { background: '#ffffff', textColor: '#475569', gridColor: '#eef2f5', borderColor: '#dce3e7' };
+
+document.getElementById('tfbar').addEventListener('click', (ev) => {
+  const v = ev.target.dataset && ev.target.dataset.v;
+  if (!v || v === VIEW) return;
+  // D / W are separate Darvas scans (each finds its own box): switch page.
+  if ((v === 'daily' || v === 'weekly') && v !== TF) {
+    location.search = v === 'weekly' ? '?tf=weekly' : '';
+    return;
+  }
+  drawChart(v);
+});
+
+// view: 'daily' / 'weekly' = the Darvas payload's own candles with the box;
+// '5m' / '15m' / '1h' = intraday candles with the box levels as lines and the
+// part of the box that falls inside the intraday window.
+async function drawChart(view) {
+  const chartEl = document.getElementById('chart');
+  const seq = ++SEQ;
+  VIEW = view;
+  document.querySelectorAll('#tfbar button').forEach(b => b.classList.toggle('active', b.dataset.v === view));
+  const data = DATA;
+  let candles = data.candles || [], volume = data.volume || [], tz;
+  if (view !== 'daily' && view !== 'weekly') {
+    chartEl.style.opacity = '0.4';
+    try {
+      const res = await fetch('/api/stockchart/' + encodeURIComponent(SYMBOL) + '?tf=' + view);
+      const d = await res.json();
+      if (!res.ok || d.error) throw new Error(d.error || ('HTTP ' + res.status));
+      candles = d.candles; volume = []; tz = d.timezone;
+    } catch (e) {
+      chartEl.style.opacity = '';
+      alert('Could not load ' + view + ' candles: ' + (e.message || e));
+      if (seq === SEQ) drawChart(TF);
+      return;
+    }
+  }
+  if (seq !== SEQ) return;
+  if (KIT) { try { KIT.destroy(); } catch (e) {} KIT = null; }
+  chartEl.innerHTML = ''; chartEl.style.opacity = '';
+  const intraday = view !== 'daily' && view !== 'weekly';
+  const kit = KIT = await VelaKit.create(chartEl, {
+    candles, volume, timezone: tz,
+    timeframe: { '5m': '5m', '15m': '15m', '1h': '1h', weekly: '1W' }[view] || '1D',
+    theme: THEME, upColor: '#0e9f6e', downColor: '#e5484d',
+  });
+  if (seq !== SEQ) { kit.destroy(); return; }
+  const box = data.box;
+  if (box) {
+    if (!intraday) {
+      kit.box(box.from, box.to, box.top, box.bottom, { color: '#e5484d', label: box.label });
+    } else if (kit.bars.length) {
+      // Only the slice of the box inside the intraday window (box dates are whole days).
+      const first = kit.bars[0].time, last = kit.bars[kit.bars.length - 1].time;
+      const from = Math.max(VelaKit.toMs(box.from), first);
+      const to = Math.min(VelaKit.toMs(box.to) + 86400000 - 1, last);
+      if (to > from) kit.box(from, to, box.top, box.bottom, { color: '#e5484d', label: box.label });
+    }
+    kit.priceLine(box.top, { color: '#e5484d', dotted: true, lineWidth: 1, title: intraday ? 'Box top ' + box.top : '' });
+    if (intraday) kit.priceLine(box.bottom, { color: '#3d8bfd', dashed: true, lineWidth: 1, title: 'Box bottom ' + box.bottom });
+  }
+  if (!intraday) {
+    for (const line of (data.lines || [])) {
+      if (box && line.dotted) continue;
+      kit.line(line.points || [], { color: line.color, lineWidth: line.lineWidth || 2, dashed: !!line.dashed, dotted: !!line.dotted, title: line.dotted ? '' : line.name });
+    }
+    kit.markers(data.markers || []);
+  }
+  if (intraday) {
+    kit.chart.setVisibleRangePreset(view === '5m' ? '1D' : view === '15m' ? '1W' : '1M');
+  } else if (box && kit.bars.length) {
+    // Zoom to the box: about 60 bars before it, through today.
+    const start = VelaKit.toMs(box.from);
+    let i = kit.bars.findIndex(b => b.time >= start);
+    i = Math.max(0, (i < 0 ? kit.bars.length - 1 : i) - 60);
+    kit.range(kit.bars[i].time, kit.bars[kit.bars.length - 1].time + 5 * 86400000 * (view === 'weekly' ? 7 : 1));
+  } else {
+    kit.fit();
+  }
+}
+
 load();
 </script>
 </body>

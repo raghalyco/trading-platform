@@ -40,9 +40,12 @@ from urllib.parse import quote
 import pandas as pd
 from tqdm import tqdm
 
+import alert_dedup
 import config
 import indicators as ind
+import market_hours
 import smart_money_strategy as sms
+import telegram_alerts
 import trade_tracker
 import universe as universe_mod
 from charts import tradingview_chart_url
@@ -138,7 +141,7 @@ def _timeframe_params(timeframe: str) -> dict:
     }
 
 
-def find_darvas_boxes(df: pd.DataFrame, confirm_bars: int = None) -> list[dict]:
+def find_darvas_boxes(df: pd.DataFrame, confirm_bars: int = None, include_open: bool = False) -> list[dict]:
     """Replays Darvas's box state machine over the whole series. Returns
     every completed breakout: box top/bottom + indices + breakout index.
     Timeframe-agnostic - pass a daily OR weekly-resampled df."""
@@ -209,6 +212,16 @@ def find_darvas_boxes(df: pd.DataFrame, confirm_bars: int = None) -> list[dict]:
                     box_bottom, box_bottom_idx = candidate_bottom, i
             continue
 
+    # include_open: also return the box still in force at the last bar (top
+    # and bottom both confirmed, no close beyond either yet) as the final
+    # item, marked open=True with breakout_idx=None - the "In box" /
+    # "Near top" stocks that have not broken out yet.
+    if include_open and box_top is not None and box_bottom is not None:
+        boxes.append({
+            "box_top": box_top, "box_top_idx": box_top_idx,
+            "box_bottom": box_bottom, "box_bottom_idx": box_bottom_idx,
+            "breakout_idx": None, "breakout_close": None, "open": True,
+        })
     return boxes
 
 
@@ -282,12 +295,20 @@ def evaluate_symbol_darvax(symbol: str, daily: pd.DataFrame, timeframe: str = "d
     df = _weekly_from_daily(daily) if timeframe == "weekly" else daily.reset_index(drop=True)
     if len(df) < params["min_bars"]:
         return None
+
+    found = find_darvas_boxes(df, confirm_bars=params["confirm_bars"], include_open=True)
+    open_box = found[-1] if found and found[-1].get("open") else None
+    boxes = [b for b in found if not b.get("open")]
+    # A recent breakout is the headline; otherwise a box still in force
+    # (price inside it, maybe near the top) is listed as IN_BOX / NEAR_TOP.
+    hit = _evaluate_breakout(symbol, df, boxes, params, timeframe) if boxes else None
+    if hit is None and open_box is not None:
+        hit = _evaluate_open_box(symbol, df, open_box, params, timeframe)
+    return hit
+
+
+def _evaluate_breakout(symbol: str, df: pd.DataFrame, boxes: list, params: dict, timeframe: str) -> Optional[dict]:
     n = len(df)
-
-    boxes = find_darvas_boxes(df, confirm_bars=params["confirm_bars"])
-    if not boxes:
-        return None
-
     last = boxes[-1]
     breakout_idx = last["breakout_idx"]
     if (n - 1 - breakout_idx) > params["breakout_lookback"]:
@@ -416,6 +437,92 @@ def evaluate_symbol_darvax(symbol: str, daily: pd.DataFrame, timeframe: str = "d
     }
 
 
+def _evaluate_open_box(symbol: str, df: pd.DataFrame, box: dict, params: dict, timeframe: str) -> Optional[dict]:
+    """A box that is still in force on the last bar: price is between the
+    box bottom and top. NEAR_TOP when the close is within
+    DARVAX_NEAR_TOP_PCT of the top (the watch-list for a breakout), else
+    IN_BOX. Same uptrend and touch gates as a breakout, no volume gate
+    (there is no breakout bar yet)."""
+    n = len(df)
+    top_idx = int(box["box_top_idx"])
+    box_age_bars = n - 1 - top_idx
+    if box_age_bars > params["max_box_age"]:
+        return None
+    close = df["close"].astype(float)
+    ema_period = params["uptrend_ema_period"]
+    uptrend_ema = ind.ema(close, ema_period)
+    lookback_idx = max(0, top_idx - params["uptrend_lookback_bars"])
+    if top_idx < ema_period or pd.isna(uptrend_ema.iloc[top_idx]) or pd.isna(uptrend_ema.iloc[lookback_idx]):
+        return None
+    if not (close.iloc[top_idx] > uptrend_ema.iloc[top_idx] and uptrend_ema.iloc[top_idx] > uptrend_ema.iloc[lookback_idx]):
+        return None
+
+    box_top = float(box["box_top"])
+    box_bottom = float(box["box_bottom"])
+    box_height_pct = round((box_top - box_bottom) / box_bottom * 100.0, 2)
+    if box_height_pct > getattr(config, "DARVAX_MAX_OPEN_BOX_HEIGHT_PCT", 25.0):
+        return None
+    touch_count = _count_box_touches(df, box_top, box_bottom, top_idx, n, params["touch_band_pct"])
+    if touch_count < params["min_touches"]:
+        return None
+
+    today_close = float(close.iloc[-1])
+    window_high = float(df["high"].astype(float).max())
+    dist_from_ath_pct = round((window_high - today_close) / window_high * 100.0, 2)
+    dist_to_top_pct = round((box_top - today_close) / box_top * 100.0, 2)
+    near_pct = getattr(config, "DARVAX_NEAR_TOP_PCT", 3.0)
+    status = "NEAR_TOP" if dist_to_top_pct <= near_pct else "IN_BOX"
+
+    vol = df["volume"].astype(float)
+    vol_avg = vol.rolling(params["volume_sma_bars"]).mean().iloc[-1]
+    base_vol_ratio = round(float(vol.iloc[-5:].mean() / vol_avg), 2) if vol_avg and vol_avg > 0 else None
+
+    score = (
+        max(0, 15 - box_height_pct) * 2
+        + max(0, 10 - dist_from_ath_pct) * 3
+        + min(touch_count, 8) * 3
+        + max(0, near_pct * 2 - dist_to_top_pct) * 4
+    )
+    score = max(0.0, min(100.0, score))
+    if score < params["min_score"]:
+        return None
+
+    ema_tiers = _ema_tiers(df)
+    chart_payload = build_darvax_chart_payload(symbol, df, box, {
+        "status": status, "box_top": box_top, "box_bottom": box_bottom,
+        "box_height_pct": box_height_pct, "volume_ratio": None,
+        "dist_from_ath_pct": dist_from_ath_pct, "box_age_bars": box_age_bars,
+        "touch_count": touch_count, "ema_tiers": ema_tiers, "params": params,
+        "dist_to_top_pct": dist_to_top_pct,
+    })
+    store_chart_payload(symbol, chart_payload, timeframe=timeframe)
+    return {
+        "symbol": symbol,
+        "timeframe": timeframe,
+        "status": status,
+        "box_top": round(box_top, 2),
+        "box_bottom": round(box_bottom, 2),
+        "box_height_pct": box_height_pct,
+        "box_formed_bars": box_age_bars,
+        "box_touch_count": touch_count,
+        "box_start_date": _bar_date(df, top_idx),
+        "breakout_date": None,
+        "breakout_close": None,
+        "current_close": round(today_close, 2),
+        "volume_ratio": None,
+        "base_volume_ratio": base_vol_ratio,
+        "dist_from_ath_pct": dist_from_ath_pct,
+        "dist_to_top_pct": dist_to_top_pct,
+        "extension_from_breakout_pct": None,
+        "stop_loss_box_bottom": round(box_bottom, 2),
+        "ema_sl_tiers": ema_tiers,
+        "quality": round(score, 1),
+        "timestamp": pd.to_datetime(df["date"].iloc[-1]).isoformat(),
+        "chart_url": local_chart_url(symbol, timeframe),
+        "tv_chart_url": tradingview_chart_url(symbol, interval="W" if timeframe == "weekly" else "D"),
+    }
+
+
 def build_darvax_chart_payload(symbol: str, df: pd.DataFrame, box: dict, info: dict) -> dict:
     """Daily OHLC + volume + box top/bottom lines + ENTRY/STOP/INVALIDATED
     markers + the plain-English basis panel the chart page renders."""
@@ -435,8 +542,21 @@ def build_darvax_chart_payload(symbol: str, df: pd.DataFrame, box: dict, info: d
 
     top_idx = int(box["box_top_idx"])
     bottom_idx = int(box["box_bottom_idx"])
-    breakout_idx = int(box["breakout_idx"])
+    is_open = box.get("breakout_idx") is None
     n = len(df)
+    breakout_idx = n - 1 if is_open else int(box["breakout_idx"])
+    # The box itself: from the bar that set the top to the bar before the
+    # breakout (or to today while price is still inside it).
+    box_end_idx = n - 1 if is_open else max(top_idx, breakout_idx - 1)
+    unit = (info.get("params") or {}).get("unit", "day")
+    box_bars = box_end_idx - top_idx + 1
+    box_label = {"NEAR_TOP": "Darvas Box · near top", "IN_BOX": "Darvas Box · in box"}.get(
+        info["status"], "Darvas Box · breakout")
+    box_draw = {
+        "from": _bar_date(df, top_idx), "to": _bar_date(df, box_end_idx),
+        "top": round(info["box_top"], 2), "bottom": round(info["box_bottom"], 2),
+        "label": f"{box_label} ({box_bars} {unit}{'s' if box_bars != 1 else ''})",
+    }
 
     def line_points(value, i_start, i_end):
         return [
@@ -444,22 +564,20 @@ def build_darvax_chart_payload(symbol: str, df: pd.DataFrame, box: dict, info: d
             {"time": _bar_date(df, i_end), "value": round(value, 2)},
         ]
 
+    # Dotted line at the breakout level (box top) running on to today, and
+    # the stop (box bottom) as a dashed line after the box.
     lines = [
-        {"name": "Box top (resistance)", "color": "#f0554a",
-         "points": line_points(info["box_top"], top_idx, n - 1)},
-        {"name": "Box bottom (stop-loss)", "color": "#3d8bfd", "dashed": True,
-         "points": line_points(info["box_bottom"], bottom_idx, n - 1)},
+        {"name": "Breakout level", "color": "#e5484d", "dotted": True, "lineWidth": 1,
+         "points": line_points(info["box_top"], box_end_idx, n - 1)},
     ]
+    if not is_open:
+        lines.append({"name": "Stop (box bottom)", "color": "#3d8bfd", "dashed": True, "lineWidth": 1,
+                      "points": line_points(info["box_bottom"], box_end_idx, n - 1)})
 
-    markers = [
-        {"time": _bar_date(df, top_idx), "position": "aboveBar", "color": "#f0554a",
-         "shape": "circle", "text": "Box top"},
-        {"time": _bar_date(df, bottom_idx), "position": "belowBar", "color": "#3d8bfd",
-         "shape": "circle", "text": "Box bottom"},
-        {"time": _bar_date(df, breakout_idx), "position": "belowBar", "color": "#f0b429",
-         "shape": "arrowUp",
-         "text": f"ENTRY ⚡{info['volume_ratio']}x VOL"},
-    ]
+    markers = []
+    if not is_open:
+        markers.append({"time": _bar_date(df, breakout_idx), "position": "belowBar", "color": "#f0b429",
+                        "shape": "arrowUp", "text": f"ENTRY ⚡{info['volume_ratio']}x VOL"})
     if info["status"] == "INVALIDATED":
         markers.append({
             "time": _bar_date(df, n - 1), "position": "aboveBar", "color": "#f0554a",
@@ -471,8 +589,17 @@ def build_darvax_chart_payload(symbol: str, df: pd.DataFrame, box: dict, info: d
         info["box_height_pct"], info["volume_ratio"], info["dist_from_ath_pct"],
         info["box_age_bars"], params, touch_count=info.get("touch_count"),
     )
+    if is_open:
+        entry_basis = [b for b in entry_basis if not b.startswith("Breakout close")]
+        entry_basis.insert(2, f"No breakout yet: the close is {info.get('dist_to_top_pct')}% below the box top.")
 
-    if info["status"] == "INVALIDATED":
+    if is_open:
+        status_message = (
+            f"Inside the box — {info.get('dist_to_top_pct')}% below the top. A close above "
+            f"₹{round(info['box_top'], 2)} on volume is the breakout; the box bottom "
+            f"(₹{round(info['box_bottom'], 2)}) is the stop."
+        )
+    elif info["status"] == "INVALIDATED":
         status_message = (
             f"INVALIDATED — close ({round(float(df['close'].iloc[-1]), 2)}) has fallen back "
             f"below the box bottom (₹{round(info['box_bottom'], 2)}). Per Darvas's rule this "
@@ -492,7 +619,8 @@ def build_darvax_chart_payload(symbol: str, df: pd.DataFrame, box: dict, info: d
         "box_bottom": round(info["box_bottom"], 2),
         "box_height_pct": info["box_height_pct"],
         "box_touch_count": info.get("touch_count"),
-        "breakout_close": round(box["breakout_close"], 2),
+        "breakout_close": None if is_open else round(box["breakout_close"], 2),
+        "box": box_draw,
         "volume_ratio": info["volume_ratio"],
         "dist_from_ath_pct": info["dist_from_ath_pct"],
         "candles": candles,
@@ -528,6 +656,10 @@ def rebuild_chart_for_symbol(symbol: str, daily: pd.DataFrame, timeframe: str = 
     params = _timeframe_params(timeframe)
     if daily is None or daily.empty or len(daily) < params["min_bars"]:
         return None
+    if evaluate_symbol_darvax(symbol, daily, timeframe=timeframe) is not None:
+        cached = get_chart_payload(symbol, timeframe=timeframe)
+        if cached is not None:
+            return cached
     df = _weekly_from_daily(daily) if timeframe == "weekly" else daily.reset_index(drop=True)
     if len(df) < params["min_bars"]:
         return None
@@ -568,11 +700,122 @@ def rebuild_chart_for_symbol(symbol: str, daily: pd.DataFrame, timeframe: str = 
     return payload
 
 
+def _expected_fresh_bar_date(timeframe: str = "daily", today=None) -> str:
+    """ISO date the latest bar must carry for its data to count as fresh
+    (today IST). Daily: today itself. Weekly bars are labelled by the
+    Friday ending their week (pandas W-FRI), including mid-week, so the
+    expected label is this week's Friday. A stale cached tail (last bar
+    from an earlier session/week) never matches."""
+    today = today or market_hours.now_ist().date()
+    if isinstance(today, str):
+        today = datetime.fromisoformat(today).date()
+    if timeframe == "weekly":
+        today = today + timedelta(days=4 - today.weekday())  # this week's Friday
+    return today.isoformat()
+
+
+def confirmed_breakout_hits(results, timeframe: str = "daily", today=None) -> list[dict]:
+    """The subset of scan results that may be Telegram-alerted: a CONFIRMED
+    breakout on a FRESH bar. All of these must hold (defensively re-checked
+    here even though evaluate_symbol_darvax already gates on them):
+      - status BREAKOUT (close above the box top on the latest bar; the box
+        itself only exists once both top and bottom were confirmed by
+        DARVAX_CONFIRM_BARS stall bars in find_darvas_boxes) — TRIGGERED
+        (broke out on an earlier bar), IN_BOX / NEAR_TOP (not broken out)
+        and INVALIDATED never alert;
+      - breakout_date == the expected fresh bar date for the timeframe
+        (stale data / an earlier session's breakout never alerts);
+      - breakout close > box top > box bottom > 0;
+      - volume_ratio >= the timeframe's volume gate (the breakout bar's
+        institutional-confirmation surge)."""
+    expected = _expected_fresh_bar_date(timeframe, today)
+    vol_mult = _timeframe_params(timeframe)["volume_mult"]
+    hits = []
+    for r in results or []:
+        if r.get("status") != "BREAKOUT":
+            continue
+        if str(r.get("breakout_date") or "")[:10] != expected:
+            continue
+        try:
+            box_top = float(r["box_top"])
+            box_bottom = float(r["box_bottom"])
+            close = float(r.get("breakout_close") or r.get("current_close"))
+            vol_ratio = float(r.get("volume_ratio") or 0)
+        except (TypeError, ValueError, KeyError):
+            continue
+        if not (box_bottom > 0 and close > box_top > box_bottom):
+            continue
+        if vol_ratio < vol_mult:
+            continue
+        hits.append(r)
+    return hits
+
+
+def notify_confirmed_breakouts(payload, *, send_telegram: Optional[bool] = None,
+                               dry_run: bool = False, today=None,
+                               market_open: Optional[bool] = None, _sender=None) -> int:
+    """Send one Telegram alert per confirmed, fresh DarvaX breakout in a
+    scan payload (multiple breakouts in one scan each alert). Returns how
+    many alerts were sent (or, with dry_run=True, would be sent).
+
+    Gates, in order: config.DARVAX_SEND_TELEGRAM (send_telegram overrides
+    it), market open / scan window (market_open overrides, for tests),
+    then confirmed_breakout_hits' freshness+confirmation checks. Deduped
+    per symbol|timeframe|breakout_date via alert_dedup (same keys the old
+    app.py path used, so already-alerted breakouts don't re-send), marked
+    only after a successful send so a failed send retries next scan.
+    dry_run prints the messages and marks nothing."""
+    if send_telegram is None:
+        send_telegram = getattr(config, "DARVAX_SEND_TELEGRAM", False)
+    if not send_telegram:
+        return 0
+    if market_open is None:
+        market_open = market_hours.is_market_open()
+    if not market_open:
+        print("[darvax] telegram breakout alerts skipped: market closed / outside scan window.")
+        return 0
+
+    if isinstance(payload, dict):
+        results = payload.get("results")
+        tf = payload.get("timeframe") or "daily"
+        label = payload.get("universe_label") or payload.get("universe_mode") or ""
+    else:
+        results, tf, label = payload, "daily", ""
+    sender = _sender or telegram_alerts.send_telegram_message
+
+    sent = 0
+    for r in confirmed_breakout_hits(results, timeframe=tf, today=today):
+        text = telegram_alerts.format_darvax_breakout_alert(r, universe_label=label, timeframe=tf)
+        key = f"darvax:{r['symbol']}|{tf}|{r.get('breakout_date')}"
+        if dry_run:
+            try:
+                print(f"[darvax][dry-run] would send Telegram alert:\n{text}", flush=True)
+            except UnicodeEncodeError:  # emoji vs a cp1252 console — a log line must never break the scan
+                print(f"[darvax][dry-run] would send Telegram alert:\n{text.encode('ascii', 'replace').decode()}", flush=True)
+            sent += 1
+            continue
+        if alert_dedup.already_alerted(key):
+            continue
+        try:
+            ok = sender(text, bypass_pause=True)
+        except Exception as e:
+            print(f"  [warn] darvax telegram alert failed for {r['symbol']}: {e}")
+            continue
+        if ok:
+            alert_dedup.mark_alerted(key)
+            sent += 1
+            print(f"[darvax] Telegram breakout alert sent for {r['symbol']}", flush=True)
+        else:
+            print(f"  [warn] darvax telegram alert failed for {r['symbol']} — not deduped, will retry next scan.")
+    return sent
+
+
 def scan_darvax(
     kite_client,
     universe_df=None,
     universe_mode: Optional[str] = None,
     timeframe: str = "daily",
+    send_telegram: Optional[bool] = None,
 ) -> dict:
     try:
         mode = universe_mod.normalize_nifty_mode(universe_mode or config.DARVAX_UNIVERSE or "nifty200")
@@ -591,6 +834,7 @@ def scan_darvax(
             "generated_at": datetime.now().isoformat(), "universe_mode": mode,
             "universe_label": label, "universe_size": 0, "scanned": 0,
             "num_results": 0, "results": [], "charts": {}, "timeframe": timeframe,
+            "telegram_breakout_alerts_sent": 0,
         }
 
     lookback_days = config.DARVAX_WEEKLY_LOOKBACK_DAYS if timeframe == "weekly" else config.DARVAX_LOOKBACK_DAYS
@@ -617,7 +861,7 @@ def scan_darvax(
             print(f"  [warn] darvax skipped {symbol}: {e}")
             continue
 
-    status_rank = {"INVALIDATED": 0, "BREAKOUT": 1, "TRIGGERED": 2}
+    status_rank = {"INVALIDATED": 0, "IN_BOX": 0.5, "NEAR_TOP": 1.5, "BREAKOUT": 1, "TRIGGERED": 2}
     results.sort(key=lambda r: (status_rank.get(r.get("status"), 0), r.get("quality") or 0), reverse=True)
 
     # Auto-track every non-invalidated breakout so Strategy Performance
@@ -627,7 +871,7 @@ def scan_darvax(
     # show what you explicitly clicked "☆ Track" on.
     if config.AUTO_TRACK_ENABLED:
         for r in results:
-            if r.get("status") == "INVALIDATED":
+            if r.get("status") not in ("BREAKOUT", "TRIGGERED"):
                 continue
             try:
                 trade_tracker.auto_track_if_new(
@@ -638,6 +882,17 @@ def scan_darvax(
             except Exception as e:
                 print(f"  [warn] darvax auto-track failed for {r.get('symbol')}: {e}")
 
+    # Telegram: one alert per confirmed, fresh breakout (status BREAKOUT on
+    # today's bar) — fired directly from the scanner so every execution path
+    # (dashboard refresh, /api/darvax, scheduled_scan.py) alerts the same way.
+    # Gated inside notify_confirmed_breakouts on config.DARVAX_SEND_TELEGRAM
+    # (send_telegram overrides), market window, freshness, confirmation and
+    # per-day dedup; it never alters `results`.
+    alerts_sent = notify_confirmed_breakouts(
+        {"results": results, "timeframe": timeframe, "universe_label": label},
+        send_telegram=send_telegram,
+    )
+
     charts = {
         str(r["symbol"]).upper(): get_chart_payload(r["symbol"], timeframe=timeframe)
         for r in results if get_chart_payload(r["symbol"], timeframe=timeframe) is not None
@@ -647,5 +902,5 @@ def scan_darvax(
         "generated_at": datetime.now().isoformat(),
         "universe_mode": mode, "universe_label": label, "universe_size": len(scan_df),
         "scanned": scanned, "num_results": len(results), "results": results, "charts": charts,
-        "timeframe": timeframe,
+        "timeframe": timeframe, "telegram_breakout_alerts_sent": alerts_sent,
     }

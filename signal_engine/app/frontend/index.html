@@ -13,27 +13,30 @@
 <link rel="apple-touch-icon" href="/static/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/swingedge.css">
 <style>
 :root{
-  --bg:#f4f5f7; --card:#ffffff; --line:#e5e7eb; --text:#111827;
-  --muted:#9ca3af; --soft:#6b7280; --green:#15803d; --green-btn:#16a34a;
-  --red:#b91c1c; --blue:#2563eb; --amber:#b45309;
-  --font:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* mapped onto the shared swingedge.css palette */
+  --card:var(--surface); --line:var(--border);
+  --muted:var(--text-faint); --soft:var(--text-muted); --green:var(--positive); --green-btn:var(--primary-deep);
+  --red:var(--negative); --blue:var(--primary); --amber:#b45309;
+  --font:var(--font-ui);
 }
 *{box-sizing:border-box;}
 body{
-  margin:0 auto; max-width:1280px; min-height:100vh;
+  margin:0; min-height:100vh;
   background:var(--bg); color:var(--text);
-  font-family:var(--font); font-size:13px;
-  font-feature-settings:'cv11','ss01';
+  font-family:var(--font); font-size:13.5px;
   -webkit-font-smoothing:antialiased;
-  padding:8px 10px 56px;
 }
+.sig-main{max-width:1280px; margin:0 auto; padding:16px 24px 40px;}
+.sig-page-head{margin-bottom:14px;}
+@media (max-width:900px){ .sig-main{padding:10px 10px 64px;} .sig-page-head{display:none;} }
+@media (min-width:901px){ .bottom-nav{display:none !important;} }
 .view-hidden{display:none !important;}
 .shell{
-  background:var(--card); border:1px solid var(--line); border-radius:12px;
-  padding:12px; box-shadow:0 2px 12px rgba(15,23,42,.04);
+  background:var(--card); border:1px solid var(--line); border-top:3px solid var(--primary); border-radius:var(--radius-sm);
+  padding:16px 18px; box-shadow:var(--shadow-sm);
 }
 .head-row{
   display:flex; justify-content:space-between; align-items:center;
@@ -61,7 +64,7 @@ body{
   background:var(--card); color:var(--soft); font-family:var(--font);
   font-size:12px; font-weight:600; cursor:pointer;
 }
-.toggle-btn.active.scalp{background:var(--green-btn); color:#fff; border-color:var(--green-btn);}
+.toggle-btn.active.scalp{background:var(--primary-deep); color:#fff; border-color:var(--primary-deep);}
 .toggle-btn.active.smart{background:#7c3aed; color:#fff; border-color:#7c3aed;}
 .toggle-btn.active.gbb{background:#e07b00; color:#fff; border-color:#e07b00;}
 .toggle-btn.active.atm{background:var(--blue); color:#fff; border-color:var(--blue);}
@@ -71,12 +74,12 @@ body{
 .signal-title.ce{color:var(--green);}
 .signal-title.pe{color:var(--red);}
 .signal-title.wait,.signal-title.skip{color:var(--red);}
-.mode-pill{font-size:10px; font-weight:600; color:var(--muted); background:#f3f4f6; border-radius:5px; padding:2px 6px; margin-top:2px;}
+.mode-pill{font-size:10.5px; font-weight:600; color:var(--text-muted); background:var(--surface-elevated); border:1px solid var(--line); border-radius:5px; padding:2px 6px; margin-top:2px;}
 .conf-line{margin:4px 0 8px; font-size:12px; font-weight:600; color:var(--green);}
 .conf-line.low{color:var(--red);}
 .conf-line.mid{color:var(--green);}
 .conf-pill{display:inline-block; background:#f3f4f6; color:var(--soft); border-radius:3px; padding:0 4px; font-weight:700; margin-right:2px;}
-.contract-bar{background:#f3f4f6; border-radius:6px; padding:6px 8px; font-size:11px; color:var(--soft); margin-bottom:8px; line-height:1.3;}
+.contract-bar{background:var(--surface-elevated); border:1px solid var(--border-light); border-radius:6px; padding:6px 8px; font-size:11px; color:var(--soft); margin-bottom:8px; line-height:1.3;}
 .contract-bar b{color:var(--text); font-weight:700;}
 .metrics{display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin-bottom:6px;}
 .metric{text-align:left;}
@@ -98,7 +101,7 @@ body{
 .why-toggle.open .chev{transform:rotate(180deg);}
 .why-panel{display:none; border-top:1px solid var(--line); padding-top:6px;}
 .why-panel.open{display:block;}
-.auto-trade-box{font-size:12.5px; line-height:1.4; padding:8px 10px; border-radius:8px; margin:8px 0; background:var(--panel-2,#1e1e1b); border:1px solid var(--line);}
+.auto-trade-box{font-size:12.5px; line-height:1.4; padding:8px 10px; border-radius:8px; margin:8px 0; background:var(--surface-elevated); border:1px solid var(--line);}
 .auto-trade-box.will-fire{border-color:#2fbf71; color:#2fbf71;}
 .auto-trade-box.wont-fire{border-color:#f0b429; color:#f0b429;}
 .auto-trade-box.fired{border-color:#2fbf71; background:rgba(47,191,113,0.12); color:#2fbf71; font-weight:600;}
@@ -115,13 +118,15 @@ body{
 .live-box b{color:var(--text);}
 .actions{display:flex; gap:8px; margin-top:10px;}
 .btn{flex:1; padding:9px; border-radius:9px; font-family:var(--font); font-size:13px; font-weight:700; cursor:pointer; border:none;}
-.btn-enter{background:var(--green-btn); color:#fff;}
-.btn-skip{background:var(--card); color:#374151; border:1px solid var(--line);}
+.btn-enter{background:var(--primary-deep); color:#fff;}
+.btn-enter:hover:not(:disabled){background:#055a40;}
+.btn-skip{background:var(--surface-elevated); color:var(--text); border:1px solid var(--line);}
+.btn-skip:hover:not(:disabled){border-color:var(--primary-border); color:var(--primary-deep);}
 .btn:disabled{opacity:.45; cursor:not-allowed;}
 .caution{background:#fff7ed; border:1px solid #fdba74; color:#c2410c; padding:6px 8px; border-radius:8px; font-size:11px; margin:6px 0 14px;}
 .kpi-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px 10px; margin-bottom:12px; padding:2px 2px 0;}
 .kpi .lbl{font-size:11px; color:var(--muted); margin-bottom:2px;}
-.kpi .val{font-size:20px; font-weight:800; letter-spacing:-.02em;}
+.kpi .val{font-size:20px; font-weight:700; letter-spacing:-.02em;}
 .kpi .val.green{color:var(--green);}
 .kpi .val.amber{color:var(--amber);}
 .filters{display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap;}
@@ -143,10 +148,10 @@ body{
   font-size:12px; font-weight:600; color:var(--text); padding:0; min-width:0;
 }
 .bt-date-label input[type="date"]:focus{outline:none;}
-.table-card{background:var(--card); border:1px solid var(--line); border-radius:10px; overflow-x:auto; overflow-y:hidden; margin-bottom:10px; -webkit-overflow-scrolling:touch;}
+.table-card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius-sm); box-shadow:var(--shadow-sm); overflow-x:auto; overflow-y:hidden; margin-bottom:10px; -webkit-overflow-scrolling:touch;}
 table.trades{width:100%; border-collapse:collapse; font-size:12px; table-layout:auto;}
-table.trades th{text-align:left; color:var(--muted); font-weight:600; font-size:11px; padding:8px 10px 6px; border-bottom:1px solid var(--line); white-space:nowrap;}
-table.trades td{padding:8px 10px; border-bottom:1px solid #f3f4f6; vertical-align:middle; white-space:nowrap;}
+table.trades th{text-align:left; color:var(--text-muted); background:var(--surface-elevated); font-weight:600; font-size:12px; padding:9px 10px; border-bottom:1px solid var(--line); white-space:nowrap;}
+table.trades td{padding:9px 10px; border-bottom:1px solid var(--border-light); vertical-align:middle; white-space:nowrap;}
 table.trades tr:last-child td{border-bottom:none;}
 table.trades tr.win td:first-child{box-shadow:inset 3px 0 0 var(--green-btn);}
 table.trades tr.loss td:first-child{box-shadow:inset 3px 0 0 var(--red);}
@@ -162,17 +167,34 @@ table.trades tr.open td:first-child{box-shadow:inset 3px 0 0 var(--blue);}
 .row-delete-btn{background:none; border:none; cursor:pointer; font-size:13px; padding:2px 4px; border-radius:5px; opacity:0.65;}
 .row-delete-btn:hover{opacity:1; background:var(--red-bg, rgba(255,59,107,0.12));}
 .export-btn{display:flex; align-items:center; justify-content:center; gap:6px; width:100%; padding:9px; border-radius:9px; border:1px solid var(--line); background:var(--card); color:var(--text); font-family:var(--font); font-size:13px; font-weight:700; cursor:pointer;}
-.bt-run{width:100%; padding:9px; border:none; border-radius:9px; background:var(--blue); color:#fff; font-family:var(--font); font-weight:700; font-size:13px; cursor:pointer; margin-bottom:8px;}
+.bt-run{width:100%; padding:9px; border:none; border-radius:9px; background:var(--primary-deep); color:#fff; font-family:var(--font); font-weight:700; font-size:13px; cursor:pointer; margin-bottom:8px;}
 .bt-run:disabled{opacity:.5;}
 .bt-note{font-size:11px; color:var(--muted); margin-bottom:8px;}
 .bt-warn{font-size:11px; color:var(--amber); margin-bottom:6px;}
 .chart-title{font-size:11px; font-weight:700; color:var(--soft); margin-bottom:6px; text-transform:uppercase; letter-spacing:.03em;}
 .bottom-nav{position:fixed; left:50%; transform:translateX(-50%); bottom:0; width:100%; max-width:1280px; background:var(--card); border-top:1px solid var(--line); display:flex; padding:4px 6px calc(4px + env(safe-area-inset-bottom)); z-index:40;}
 .nav-item{flex:1; background:none; border:none; font-family:var(--font); font-size:11px; font-weight:600; color:var(--muted); padding:6px; cursor:pointer; border-radius:8px;}
-.nav-item.active{color:var(--blue); background:#eff6ff;}
+.nav-item.active{color:var(--primary-deep); background:var(--primary-soft-bg);}
+@media (max-width:600px){ #seHeader .se-nav{display:none !important;} }
 </style>
 </head>
 <body>
+<header class="se-header" id="seHeader">
+  <div class="se-header-row">
+    <a class="se-brand" href="/"><span class="se-logo">K</span><span class="se-name">Kite<b>Signals</b></span></a>
+    <nav class="se-nav" style="display:flex;position:static;box-shadow:none;flex-direction:row;padding:0;max-height:none">
+      <button type="button" class="se-nav-link active" id="topNavSignal" onclick="showView('signal')">Signal</button>
+      <button type="button" class="se-nav-link" id="topNavJournal" onclick="showView('journal')">Journal</button>
+      <button type="button" class="se-nav-link" id="topNavBacktest" onclick="showView('backtest')">Backtest</button>
+      <a class="se-nav-link" id="scannerAppLink" href="#" title="Open the Scanner app">Scanner ↗</a>
+    </nav>
+  </div>
+  <div class="se-ticker"><div class="se-ticker-row">
+    <span class="lbl">Signals</span><span>Nifty / Bank Nifty options · intraday</span><span class="sep"></span>
+    <span>For research only, not investment advice</span>
+  </div></div>
+</header>
+<main class="sig-main">
 
 <!-- SIGNAL -->
 <div id="view-signal">
@@ -327,6 +349,7 @@ table.trades tr.open td:first-child{box-shadow:inset 3px 0 0 var(--blue);}
   </div>
 </div>
 
+</main>
 <nav class="bottom-nav">
   <button type="button" class="nav-item active" id="navSignal" onclick="showView('signal')">Signal</button>
   <button type="button" class="nav-item" id="navJournal" onclick="showView('journal')">Journal</button>
@@ -351,6 +374,7 @@ function showView(name){
   document.getElementById('navSignal').classList.toggle('active', name === 'signal');
   document.getElementById('navJournal').classList.toggle('active', name === 'journal');
   document.getElementById('navBacktest').classList.toggle('active', name === 'backtest');
+  ['signal', 'journal', 'backtest'].forEach(v => { const t = document.getElementById('topNav' + v[0].toUpperCase() + v.slice(1)); if (t) t.classList.toggle('active', name === v); });
   if (name === 'signal') {
     startPolling();
     fetchSignal();
@@ -466,9 +490,9 @@ function fmtDateTimeShort(iso){
   const mm = String(d.getMinutes()).padStart(2,'0');
   return `${d.getDate()} ${months[d.getMonth()]} ${hh}:${mm}`;
 }
-function tvChartUrl(symbol, interval){
-  const exch = (symbol || '').toUpperCase() === 'SENSEX' ? 'BSE' : 'NSE';
-  return `https://in.tradingview.com/chart/?symbol=${exch}:${(symbol||'NIFTY').toUpperCase()}&interval=${interval || '1'}`;
+// In-app trade chart (chart.html, LuxAlgo Vela) - replaces the old TradingView link.
+function tradeChartUrl(t){
+  return `/chart?id=${encodeURIComponent(t.id)}`;
 }
 function confBand(pct){
   if (pct < 35) return 'low';
@@ -786,7 +810,7 @@ async function loadJournal(){
       }
     }
     const strikeLabel = t.contract || (t.strike ? `${t.strike} ${t.side}` : '—');
-    const tvHref = tvChartUrl(t.symbol, '1');
+    const chartHref = tradeChartUrl(t);
     const t1Cell = t.t1_premium ?? t.target1 ?? '—';
     const t2Cell = t.t2_premium ?? t.target2 ?? '—';
     const slCell = t.sl_premium ?? t.stop_loss ?? '—';
@@ -801,7 +825,7 @@ async function loadJournal(){
       <td>${fmtDateTimeShort(t.exit_time)}</td>
       <td>${exitCell}</td>
       <td>${resultCell}</td>
-      <td><a class="chart-link" href="${tvHref}" target="_blank" rel="noopener">Chart ↗</a></td>
+      <td><a class="chart-link" href="${chartHref}" target="_blank" rel="noopener">Chart ↗</a></td>
       <td><button type="button" class="row-delete-btn" title="Delete this trade" onclick="deleteTrade(${t.id})">🗑</button></td>
     </tr>`;
   }).join('');
@@ -969,6 +993,14 @@ fetch('/api/status').then(r => r.json()).then(s => {
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/static/sw.js').catch(()=>{});
 }
+</script>
+<script>
+(function () {
+  const a = document.getElementById('scannerAppLink');
+  if (a) a.href = location.hostname.startsWith('signals.')
+    ? location.protocol + '//' + location.hostname.replace(/^signals\./, 'scanner.') + '/'
+    : location.protocol + '//' + location.hostname + ':5000/';
+})();
 </script>
 </body>
 </html>

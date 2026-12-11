@@ -188,6 +188,31 @@ CUSTOM_BASKET_SEND_TELEGRAM = True
 # ---------------------------------------------------------------------------
 TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
+# PAUSE SWITCH: True = every Telegram alert from the OTHER pages (Trending,
+# Custom Baskets, Smart Money, Episodic Pivot, Wick Sequence Breakout, and
+# the weekday 2:30 PM Luk/AVWAP/Stage 2 scheduled scan) is skipped. Only the
+# Breakout Radar alert (BREAKOUT_RADAR_SEND_TELEGRAM) still sends. Set to
+# False and restart the app to resume everything.
+TELEGRAM_PAUSE_OTHER_PAGES = True
+
+# ---------------------------------------------------------------------------
+# Scan window (2026-12-10). The apps stay reachable all the time, but every
+# scan (background loops, 5-min Radar rescan + Telegram alerts, startup
+# warm-up, page auto-refresh, scheduled_scan.py, the Luk task) only runs
+# Mon-Fri between SCAN_RESUME_AT and SCAN_PAUSE_AFTER, India time (HH:MM).
+# Outside it pages keep showing the last results with "Scans paused until
+# 9:15 AM". See market_hours.py.
+# ---------------------------------------------------------------------------
+SCAN_RESUME_AT = "09:15"
+SCAN_PAUSE_AFTER = "15:30"
+# Let the Run Scan buttons still fetch fresh data while scans are paused.
+SCAN_ALLOW_MANUAL_WHEN_PAUSED = False
+
+# Pattern pages (Darvas, Episodic Pivot, WSB, Stock for day, Stage 2, Luk,
+# AVWAP) list their stocks at once from the last saved scan; a background
+# loop rescans each saved pattern/universe when it is older than this many
+# minutes, inside the scan window only. 0 turns the loop off.
+PATTERN_AUTO_REFRESH_MINUTES = int(os.getenv("PATTERN_AUTO_REFRESH_MINUTES", "15"))
 
 # ---------------------------------------------------------------------------
 # Smart Money pipeline — top trending sectors → sector leaders → Pine-style
@@ -334,6 +359,15 @@ DARVAX_MAX_EXTENSION_PCT = 12.0
 # beyond the minimum (see evaluate_symbol_darvax's quality calc).
 DARVAX_MIN_BOX_TOUCHES = 3
 DARVAX_TOUCH_BAND_PCT = 1.0    # how close (% of level) counts as "touching" the box top/bottom
+# Boxes still in force (no breakout yet) are listed too (2026-12-10):
+# NEAR_TOP = close within this % of the box top, else IN_BOX.
+DARVAX_NEAR_TOP_PCT = 3.0
+DARVAX_MAX_OPEN_BOX_HEIGHT_PCT = 25.0   # skip very wide open boxes
+# Telegram message when a stock closes above its box top (BREAKOUT today),
+# once per stock per breakout day, during the scan window only. The user
+# asked for this explicitly, so it sends even while
+# TELEGRAM_PAUSE_OTHER_PAGES is on.
+DARVAX_SEND_TELEGRAM = True
 
 # Weekly variant — same box state machine, run on weekly-resampled candles.
 # The deck explicitly prefers this over daily ("the higher the timeframe,
@@ -497,7 +531,13 @@ ACCESS_TOKEN_FILE = "cache/access_token.json"
 
 RESULTS_DIR = "results"
 
-# TradingView chart links (opened from the dashboard / Telegram)
+# Chart links (2026-12-10): every "chart" link now opens the app's own Vela
+# chart page /chart/<SYMBOL> (see charts.py). Telegram alerts need an absolute
+# URL, so they are prefixed with APP_PUBLIC_URL (override with the
+# SCANNER_PUBLIC_URL env var; set "" to send bare /chart/... paths).
+APP_PUBLIC_URL = "https://scanner.lycogent.com"
+
+# Legacy TradingView settings - no longer used for links (kept for reference).
 # interval: "D" = daily (matches most scanners). Use "5" / "15" for intraday.
 # Optional TRADINGVIEW_CHART_ID = your saved layout id from the TV URL
 #   https://in.tradingview.com/chart/<THIS_ID>/
@@ -533,13 +573,116 @@ BREAKOUT_RADAR_STRIKES_AROUND_ATM = 1     # how many strikes either side of near
 # breakout_radar.compute_strength_confidence()'s docstring for exactly how
 # these weights are used; they must sum to 1.0.
 BREAKOUT_RADAR_STRENGTH_WEIGHTS = {
-    "trend": 0.50,        # 15m/30m/1h trend agreement (higher TF weighted more)
-    "momentum": 0.20,     # today's % change, capped below
-    "volume_flow": 0.15,  # today's up-volume vs down-volume ratio (OVS)
+    "trend": 0.35,        # 15m/30m/1h trend agreement (higher TF weighted more)
+    "momentum": 0.10,     # today's % change, capped below
+    "volume_flow": 0.10,  # today's up-volume vs down-volume ratio (OVS)
     "structure": 0.15,    # confirmed bullish/bearish BOS or CHoCH
+    "intraday": 0.30,     # 5-min VWAP + EMA 9/21/50 momentum score (see below)
 }
 BREAKOUT_RADAR_MOMENTUM_CAP_PCT = 3.0     # daily % move that maxes out the momentum component
 BREAKOUT_RADAR_TOP_PICKS_MAX = 2          # default shortlist size for the "Top Picks" toggle
+
+# Intraday momentum on 5-min candles — see
+# breakout_radar.compute_intraday_momentum() and gbb_setups.py (a port of the
+# user's "Setup Scanner [GBB]" TradingView script). Uses the SAME 5-min fetch
+# as PDH/PDL/ORB/Money Flow, just started a few days earlier so EMA50, ATR,
+# RSI and the swing pivots are warmed up at the open (still one request per
+# symbol). Component weights sum to 1.0.
+BREAKOUT_RADAR_EMA_WARMUP_DAYS = 7          # calendar days of 5-min history before today
+BREAKOUT_RADAR_IM_WEIGHTS = {
+    "gbb_setups": 0.35,    # GBB signals fired in the last GBB_FRESH_BARS bars / open GBB trade
+    "vwap": 0.20,          # side of session VWAP + how long price has held that side today
+    "ema_trend": 0.20,     # GBB trend (EMA21 vs EMA50 + EMA50 slope) + close/EMA9/EMA21 order
+    "crossover": 0.10,     # last EMA9/21 cross direction (full credit if recent)
+    "volume": 0.15,        # GBB volOk: last bar volume vs SMA20, signed by the other components
+}
+# GBB script inputs (its defaults; the opening range uses NSE hours instead
+# of the script's New York session). Anything left out uses
+# gbb_setups.GBB_DEFAULTS.
+BREAKOUT_RADAR_GBB = {
+    "atr_len": 14, "vol_mult": 1.0, "pv_len": 5,
+    "stop_atr": 1.2, "r1": 1.0, "r2": 2.0, "r3": 3.0,
+    "max_open": 1, "max_bars": 60, "reentry": 0, "one_way": True,
+    "vwap_away": 6, "ema_window": 3, "brt_tol": 0.3, "brt_window": 20,
+    "sweep_len": 20, "div_gap": 60,
+    "or_minutes": 15, "session_start": "09:15", "session_end": "15:30",
+}
+# How much each GBB setup counts toward the gbb_setups component (the script
+# itself treats them equally).
+BREAKOUT_RADAR_GBB_SETUP_WEIGHTS = {"VWAP": 1.0, "EMA": 1.0, "B&R": 1.0, "SWEEP": 1.0, "DIV": 1.0, "ORB": 1.0}
+BREAKOUT_RADAR_GBB_FRESH_BARS = 6           # a GBB signal counts fully for 6 bars (30 min on 5m)
+BREAKOUT_RADAR_VWAP_EXTENDED_ATR = 3.0      # |price - VWAP| beyond N x ATR(5m) is flagged "extended"
+BREAKOUT_RADAR_EMA_CROSS_RECENT_BARS = 12   # EMA9/21 cross within N bars (1h on 5m) = fresh
+# Telegram alert for the Breakout Radar page ONLY (sent from the scan itself,
+# so it works with the browser tab closed). A stock alerts when, in the latest
+# scan during market hours, a GBB setup in BREAKOUT_RADAR_ALERT_SETUPS fired
+# within the last BREAKOUT_RADAR_ALERT_MAX_BARS_AGO confirmed 5-min bars AND the
+# intraday score does not point the other way; or when its intraday score is
+# "strong" (BREAKOUT_RADAR_ALERT_ON_STRONG). Each (stock, setup, direction)
+# alerts once per day (persisted in cache/alerted_keys.json).
+BREAKOUT_RADAR_SEND_TELEGRAM = True
+BREAKOUT_RADAR_ALERT_SETUPS = ["VWAP", "EMA"]   # any of VWAP, EMA, B&R, SWEEP, DIV, ORB
+BREAKOUT_RADAR_ALERT_MAX_BARS_AGO = 2           # fresh = latest 3 confirmed bars (~15 min)
+BREAKOUT_RADAR_ALERT_ON_STRONG = True           # also alert a newly "Strong" bullish/bearish score
+BREAKOUT_RADAR_ALERT_INTERVAL_MINUTES = 5       # background rescan cadence, market hours only
+BREAKOUT_RADAR_ALERT_MAX_PER_SCAN = 15          # safety cap on messages from a single scan
+BREAKOUT_RADAR_IM_DIRECTION_MIN = 35        # |score| needed to call bullish/bearish
+BREAKOUT_RADAR_IM_STRONG_MIN = 60           # |score| (plus GBB EMA trend + right side of VWAP) for "strong"
+
+# ---------------------------------------------------------------------------
+# Wick Sequence Breakout (WSB) scanner (see wick_sequence.py) — ported from
+# a public TradingView Pine Script v6 indicator by Uncle_the_shooter
+# (MPL-2.0). Needs real traded volume per bar, so it only ever scans
+# equities/F&O stocks, never an index.
+WSB_UNIVERSE = "fno"              # "nifty50"|"nifty100"|"nifty200"|"nifty500"|"fno"
+WSB_INTERVAL = "15minute"          # 15m, not the Pine default's 1-5m — less noisy for Indian cash equities
+WSB_LOOKBACK_DAYS = 15             # calendar days of 15-min history fetched for the LIVE scan
+WSB_BACKTEST_LOOKBACK_DAYS = 120   # calendar days of 15-min history fetched per symbol for the backtest
+WSB_BACKTEST_MONTHS = 3            # trailing window (trade ENTRY/breakout dates) the backtest reports on
+
+WSB_WINDOW_SIZE = 5                # candles scanned for the wick-cluster count
+WSB_MIN_WICK_BARS = 3              # min qualifying candles within the window
+WSB_MIN_UPPER_WICK_BEAR = 45.0     # % of candle range - bearish wick shape
+WSB_MAX_LOWER_WICK_BEAR = 25.0
+WSB_MIN_LOWER_WICK_BULL = 45.0     # % of candle range - bullish wick shape
+WSB_MAX_UPPER_WICK_BULL = 25.0
+WSB_MAX_WAIT_BARS = 100            # formation cancelled if no breakout within N bars (0 = no limit)
+WSB_USE_CLOSE_BREAKOUT = True      # breakout by close (conservative) vs intrabar high/low
+
+WSB_USE_MIN_RANGE_FILTER = False   # ignore candles whose range is < ATR * WSB_MIN_ATR_MULT
+WSB_MIN_ATR_MULT = 0.3
+WSB_ATR_LEN = 14
+
+WSB_USE_ABSORPTION = True          # count small-range/high-volume candles alongside wick candles
+WSB_VOL_AVG_LEN = 20
+WSB_ABS_VOL_MULT = 1.1
+WSB_ABS_MAX_ATR = 0.6
+WSB_ABS_CLOSE_PCT = 60.0
+
+WSB_USE_MIXED = True               # "enough candles, but neither side dominates" formations
+WSB_MAX_CONCURRENT_FORMATIONS = 2  # how many boxes can wait for a breakout per symbol at once
+
+WSB_TP_ATR_PERIOD = 14             # independent of WSB_ATR_LEN, same separation the Pine original keeps
+WSB_USE_ATR_SL = True
+WSB_SL_ATR_MULT = 1.5
+WSB_SL_PERCENT = 1.0               # used only when WSB_USE_ATR_SL is False
+WSB_RR_TP1 = 1.0
+WSB_RR_TP2 = 2.0
+WSB_RR_TP3 = 3.0
+
+# Backtest resolves every trade against TP3 (the Pine original's own
+# "tpslExtreme" variable defaults to the furthest shown target) — a
+# disclosed simplification, not a new partial-exit scheme. Change to
+# "tp1" or "tp2" to backtest against a nearer target instead.
+WSB_BACKTEST_EXIT_TARGET = "tp3"
+
+# Telegram alerts fire for BOTH BUY and SELL confirmed breakouts, but only
+# on this one universe — independent of whatever universe the dashboard's
+# WSB tab happens to be showing — same reasoning as EP_UNIVERSE's default:
+# Nifty 50 is small/liquid enough to alert on without flooding the chat.
+WSB_SEND_TELEGRAM = True
+WSB_ALERT_UNIVERSE = "nifty50"
+WSB_ALERT_INTERVAL_MINUTES = 15   # server-side background recheck cadence, market hours only (same cadence as TRENDING/EP)
 
 # ---------------------------------------------------------------------------
 # Market data source (see data_source.py)

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ symbol }} · Chart · KiteScanner</title>
+<script src="/static/jobfetch.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@luxalgo/vela@0.11.0/dist/vela.global.min.js"></script>
+<script src="/static/velakit.js"></script>
+<script src="/static/stockchart.js"></script>
+<link rel="stylesheet" href="/static/swingedge.css">
+<style>
+  /* In-app stock chart page: every "Chart" link in the scanner and the
+     Telegram alerts opens this page instead of TradingView. */
+  body { margin: 0; background: var(--bg); }
+  .cp-main { max-width: 1200px; margin: 0 auto; padding: 18px 20px 40px; }
+  .cp-head { display: flex; align-items: flex-start; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+  .cp-sym { font-size: 24px; font-weight: 750; letter-spacing: -.02em; line-height: 1.15; }
+  .cp-sub { color: var(--text-muted); font-size: 13px; margin-top: 2px; }
+  .cp-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .cp-price { margin-left: auto; text-align: right; }
+  .cp-price .p { font-size: 24px; font-weight: 750; }
+  .change-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12.5px; font-weight: 650; }
+  .change-pill.up { background: var(--positive-soft); color: var(--primary-deep); }
+  .change-pill.down { background: var(--negative-soft); color: var(--negative); }
+  .cp-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; margin-bottom: 14px; }
+  .cp-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 14px; align-items: start; }
+  .sd-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 16px; margin-bottom: 12px; }
+  .sd-section h3 { font-size: 15px; font-weight: 650; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+  .sd-section h3 small { font-size: 12px; font-weight: 500; color: var(--text-muted); }
+  .sd-plan { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .sd-plan .se-kpi .v { font-size: 15px; }
+  .sd-plan .se-kpi.entry { border-color: #bfdbfe; background: #eff6ff; }
+  .sd-plan .se-kpi.stop { border-color: var(--negative-border); background: var(--negative-soft); }
+  .sd-plan .se-kpi.tgt { border-color: var(--primary-border); background: var(--positive-soft); }
+  .sd-grid { display: grid; grid-template-columns: 1fr; gap: 0; font-size: 13px; }
+  .sd-grid .row { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px dashed var(--border-light); }
+  .sd-grid .row span:first-child { color: var(--text-muted); }
+  .sd-grid .row span:last-child { font-weight: 600; text-align: right; }
+  .se-kpis { grid-template-columns: repeat(2, 1fr) !important; }
+  .pat { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid var(--border-light); }
+  .pat:last-child { border-bottom: 0; }
+  .pat .ic { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; flex-shrink: 0; font-size: 13px; font-weight: 700; }
+  .pat .ic.bull { background: var(--positive-soft); color: var(--primary-deep); }
+  .pat .ic.bear { background: var(--negative-soft); color: var(--negative); }
+  .pat .ic.neutral { background: var(--warning-soft); color: var(--warning); }
+  .pat b { display: block; font-weight: 650; }
+  .pat small { color: var(--text-muted); }
+  .pat .t { margin-left: auto; color: var(--text-faint); font-size: 12px; white-space: nowrap; }
+  .pos { color: var(--primary-deep); } .neg { color: var(--negative); } .im-sub { color: var(--text-muted); font-size: 12.5px; }
+  @media (max-width: 900px) {
+    .cp-main { padding: 12px 10px 30px; }
+    .cp-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="se-header">
+  <div class="se-header-row">
+    <a class="se-brand" href="/"><span class="se-logo">K</span><span class="se-name">Kite<b>Scanner</b></span></a>
+    <div class="se-header-tools">
+      <form class="se-search" id="cpSearch" title="Open another NSE stock">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="cpSearchInput" type="text" placeholder="Search any NSE stock" autocomplete="off" spellcheck="false">
+      </form>
+      <a class="secondary se-btn se-btn-sm" href="/">← Scanner</a>
+    </div>
+  </div>
+</header>
+<main class="cp-main">
+  <div class="cp-head">
+    <div style="min-width:0">
+      <div class="cp-sym">{{ symbol }}</div>
+      <div class="cp-sub" id="cpSub">NSE · 5m to weekly chart</div>
+      <div class="cp-badges" id="cpBadges"></div>
+    </div>
+    <div class="cp-price"><div class="p" id="cpPrice">—</div><div id="cpChg"></div></div>
+  </div>
+  <div class="cp-grid">
+    <div>
+      <div class="cp-card"><div id="cpChart"></div></div>
+      <div class="sd-section" id="cpPatterns"><h3>Daily chart patterns</h3><p class="im-sub" style="margin:0">Loading…</p></div>
+    </div>
+    <div id="cpSide"><div class="sd-section"><p class="im-sub" style="margin:0">Loading daily overview…</p></div></div>
+  </div>
+</main>
+<script>
+(() => {
+  const SYM = {{ symbol|tojson }};
+  const q = new URLSearchParams(location.search);
+  const num = (k) => { const v = parseFloat(q.get(k)); return Number.isFinite(v) ? v : null; };
+  const entry = num('entry');
+  const plan = entry != null ? {
+    entry, stop: num('sl') ?? num('stop'),
+    t1: num('t1') ?? num('target'), t2: num('t2'), t3: num('t3'),
+  } : null;
+  const F = StockChart.fmt;
+  const pct = (v) => v == null ? '—' : (v >= 0 ? '+' : '') + v.toFixed(2) + '%';
+  const kv = (k, v) => `<div class="row"><span>${k}</span><span>${v ?? '—'}</span></div>`;
+  const src = q.get('src');
+  if (src) document.getElementById('cpSub').textContent = 'NSE · 5m to weekly chart · from ' + src;
+
+  StockChart.mount(document.getElementById('cpChart'), {
+    symbol: SYM, plan, height: Math.max(380, Math.round(window.innerHeight * 0.6)),
+    globalKeys: () => true,
+    onReady: (d) => {
+      const st = d.stats;
+      document.getElementById('cpPrice').textContent = st ? '₹' + F(st.close) : '—';
+      document.getElementById('cpChg').innerHTML = st && st.changePct != null
+        ? `<span class="change-pill ${st.changePct >= 0 ? 'up' : 'down'}">${pct(st.changePct)}</span>` : '';
+      if ((d.patterns || []).find(p => p.name === 'Stage 2 uptrend'))
+        document.getElementById('cpBadges').innerHTML = '<span class="se-badge green">Stage 2 trend</span>';
+      let side = '';
+      if (plan) side += `<div class="sd-section"><h3>Trade plan <small>from the link</small></h3><div class="sd-plan">
+          <div class="se-kpi entry"><div class="k">Entry</div><div class="v">${F(plan.entry)}</div></div>
+          <div class="se-kpi stop"><div class="k">Stop</div><div class="v">${F(plan.stop)}</div></div>
+          <div class="se-kpi tgt"><div class="k">Target</div><div class="v">${F(plan.t1)}</div></div></div></div>`;
+      if (st) side += `<div class="sd-section"><h3>Daily overview <small>as of ${StockChart.fmtDate(st.time)}</small></h3><div class="se-kpis">
+          <div class="se-kpi"><div class="k">52W high</div><div class="v">${F(st.hi52)}</div><div class="im-sub">${pct(st.fromHighPct)} away</div></div>
+          <div class="se-kpi"><div class="k">52W low</div><div class="v">${F(st.lo52)}</div><div class="im-sub">${pct(st.fromLowPct)} above</div></div>
+          <div class="se-kpi"><div class="k">RSI 14</div><div class="v">${F(st.rsi, 1)}</div></div>
+          <div class="se-kpi"><div class="k">Volume vs 20D</div><div class="v">${st.volRatio != null ? F(st.volRatio, 2) + '×' : '—'}</div><div class="im-sub">${StockChart.fmtVol(st.vol)}</div></div>
+          <div class="se-kpi"><div class="k">1M / 3M</div><div class="v" style="font-size:14px">${pct(st.ret1m)} / ${pct(st.ret3m)}</div></div>
+          <div class="se-kpi"><div class="k">1Y return</div><div class="v">${pct(st.ret1y)}</div></div>
+        </div><div class="sd-grid" style="margin-top:10px">
+          ${kv('EMA 9 / 21', `${F(st.ema9)} / ${F(st.ema21)}`)}${kv('EMA 50 / 100', `${F(st.ema50)} / ${F(st.ema100)}`)}
+          ${kv('EMA 200', F(st.ema200))}${kv('Close vs EMA 200', st.ema200 ? pct((st.close / st.ema200 - 1) * 100) : '—')}
+        </div><p class="im-sub" style="margin:8px 0 0">Data source: ${StockChart.esc(d.source || '—')}</p></div>`;
+      document.getElementById('cpSide').innerHTML = side || '<div class="sd-section"><p class="im-sub" style="margin:0">No daily data.</p></div>';
+      const ic = { bull: '▲', bear: '▼', neutral: '◆' };
+      document.getElementById('cpPatterns').innerHTML = '<h3>Daily chart patterns <small>detected from the daily candles</small></h3>' +
+        (!(d.patterns || []).length ? '<p class="im-sub" style="margin:0">No notable daily pattern right now.</p>'
+          : d.patterns.map(p => `<div class="pat"><span class="ic ${p.tone}">${ic[p.tone]}</span><div><b>${StockChart.esc(p.name)}</b><small>${StockChart.esc(p.detail)}</small></div><span class="t">${StockChart.fmtDate(p.time)}</span></div>`).join('')) +
+        '<p class="im-sub" style="margin:10px 0 0">Patterns are rule-based reads of price data, not recommendations.</p>';
+    },
+  });
+
+  document.getElementById('cpSearch').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const s = document.getElementById('cpSearchInput').value.trim().toUpperCase();
+    if (s) location.href = '/chart/' + encodeURIComponent(s);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '/' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); document.getElementById('cpSearchInput').focus(); }
+  });
+})();
+</script>
+</body>
+</html>

@@ -806,9 +806,10 @@ def journal_list(
 
 
 @app.get("/api/journal/{trade_id}/chart")
-def journal_trade_chart(trade_id: int):
-    """Candles + entry/exit/target/stop overlay data for the P&L chart page."""
-    return build_trade_chart(feed, trade_id)
+def journal_trade_chart(trade_id: int, tf: str = Query("1m")):
+    """Candles + entry/exit/target/stop overlay data for the P&L chart page.
+    ?tf=1m|5m|15m|1h|1d|1w (1-minute option candles resampled)."""
+    return build_trade_chart(feed, trade_id, tf)
 
 
 @app.get("/chart")

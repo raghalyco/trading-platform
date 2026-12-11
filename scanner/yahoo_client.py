@@ -235,9 +235,12 @@ class YahooDataClient:
                 for n in INDEX_TICKERS]
         return pd.DataFrame(rows)
 
-    def get_nfo_instruments(self) -> pd.DataFrame:
+    def get_nfo_instruments(self, force_refresh: bool = False) -> pd.DataFrame:
         """Yahoo has no F&O contract list. Falls back to the last cached Kite
-        NFO dump (strike steps / lot sizes are still useful), else empty."""
+        NFO dump (strike steps / lot sizes are still useful), else empty.
+        force_refresh is accepted for parity with KiteDataClient but can't do
+        anything here: only a Kite login refreshes the dump. Callers roll a
+        stale dump forward instead (breakout_radar.load_nfo_options)."""
         kite_cache = os.path.join(config.CACHE_DIR, "instruments_nfo.parquet")
         if os.path.exists(kite_cache):
             return pd.read_parquet(kite_cache)

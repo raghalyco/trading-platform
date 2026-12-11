@@ -79,11 +79,13 @@ class KiteDataClient:
         df.to_parquet(cache_file)
         return df
 
-    def get_nfo_instruments(self) -> pd.DataFrame:
+    def get_nfo_instruments(self, force_refresh: bool = False) -> pd.DataFrame:
         """All NFO derivatives instruments (stock/index futures + options).
-        Large dump (~50k+ rows) — cached like the other instrument lookups."""
+        Large dump (~50k+ rows) — cached like the other instrument lookups.
+        force_refresh=True skips the cache (used when the cached dump has no
+        unexpired contracts left, e.g. a stale file from a previous month)."""
         cache_file = os.path.join(config.CACHE_DIR, "instruments_nfo.parquet")
-        if os.path.exists(cache_file):
+        if not force_refresh and os.path.exists(cache_file):
             age_hours = (time.time() - os.path.getmtime(cache_file)) / 3600
             if age_hours < 24:
                 return pd.read_parquet(cache_file)
@@ -239,6 +241,13 @@ class KiteDataClient:
             # Intraday cache is short-lived — reuse within ~10 minutes.
             if age_hours < (10 / 60):
                 cached_df = self._read_parquet_safe(cache_file, f"{interval}:{tradingsymbol}")
+                # A multi-day request is only served from cache when the cache
+                # actually holds an earlier session too; a today-only cache
+                # file (written by a narrower request) would silently drop
+                # the warmup bars indicators like EMA50 need.
+                if cached_df is not None and from_dt.date() < to_dt.date() and not cached_df.empty \
+                        and cached_df["date"].min().date() >= to_dt.date():
+                    cached_df = None
                 if cached_df is not None:
                     mask = (cached_df["date"] >= from_dt) & (cached_df["date"] <= to_dt)
                     hit = cached_df.loc[mask].reset_index(drop=True)

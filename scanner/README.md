@@ -322,7 +322,13 @@ Sidebar order (top to bottom):
 - **Stage 2**: Stage 2 filter + inside-bar/doji setup (`stage2_scanner.py`
   / `/api/stage2`).
 - **DarvaX (Darvas Box)** + **Backtest (6M)** (`darvax.py`,
-  `darvax_backtest*.py`).
+  `darvax_backtest*.py`). A confirmed breakout on the latest bar
+  (`status=BREAKOUT`, fresh data, volume gate passed) sends one Telegram
+  alert per stock directly from `scan_darvax` (`config.DARVAX_SEND_TELEGRAM`,
+  deduped per stock/day, market-hours only) — so it fires from the dashboard
+  and from the scheduled scan too: `python scheduled_scan.py --only darvax`.
+  DarvaX is alert-only there (no daily summary), and a darvax-only scheduled
+  run is exempt from `TELEGRAM_PAUSE_OTHER_PAGES` like the dashboard alerts.
 - **Martin Luk**: the Luk swing scanner page (`luk_scanner.py`, served at
   `/luk` with data from `/api/luk`, both in `stage2_chart.py`).
 - **AVWAP Scanner**: the anchored-VWAP mini-coil scanner page

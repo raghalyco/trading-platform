@@ -330,3 +330,444 @@ INFO:     127.0.0.1:57102 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 
 INFO:     127.0.0.1:61877 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
 INFO:     127.0.0.1:51906 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
 INFO:     127.0.0.1:60771 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57605 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64651 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54402 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+==== Tue 12/08/2026 22:13:48.26 - START ==== 
+C:\Users\LENOVO\code\trading-platform\signal_engine\app\api\main.py:205: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+INFO:     Started server process [29496]
+INFO:     Waiting for application startup.
+[info] No shared Kite auth available (Cached Zerodha access token is stale (not from today). Run `python -m shared.kite_auth` from the trading-platform root, complete the browser login, and paste th).
+[info] Market data source: yahoo
+[background] loop thread started (every 15s, active during market hours once today's Kite login is done)
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+==== Wed 12/09/2026  0:14:37.07 - STOPPED ==== 
+==== Wed 12/09/2026  0:14:46.10 - START ==== 
+C:\Users\LENOVO\code\trading-platform\signal_engine\app\api\main.py:205: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+INFO:     Started server process [35508]
+INFO:     Waiting for application startup.
+[info] No shared Kite auth available (Cached Zerodha access token is stale (not from today). Run `python -m shared.kite_auth` from the trading-platform root, complete the browser login, and paste th).
+[info] Market data source: yahoo
+[background] loop thread started (every 15s, active during market hours once today's Kite login is done)
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     115.245.105.190:0 - "GET / HTTP/1.1" 401 Unauthorized
+INFO:     115.245.105.190:0 - "GET / HTTP/1.1" 401 Unauthorized
+INFO:     115.245.105.190:0 - "GET / HTTP/1.1" 401 Unauthorized
+==== Wed 12/09/2026 15:15:01.47 - STOPPED ==== 
+==== Wed 12/09/2026 20:34:21.82 - STOPPED ==== 
+==== Wed 12/09/2026 20:34:29.56 - START ==== 
+C:\Users\LENOVO\code\trading-platform\signal_engine\app\api\main.py:205: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+INFO:     Started server process [72876]
+INFO:     Waiting for application startup.
+[info] No shared Kite auth available (Cached Zerodha access token is stale (not from today). Run `python -m shared.kite_auth` from the trading-platform root, complete the browser login, and paste th).
+[info] Market data source: yahoo
+[background] loop thread started (every 15s, active during market hours once today's Kite login is done)
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+==== Wed 12/09/2026 22:14:13.23 - START ==== 
+C:\Users\LENOVO\code\trading-platform\signal_engine\app\api\main.py:205: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+INFO:     Started server process [2400]
+INFO:     Waiting for application startup.
+[info] No shared Kite auth available (Cached Zerodha access token is stale (not from today). Run `python -m shared.kite_auth` from the trading-platform root, complete the browser login, and paste th).
+[info] Market data source: yahoo
+[background] loop thread started (every 15s, active during market hours once today's Kite login is done)
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+==== Wed 12/09/2026 22:46:28.11 - STOPPED ==== 
+==== Wed 12/09/2026 22:46:31.82 - START ==== 
+C:\Users\LENOVO\code\trading-platform\signal_engine\app\api\main.py:205: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+INFO:     Started server process [12540]
+INFO:     Waiting for application startup.
+[info] No shared Kite auth available (Cached Zerodha access token is stale (not from today). Run `python -m shared.kite_auth` from the trading-platform root, complete the browser login, and paste th).
+[info] Market data source: yahoo
+[background] loop thread started (every 15s, active during market hours once today's Kite login is done)
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+==== Thu 12/10/2026  0:30:48.33 - STOPPED ==== 
+==== Thu 12/10/2026  0:30:50.78 - START ==== 
+C:\Users\LENOVO\code\trading-platform\signal_engine\app\api\main.py:205: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+INFO:     Started server process [23788]
+INFO:     Waiting for application startup.
+[info] No shared Kite auth available (Cached Zerodha access token is stale (not from today). Run `python -m shared.kite_auth` from the trading-platform root, complete the browser login, and paste th).
+[info] Market data source: yahoo
+[background] loop thread started (every 15s, active during market hours once today's Kite login is done)
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+==== Thu 12/10/2026  7:39:28.23 - START ==== 
+C:\Users\LENOVO\code\trading-platform\signal_engine\app\api\main.py:205: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+INFO:     Started server process [16556]
+INFO:     Waiting for application startup.
+[info] No shared Kite auth available (Cached Zerodha access token is stale (not from today). Run `python -m shared.kite_auth` from the trading-platform root, complete the browser login, and paste th).
+[info] Market data source: yahoo
+[background] loop thread started (every 15s, active during market hours once today's Kite login is done)
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     183.83.192.59:0 - "GET / HTTP/1.1" 401 Unauthorized
+INFO:     183.83.192.59:0 - "GET / HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /static/manifest.json HTTP/1.1" 401 Unauthorized
+INFO:     183.83.192.59:0 - "GET /static/sw.js HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/journal?symbol=SENSEX HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /static/manifest.json HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /static/icon-192.png HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /static/icon-512.png HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/journal?symbol=SENSEX HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/report/performance?symbol=SENSEX&mode=SCALP&from_date=2026-09-11&to_date=2026-12-10 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/report/performance?symbol=NIFTY&mode=SCALP&from_date=2026-09-11&to_date=2026-12-10 HTTP/1.1" 200 OK
+==== Thu 12/10/2026  9:35:10.58 - STOPPED ==== 
+==== Thu 12/10/2026  9:35:12.99 - START ==== 
+C:\Users\LENOVO\code\trading-platform\signal_engine\app\api\main.py:205: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+INFO:     Started server process [26736]
+INFO:     Waiting for application startup.
+[info] No shared Kite auth available (Cached Zerodha access token is stale (not from today). Run `python -m shared.kite_auth` from the trading-platform root, complete the browser login, and paste th).
+[info] Market data source: yahoo
+[background] loop thread started (every 15s, active during market hours once today's Kite login is done)
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     183.83.192.59:0 - "GET / HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /static/swingedge.css HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/journal?symbol=SENSEX HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=SCALP&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=SCALP&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=SCALP&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=SCALP&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=SCALP&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=SCALP&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=SCALP&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=SCALP&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=SCALP&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=SCALP&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=SCALP&otm_steps=0 HTTP/1.1" 200 OK
+$^BSESN: possibly delisted; no price data found  (1m 2026-12-05 09:38:41.843766 -> 2026-12-11 09:38:41.843766)
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=SCALP&otm_steps=0 HTTP/1.1" 200 OK
+==== Thu 12/10/2026  9:39:44.24 - STOPPED ==== 
+==== Thu 12/10/2026  9:39:46.20 - START ==== 
+C:\Users\LENOVO\code\trading-platform\signal_engine\app\api\main.py:205: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+INFO:     Started server process [22676]
+INFO:     Waiting for application startup.
+[info] No shared Kite auth available (Cached Zerodha access token is stale (not from today). Run `python -m shared.kite_auth` from the trading-platform root, complete the browser login, and paste th).
+[info] Market data source: yahoo
+[background] loop thread started (every 15s, active during market hours once today's Kite login is done)
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=SCALP&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=SCALP&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=SCALP&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=SCALP&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=SCALP&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=SCALP&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=SCALP&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=SCALP&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=SCALP&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=SMART_TRADE&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=SCALP&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=SCALP&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/report/performance?symbol=SENSEX&mode=SCALP&from_date=2026-09-11&to_date=2026-12-10 HTTP/1.1" 200 OK
+==== Thu 12/10/2026 10:35:52.06 - STOPPED ==== 
+==== Thu 12/10/2026 10:35:55.01 - START ==== 
+C:\Users\LENOVO\code\trading-platform\signal_engine\app\api\main.py:205: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+INFO:     Started server process [18468]
+INFO:     Waiting for application startup.
+[info] No shared Kite auth available (Cached Zerodha access token is stale (not from today). Run `python -m shared.kite_auth` from the trading-platform root, complete the browser login, and paste th).
+[info] Market data source: yahoo
+[background] loop thread started (every 15s, active during market hours once today's Kite login is done)
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:49673 - "GET / HTTP/1.1" 401 Unauthorized
+==== Thu 12/10/2026 12:14:43.50 - STOPPED ==== 
+==== Thu 12/10/2026 12:14:48.09 - START ==== 
+C:\Users\LENOVO\code\trading-platform\signal_engine\app\api\main.py:205: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+INFO:     Started server process [47552]
+INFO:     Waiting for application startup.
+[info] No shared Kite auth available (Cached Zerodha access token is stale (not from today). Run `python -m shared.kite_auth` from the trading-platform root, complete the browser login, and paste th).
+[info] Market data source: yahoo
+[background] loop thread started (every 15s, active during market hours once today's Kite login is done)
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:49901 - "GET / HTTP/1.1" 401 Unauthorized
+INFO:     2409:40f2:101e:a162:8000:::0 - "GET / HTTP/1.1" 401 Unauthorized
+INFO:     2409:40f2:101e:a162:8000:::0 - "GET / HTTP/1.1" 200 OK
+INFO:     2409:40f2:101e:a162:8000:::0 - "GET /static/swingedge.css HTTP/1.1" 200 OK
+INFO:     2409:40f2:101e:a162:8000:::0 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     2409:40f2:101e:a162:8000:::0 - "GET /api/journal?symbol=SENSEX HTTP/1.1" 200 OK
+INFO:     2409:40f2:101e:a162:8000:::0 - "GET /static/sw.js HTTP/1.1" 200 OK
+INFO:     2409:40f2:101e:a162:8000:::0 - "GET /static/icon-192.png HTTP/1.1" 200 OK
+INFO:     2409:40f2:101e:a162:8000:::0 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     2409:40f2:101e:a162:8000:::0 - "GET / HTTP/1.1" 200 OK
+INFO:     2409:40f2:101e:a162:8000:::0 - "GET /static/manifest.json HTTP/1.1" 401 Unauthorized
+INFO:     2409:40f2:101e:a162:8000:::0 - "GET /static/manifest.json HTTP/1.1" 200 OK
+INFO:     2409:40f2:101e:a162:8000:::0 - "GET /static/icon-512.png HTTP/1.1" 200 OK
+INFO:     2409:40f2:101e:a162:8000:::0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     2409:40f2:101e:a162:8000:::0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     2409:40f2:101e:a162:8000:::0 - "GET /api/signal?symbol=SENSEX&mode=SCALP&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     2409:40f2:101e:a162:8000:::0 - "GET /api/signal?symbol=SENSEX&mode=SCALP&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     2409:40f2:101e:a162:8000:::0 - "GET /api/report/performance?symbol=SENSEX&mode=SCALP&from_date=2026-09-11&to_date=2026-12-10 HTTP/1.1" 200 OK
+INFO:     2409:40f2:101e:a162:8000:::0 - "GET /api/report/performance?symbol=SENSEX&mode=SCALP&from_date=2026-12-01&to_date=2026-12-10 HTTP/1.1" 200 OK
+==== Thu 12/10/2026 15:15:01.18 - STOPPED ==== 
+==== Thu 12/10/2026 15:45:05.72 - START ==== 
+C:\Users\LENOVO\code\trading-platform\signal_engine\app\api\main.py:205: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+INFO:     Started server process [20624]
+INFO:     Waiting for application startup.
+[info] No shared Kite auth available (Cached Zerodha access token is stale (not from today). Run `python -m shared.kite_auth` from the trading-platform root, complete the browser login, and paste th).
+[info] Market data source: yahoo
+[background] loop thread started (every 15s, active during market hours once today's Kite login is done)
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:56638 - "GET / HTTP/1.1" 401 Unauthorized
+==== Thu 12/10/2026 15:51:44.00 - STOPPED ==== 
+==== Thu 12/10/2026 15:51:47.11 - START ==== 
+C:\Users\LENOVO\code\trading-platform\signal_engine\app\api\main.py:205: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+INFO:     Started server process [26552]
+INFO:     Waiting for application startup.
+[info] No shared Kite auth available (Cached Zerodha access token is stale (not from today). Run `python -m shared.kite_auth` from the trading-platform root, complete the browser login, and paste th).
+[info] Market data source: yahoo
+[background] loop thread started (every 15s, active during market hours once today's Kite login is done)
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     183.83.192.59:0 - "GET / HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /static/swingedge.css HTTP/1.1" 304 Not Modified
+INFO:     183.83.192.59:0 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/journal?symbol=SENSEX HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+==== Thu 12/10/2026 22:14:20.31 - STOPPED ==== 
+==== Thu 12/10/2026 22:14:23.55 - START ==== 
+C:\Users\LENOVO\code\trading-platform\signal_engine\app\api\main.py:205: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+INFO:     Started server process [7452]
+INFO:     Waiting for application startup.
+[info] No shared Kite auth available (Cached Zerodha access token is stale (not from today). Run `python -m shared.kite_auth` from the trading-platform root, complete the browser login, and paste th).
+[info] Market data source: yahoo
+[background] loop thread started (every 15s, active during market hours once today's Kite login is done)
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+==== Thu 12/10/2026 23:15:17.50 - STOPPED ==== 
+==== Thu 12/10/2026 23:15:24.84 - START ==== 
+C:\Users\LENOVO\code\trading-platform\signal_engine\app\api\main.py:205: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+INFO:     Started server process [19688]
+INFO:     Waiting for application startup.
+[info] No shared Kite auth available (Cached Zerodha access token is stale (not from today). Run `python -m shared.kite_auth` from the trading-platform root, complete the browser login, and paste th).
+[info] Market data source: yahoo
+[background] loop thread started (every 15s, active during market hours once today's Kite login is done)
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     183.83.192.59:0 - "GET /api/signal?symbol=SENSEX&mode=GBB&otm_steps=0 HTTP/1.1" 200 OK
+==== Thu 12/10/2026 23:16:02.20 - STOPPED ==== 
+==== Thu 12/10/2026 23:16:04.94 - START ==== 
+C:\Users\LENOVO\code\trading-platform\signal_engine\app\api\main.py:205: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+INFO:     Started server process [9668]
+INFO:     Waiting for application startup.
+[info] No shared Kite auth available (Cached Zerodha access token is stale (not from today). Run `python -m shared.kite_auth` from the trading-platform root, complete the browser login, and paste th).
+[info] Market data source: yahoo
+[background] loop thread started (every 15s, active during market hours once today's Kite login is done)
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+==== Thu 12/10/2026 23:16:40.89 - START ==== 
+C:\Users\LENOVO\code\trading-platform\signal_engine\app\api\main.py:205: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+INFO:     Started server process [48080]
+INFO:     Waiting for application startup.
+[info] No shared Kite auth available (Cached Zerodha access token is stale (not from today). Run `python -m shared.kite_auth` from the trading-platform root, complete the browser login, and paste th).
+[info] Market data source: yahoo
+[background] loop thread started (every 15s, active during market hours once today's Kite login is done)
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+==== Thu 12/10/2026 23:17:26.86 - STOPPED ==== 
+==== Fri 12/11/2026 22:48:53.86 - START ==== 
+C:\Users\LENOVO\code\trading-platform\signal_engine\app\api\main.py:205: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+INFO:     Started server process [47988]
+INFO:     Waiting for application startup.
+[info] No shared Kite auth available (Cached Zerodha access token is stale (not from today). Run `python -m shared.kite_auth` from the trading-platform root, complete the browser login, and paste th).
+[info] Market data source: yahoo
+[background] loop thread started (every 15s, active during market hours once today's Kite login is done)
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:60177 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53841 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53843 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56016 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56107 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:62804 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:57978 - "GET /health HTTP/1.1" 401 Unauthorized

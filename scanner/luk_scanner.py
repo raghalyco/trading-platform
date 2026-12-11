@@ -197,13 +197,17 @@ def run(data, label="", size=0, universe="", mkt=None, source="yahoo"):
             "num_triggers": sum(r["status"] == "TRIGGER" for r in rows), "results": rows}
 
 
-def scan(universe_mode="nifty500", source=None):
+def scan(universe_mode="nifty500", source=None, fresh_data=False):
     if universe_mode not in s2.INDEX_URLS:
         raise ValueError("bad universe")
     symbols = s2._load_constituents(universe_mode)
     client, used = s2.data_client("luk", source)
-    data = s2.fetch_daily(symbols, period="2y", scanner="luk", source=used, client=client)
-    return run(data, s2.LABELS[universe_mode], len(symbols), universe_mode, market_state(used), used)
+    data = s2.fetch_daily(symbols, period="2y", scanner="luk", source=used, client=client,
+                          fresh_data=fresh_data)
+    data_cache = s2.last_fetch_stats()
+    p = run(data, s2.LABELS[universe_mode], len(symbols), universe_mode, market_state(used), used)
+    p["data_cache"] = data_cache
+    return p
 
 
 if __name__ == "__main__":
@@ -211,8 +215,9 @@ if __name__ == "__main__":
     ap.add_argument("--universe", default="nifty500", choices=list(s2.INDEX_URLS))
     from data_source import add_source_argument
     add_source_argument(ap)
+    ap.add_argument("--fresh-data", action="store_true", help="re-download prices instead of using the shared cache")
     a = ap.parse_args()
-    p = scan(a.universe, a.source)
+    p = scan(a.universe, a.source, fresh_data=a.fresh_data)
     s2.RESULTS_DIR.mkdir(exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d_%H%M")
     (s2.RESULTS_DIR / f"luk_{stamp}.json").write_text(json.dumps(p, indent=2))

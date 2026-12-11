@@ -4,17 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ symbol }} — Chart</title>
+<script src="/static/jobfetch.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@luxalgo/vela@0.11.0/dist/vela.global.min.js"></script>
 <script src="/static/velakit.js"></script>
+<link rel="stylesheet" href="/static/swingedge.css">
 <style>
   :root {
-    --bg: #0d0d0c; --surface: #171715; --border: #2b2b27;
-    --text: #f2f1ec; --text-secondary: #9a998f; --text-muted: #6b6a64;
-    --accent: #5b8cff; --green: #22c58a; --red: #f0554a; --ready: #f0b429;
+    --bg: var(--surface-elevated, #f8fafc); --surface: #ffffff; --border: #dce3e7;
+    --text: #0b1f33; --text-secondary: #334155; --text-muted: #475569;
+    --accent: #066649; --green: #059669; --red: #dc2626; --ready: #a16b05;
   }
   * { box-sizing: border-box; }
   body {
-    margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    margin: 0; font-family: var(--font-ui);
     background: var(--bg); color: var(--text); min-height: 100vh;
     display: flex; flex-direction: column;
   }
@@ -29,17 +31,17 @@
   a.btn {
     color: var(--text); text-decoration: none; font-size: 13px; font-weight: 600;
     padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
-    background: #1e1e1b;
+    background: #f1f5f9;
   }
   a.btn.primary { background: var(--accent); border-color: transparent; color: #fff; }
   .pill {
     font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 6px;
     letter-spacing: 0.02em;
   }
-  .pill.buy { background: #0f2e24; color: var(--green); }
-  .pill.sell { background: #331815; color: var(--red); }
-  .pill.ready { background: #3a2e14; color: var(--ready); }
-  .pill.neutral { background: #1e1e1b; color: var(--text-muted); }
+  .pill.buy { background: #ecfdf5; color: var(--green); }
+  .pill.sell { background: #fef2f2; color: var(--red); }
+  .pill.ready { background: #fffbeb; color: var(--ready); }
+  .pill.neutral { background: #f1f5f9; color: var(--text-muted); }
   #legend {
     display: flex; gap: 14px; flex-wrap: wrap; padding: 8px 18px; align-items: center;
     font-size: 12px; color: var(--text-secondary); border-bottom: 1px solid var(--border);
@@ -50,7 +52,7 @@
   #status { padding: 24px 18px; color: var(--text-muted); font-size: 14px; }
   #tradeLevels {
     display: flex; gap: 22px; flex-wrap: wrap; padding: 10px 18px;
-    border-bottom: 1px solid var(--border); background: #14140f;
+    border-bottom: 1px solid var(--border); background: #f8fafc;
   }
   #tradeLevels .stat { display: flex; flex-direction: column; gap: 2px; }
   #tradeLevels .stat .label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
@@ -71,11 +73,11 @@
   </div>
   <div class="actions">
     <a class="btn" href="/" >← Dashboard</a>
-    <a class="btn primary" id="tvLink" href="#" target="_blank" rel="noopener">TradingView ↗</a>
+    <a class="btn primary" id="tvLink" href="#" target="_blank" rel="noopener">Stock chart ↗</a>
   </div>
 </header>
 <div id="tradeLevels" hidden></div>
-<div id="legend"></div>
+<div id="legend" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span id="tfbar" title="Timeframe"></span><span id="legendItems" style="display:contents"></span></div>
 <div id="status">Fetching chart data…</div>
 <div id="chart" hidden></div>
 <script>
@@ -141,7 +143,7 @@ async function load() {
       document.getElementById('tvLink').href = data.tv_chart_url;
     }
 
-    const legend = document.getElementById('legend');
+    const legend = document.getElementById('legendItems');
     let legendHtml = (data.lines || []).map(l =>
       `<span class="leg"><span class="swatch" style="background:${l.color}"></span>${l.name}</span>`
     ).join('');
@@ -162,28 +164,46 @@ async function load() {
     sizeChart();
     window.addEventListener('resize', sizeChart);
 
-    const kit = await VelaKit.create(chartEl, {
-      candles: data.candles || [],
-      volume: data.volume || [],
-      timeframe: '1D',
-      theme: { background: '#0d0d0c', textColor: '#9a998f', gridColor: '#1e1e1b', borderColor: '#2b2b27' },
-      upColor: '#22c58a',
-      downColor: '#f0554a',
-    });
-
-    for (const line of (data.lines || [])) {
-      kit.line(line.points || [], {
-        color: line.color,
-        lineWidth: line.lineWidth || 2,
-        dashed: !!line.dashed,
-        title: line.name,
-      });
-    }
-
-    kit.markers([...(data.markers || []), ...(data.structure_markers || [])]);
-    kit.fit();
+    DATA = data;
+    VelaKit.tfBar(document.getElementById('tfbar'), '1d', drawChart);
+    await drawChart('1d');
   } catch (e) {
     status.textContent = 'Failed to load chart: ' + (e.message || e);
+  }
+}
+let DATA = null, KIT = null, SEQ = 0;
+// D = the pattern's own daily chart (lines + markers). 5m/15m/1h/W = candles
+// from /api/stockchart with each pattern line's latest level as a price line.
+async function drawChart(tf) {
+  const chartEl = document.getElementById('chart');
+  const seq = ++SEQ, data = DATA;
+  let candles = data.candles || [], volume = data.volume || [], tz;
+  if (tf !== '1d') {
+    try { const d = await VelaKit.loadCandles(SYMBOL, tf); candles = d.candles; volume = []; tz = d.timezone; }
+    catch (e) { alert('Could not load ' + tf + ' candles: ' + (e.message || e)); return; }
+  }
+  if (seq !== SEQ) return;
+  if (KIT) { try { KIT.destroy(); } catch (e) {} KIT = null; }
+  chartEl.innerHTML = '';
+  const kit = KIT = await VelaKit.create(chartEl, {
+    candles, volume, timezone: tz, timeframe: VelaKit.tf(tf).vela,
+    theme: { background: '#ffffff', textColor: '#475569', gridColor: '#eef2f5', borderColor: '#dce3e7' },
+    upColor: '#0e9f6e', downColor: '#e5484d',
+  });
+  if (seq !== SEQ) { kit.destroy(); return; }
+  if (tf === '1d') {
+    for (const line of (data.lines || [])) {
+      kit.line(line.points || [], { color: line.color, lineWidth: line.lineWidth || 2, dashed: !!line.dashed, title: line.name });
+    }
+    kit.markers([...(data.markers || []), ...(data.structure_markers || [])]);
+    kit.fit();
+  } else {
+    for (const line of (data.lines || [])) {
+      const pts = line.points || [];
+      const last = pts.length ? pts[pts.length - 1].value : null;
+      if (last != null) kit.priceLine(last, { color: line.color, dashed: true, title: line.name });
+    }
+    kit.chart.setVisibleRangePreset(VelaKit.tf(tf).preset);
   }
 }
 load();

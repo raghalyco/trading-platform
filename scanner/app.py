@@ -42,6 +42,8 @@ import custom_baskets
 import episodic_pivot
 import ep_backtest_report
 import darvax_backtest_report
+import wick_sequence
+import wick_sequence_backtest_report
 import market_hours
 import trending_alerts
 import telegram_alerts
@@ -139,11 +141,19 @@ _sector_cache = {"generated_at": None, "results": []}
 _trending_cache = {"generated_at": None, "sectors": {}}
 _custom_basket_cache = {"generated_at": None, "results": []}
 # Per-universe cache: mode -> {generated_at, payload}
-_stock_for_day_cache: dict = {}
-_darvax_cache: dict = {}
-_breakout_radar_cache: dict = {}
-_episodic_pivot_cache: dict = {}
-_stage2_cache: dict = {}
+# Pattern caches are saved to cache/scan_results/ and reloaded on start, so
+# a pattern tab lists its stocks at once from the last scan (see scan_store).
+from scan_store import PersistentCache
+_stock_for_day_cache: dict = PersistentCache("stock_for_day")
+_darvax_cache: dict = PersistentCache("darvax")
+_breakout_radar_cache: dict = PersistentCache("breakout_radar")
+_episodic_pivot_cache: dict = PersistentCache("episodic_pivot")
+_stage2_cache: dict = PersistentCache("stage2")
+_wsb_cache: dict = PersistentCache("wsb")
+for _c in _stock_for_day_cache.values():
+    support_bounce.rehydrate_charts((_c.get("payload") or {}).get("charts"))
+for _c in _darvax_cache.values():
+    darvax.rehydrate_charts((_c.get("payload") or {}).get("charts"))
 
 
 def _enrich_hits(hits):
@@ -312,15 +322,22 @@ def _refresh_stock_for_day_cache(mode=None):
     return payload
 
 
-def _refresh_darvax_cache(mode=None):
+def _refresh_darvax_cache(mode=None, timeframe="daily"):
+    # Accepts "nifty200" or a cache key such as "nifty200_weekly"; results are
+    # stored under the same "<mode>_<timeframe>" key /api/darvax reads.
     mode = mode or (config.DARVAX_UNIVERSE or "nifty200")
+    if mode.endswith("_daily") or mode.endswith("_weekly"):
+        mode, timeframe = mode.rsplit("_", 1)
     try:
         mode = universe_mod.normalize_nifty_mode(mode)
     except ValueError:
         mode = "nifty200"
-    print(f"Warming DarvaX cache ({mode})...")
-    payload = darvax.scan_darvax(_client, _universe_df, universe_mode=mode)
-    _darvax_cache[mode] = {
+    print(f"Warming DarvaX cache ({mode}, {timeframe})...")
+    # Telegram breakout alerts are dispatched inside scan_darvax itself
+    # (darvax.notify_confirmed_breakouts) so the dashboard, /api/darvax and
+    # scheduled_scan.py all alert identically, once per stock per day.
+    payload = darvax.scan_darvax(_client, _universe_df, universe_mode=mode, timeframe=timeframe)
+    _darvax_cache[f"{mode}_{timeframe}"] = {
         "generated_at": payload["generated_at"],
         "payload": payload,
     }
@@ -332,22 +349,135 @@ def _refresh_darvax_cache(mode=None):
     return payload
 
 
-def _refresh_breakout_radar_cache(mode=None):
+# Breakout Radar scans run as ONE background job per universe (2026-12-10).
+# A full F&O scan takes 1.5-3 min, longer than Cloudflare's 100 s limit, so
+# an HTTP request must never wait for it (that gave "HTTP 524"). The page
+# starts a job, keeps showing the last result and polls
+# /api/scan_breakout_radar/status. The startup warm-up, the 5-min alert loop
+# and the page all share the same job, so two scans never run at once.
+import threading as _rthreading
+import time as _rtime
+_radar_jobs: dict = {}          # mode -> {running, started_at, finished_at, error, seconds}
+_radar_jobs_lock = _rthreading.Lock()
+
+
+def _radar_mode(mode=None):
     mode = mode or (config.BREAKOUT_RADAR_UNIVERSE or "fno")
+    try:
+        return universe_mod.normalize_nifty_mode(mode)
+    except ValueError:
+        return "fno"
+
+
+def _radar_job_claim(mode) -> bool:
+    """Mark a scan for `mode` as running; False if one already is."""
+    with _radar_jobs_lock:
+        job = _radar_jobs.setdefault(mode, {})
+        if job.get("running"):
+            return False
+        job.update(running=True, started_at=_rtime.time(), error=None)
+        return True
+
+
+def _radar_scan_body(mode):
+    try:
+        print(f"Running Breakout Radar scan ({mode})...")
+        t0 = _rtime.time()
+        payload = breakout_radar.scan_breakout_radar(_client, _universe_df, universe_mode=mode)
+        _breakout_radar_cache[mode] = {
+            "generated_at": payload["generated_at"],
+            "payload": payload,
+        }
+        print(
+            f"Breakout Radar ready: {payload.get('num_results', 0)} symbol(s) on "
+            f"{payload.get('universe_label', mode)} in {_rtime.time() - t0:.0f}s."
+        )
+        with _radar_jobs_lock:
+            _radar_jobs[mode].update(error=None, seconds=round(_rtime.time() - t0))
+        return payload
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        with _radar_jobs_lock:
+            _radar_jobs[mode]["error"] = str(e)
+        return None
+    finally:
+        with _radar_jobs_lock:
+            _radar_jobs[mode].update(running=False, finished_at=_rtime.time())
+
+
+def _start_breakout_radar_job(mode=None) -> bool:
+    """Start a background scan unless one is already running for this mode."""
+    mode = _radar_mode(mode)
+    if not _radar_job_claim(mode):
+        return False
+    _rthreading.Thread(target=_radar_scan_body, args=(mode,), daemon=True).start()
+    return True
+
+
+def _radar_job_status(mode) -> dict:
+    with _radar_jobs_lock:
+        job = dict(_radar_jobs.get(mode) or {})
+    running = bool(job.get("running"))
+    return {
+        "scan_running": running,
+        "scan_elapsed": round(_rtime.time() - job["started_at"]) if running and job.get("started_at") else None,
+        "scan_error": job.get("error"),
+        "last_scan_seconds": job.get("seconds"),
+        "generated_at": (_breakout_radar_cache.get(mode) or {}).get("generated_at"),
+    }
+
+
+def _refresh_breakout_radar_cache(mode=None):
+    """Synchronous scan for the warm-up thread and the alert loop. Skips (and
+    returns None) when a scan for this universe is already running."""
+    mode = _radar_mode(mode)
+    if not _radar_job_claim(mode):
+        print(f"Breakout Radar ({mode}): a scan is already running, skipping this one.")
+        return None
+    return _radar_scan_body(mode)
+
+
+def _refresh_wsb_cache(mode=None):
+    mode = mode or (config.WSB_UNIVERSE or "fno")
     try:
         mode = universe_mod.normalize_nifty_mode(mode)
     except ValueError:
         mode = "fno"
-    print(f"Warming Breakout Radar cache ({mode})...")
-    payload = breakout_radar.scan_breakout_radar(_client, _universe_df, universe_mode=mode)
-    _breakout_radar_cache[mode] = {
+    print(f"Running WSB (Wick Sequence Breakout) scan ({mode})...")
+    payload = wick_sequence.scan_wsb(_client, _universe_df, universe_mode=mode)
+    _wsb_cache[mode] = {
         "generated_at": payload["generated_at"],
         "payload": payload,
     }
     print(
-        f"Breakout Radar ready: {payload.get('num_results', 0)} symbol(s) on "
+        f"WSB ready: {payload.get('num_results', 0)} setup(s) on "
         f"{payload.get('universe_label', mode)}."
     )
+
+    # Telegram alerts fire for BOTH BUY and SELL confirmed breakouts, but
+    # only when this refresh is for config.WSB_ALERT_UNIVERSE (Nifty 50 by
+    # default) — independent of whatever universe the dashboard tab is
+    # showing. Dedup is keyed by symbol+direction+breakout_date (same
+    # alert_dedup pattern as every other scanner here) so a formation that
+    # stays confirmed across repeated polls only alerts once.
+    try:
+        alert_mode = universe_mod.normalize_nifty_mode(config.WSB_ALERT_UNIVERSE or "nifty50")
+    except ValueError:
+        alert_mode = "nifty50"
+    if config.WSB_SEND_TELEGRAM and mode == alert_mode and market_hours.is_market_open():
+        for row in payload.get("results") or []:
+            if row.get("status") != "BREAKOUT":
+                continue
+            key = f"wsb:{row['symbol']}|{row.get('direction')}|{row.get('breakout_date')}"
+            if alert_dedup.already_alerted(key):
+                continue
+            alert_dedup.mark_alerted(key)
+            try:
+                telegram_alerts.send_telegram_message(telegram_alerts.format_wsb_alert(row))
+            except Exception as e:
+                print(f"  [warn] WSB telegram alert failed for {row['symbol']}: {e}")
+
     return payload
 
 
@@ -437,7 +567,9 @@ def _should_refresh(want_refresh: bool, has_cache) -> bool:
         return True
     if not want_refresh:
         return False
-    return _is_market_open()
+    # Outside the scan window (config.SCAN_RESUME_AT..SCAN_PAUSE_AFTER) a
+    # Run Scan click only rescans if SCAN_ALLOW_MANUAL_WHEN_PAUSED is on.
+    return _is_market_open() or bool(getattr(config, "SCAN_ALLOW_MANUAL_WHEN_PAUSED", False))
 
 
 # Precompute scanner caches so every tab can paint immediately - but do it
@@ -457,34 +589,52 @@ def _should_refresh(want_refresh: bool, has_cache) -> bool:
 import os as _os
 
 
+import threading as _wthreading
+_warm_done = _wthreading.Event()
+
+
 def _warm_all_caches():
+    """Start-up warm-up, run on a background thread (2026-12-10).
+    1. Pattern pages must never open empty: any pattern/universe with no
+       saved result is scanned once now, even while scans are paused (it
+       then shows the last close). Defaults first, other universes after.
+       Saved results that exist are left alone; the auto-refresh loop
+       below rescans them when they are stale during the scan window.
+    2. Live tabs (sector, trending, custom baskets) warm only in the window."""
+    import time as _time
     try:
-        _refresh_sector_cache()  # default landing tab - warm this one first
+        jobs = _pattern_fill_jobs()
+        todo = [j for j in jobs if not j[1].get(j[2])]
+        if todo:
+            print(f"[startup] precomputing {len(todo)} pattern result(s) with no saved scan...", flush=True)
+        for label, cache, key, fn in todo:
+            if cache.get(key):          # filled meanwhile by a page request
+                continue
+            t0 = _time.time()
+            try:
+                fn()
+                print(f"[startup] {label} {key} ready in {_time.time() - t0:.0f}s", flush=True)
+            except Exception as e:
+                print(f"[startup] {label} {key} failed: {e}", flush=True)
+        if todo:
+            print("[startup] pattern precompute finished.", flush=True)
+        # Saved results from an earlier trading session (e.g. yesterday's
+        # scan opened today) are rescanned now, even outside the scan window,
+        # so every page shows the latest session once the app is up.
+        _rescan_previous_session("startup")
+    except Exception as e:
+        print(f"[startup] pattern precompute error: {e}", flush=True)
+    _warm_done.set()        # the auto-refresh loop waits for the precompute
+    if not market_hours.scans_allowed():
+        print(f"[startup] {market_hours.pause_label()} - live tabs keep their last data.", flush=True)
+        return
+    try:
+        _refresh_sector_cache()
         _refresh_trending_cache()
-        _refresh_stock_for_day_cache()
-        _refresh_darvax_cache()
-        _refresh_breakout_radar_cache()
         _refresh_custom_basket_cache()
-        # Episodic Pivot now exposes all 5 universes as tabs on the same
-        # page (like Previous Support Bounce), so warm every one of them at
-        # startup instead of only the default - otherwise switching to a
-        # universe nobody's warmed yet would show blank/"undefined" until
-        # that tab's own on-demand scan finished (still correct now thanks
-        # to the _should_refresh() bootstrap fix above, just slower on the
-        # first visit to each unwarmed tab).
-        for _ep_mode in ("nifty50", "nifty100", "nifty200", "nifty500", "fno"):
-            _refresh_episodic_pivot_cache(_ep_mode)
         print("[startup] background cache warm-up finished for all tabs.", flush=True)
     except Exception as e:
         print(f"[startup] background cache warm-up error: {e}", flush=True)
-
-
-if (
-    _os.environ.get("WERKZEUG_RUN_MAIN") == "true"
-    or _os.environ.get("FLASK_DEBUG", "1") in ("0", "false", "False")
-):
-    import threading as _threading
-    _threading.Thread(target=_warm_all_caches, daemon=True).start()
 
 
 def _trending_alert_loop():
@@ -550,6 +700,60 @@ def _episodic_pivot_alert_loop():
         _time.sleep(poll_seconds)
 
 
+def _breakout_radar_alert_loop():
+    """Server-side background loop for the Breakout Radar Telegram alert:
+    every BREAKOUT_RADAR_ALERT_INTERVAL_MINUTES DURING market hours, rescans
+    Breakout Radar (the scan itself sends the alerts, once per stock/setup/
+    direction per day) even if nobody has the dashboard open."""
+    import time as _time
+
+    poll_seconds = 30
+    interval_seconds = config.BREAKOUT_RADAR_ALERT_INTERVAL_MINUTES * 60
+    last_check = 0.0
+    print(f"[background-alerts] breakout-radar loop started "
+          f"(every {config.BREAKOUT_RADAR_ALERT_INTERVAL_MINUTES}m during market hours)", flush=True)
+
+    while True:
+        try:
+            if (config.BREAKOUT_RADAR_SEND_TELEGRAM and _is_market_open()
+                    and (_time.time() - last_check) >= interval_seconds):
+                last_check = _time.time()
+                print("[background-alerts] rechecking breakout radar...", flush=True)
+                _refresh_breakout_radar_cache()
+        except Exception as e:
+            print(f"[background-alerts] breakout-radar loop error: {e}", flush=True)
+        _time.sleep(poll_seconds)
+
+
+def _wsb_alert_loop():
+    """Server-side background loop for Wick Sequence Breakout, same pattern
+    as _trending_alert_loop/_episodic_pivot_alert_loop above: every
+    WSB_ALERT_INTERVAL_MINUTES DURING market hours, re-scans WSB on
+    config.WSB_ALERT_UNIVERSE (Nifty 50 by default — see _refresh_wsb_cache)
+    so a fresh BUY or SELL breakout gets Telegram-alerted even if nobody
+    has the dashboard open and nobody clicks "Run Scan". Sleeps outside
+    market hours and resumes automatically the next session simply because
+    _is_market_open() starts returning True again."""
+    import time as _time
+
+    poll_seconds = 60
+    interval_seconds = config.WSB_ALERT_INTERVAL_MINUTES * 60
+    last_check = 0.0
+    print(f"[background-alerts] WSB loop started "
+          f"(every {config.WSB_ALERT_INTERVAL_MINUTES}m during market hours, "
+          f"universe={config.WSB_ALERT_UNIVERSE})", flush=True)
+
+    while True:
+        try:
+            if _is_market_open() and (_time.time() - last_check) >= interval_seconds:
+                last_check = _time.time()
+                print("[background-alerts] rechecking WSB (wick sequence breakout)...", flush=True)
+                _refresh_wsb_cache(config.WSB_ALERT_UNIVERSE or "nifty50")
+        except Exception as e:
+            print(f"[background-alerts] WSB loop error: {e}", flush=True)
+        _time.sleep(poll_seconds)
+
+
 if (
     _os.environ.get("WERKZEUG_RUN_MAIN") == "true"
     or _os.environ.get("FLASK_DEBUG", "1") in ("0", "false", "False")
@@ -557,6 +761,172 @@ if (
     import threading as _threading
     _threading.Thread(target=_trending_alert_loop, daemon=True).start()
     _threading.Thread(target=_episodic_pivot_alert_loop, daemon=True).start()
+    _threading.Thread(target=_wsb_alert_loop, daemon=True).start()
+    _threading.Thread(target=_breakout_radar_alert_loop, daemon=True).start()
+
+
+# --------------------------------------------------------------------------
+# Pattern auto-refresh (2026-12-10), like swingedge.info: a pattern page
+# never needs a Scan button. Each tab answers at once from its saved cache
+# (scan_store.PersistentCache), and this loop rescans every pattern +
+# universe that has a saved result once it is older than
+# PATTERN_AUTO_REFRESH_MINUTES, during the scan window only. One scan at a
+# time, so Kite/Yahoo are not hit by everything at once. Breakout Radar has
+# its own 5-minute loop and is left out here.
+# --------------------------------------------------------------------------
+import scan_store as _scan_store
+
+
+def _pattern_refresh_jobs():
+    """(label, cache, key, refresh_fn) for every saved pattern result."""
+    import stage2_scanner
+    import luk_scanner
+    import avwap_scanner
+    import stage2_chart
+    jobs = []
+
+    def keyed(label, cache, default, fn):
+        keys = set(cache.keys())
+        if default:
+            keys.add(default)
+        for k in sorted(keys, key=str):
+            jobs.append((label, cache, k, (lambda k=k: fn(k))))
+
+    keyed("Darvas", _darvax_cache, f"{config.DARVAX_UNIVERSE or 'nifty200'}_daily", _refresh_darvax_cache)
+    keyed("Episodic Pivot", _episodic_pivot_cache, config.EP_UNIVERSE or "nifty50", _refresh_episodic_pivot_cache)
+    keyed("WSB", _wsb_cache, config.WSB_UNIVERSE or "fno", _refresh_wsb_cache)
+    keyed("Stock for day", _stock_for_day_cache, config.STOCK_FOR_DAY_UNIVERSE or "nifty100", _refresh_stock_for_day_cache)
+
+    def s2(k):
+        _stage2_cache[k] = stage2_scanner.scan_stage2(k[0], k[1])
+
+    def luk(k):
+        stage2_chart._luk_cache[k] = luk_scanner.scan(k[0], k[1])
+
+    def avwap(k):
+        stage2_chart._avwap_cache[k] = avwap_scanner.scan(k[0], k[1])
+
+    keyed("Stage 2", _stage2_cache, None, s2)
+    keyed("Martin Luk", stage2_chart._luk_cache, None, luk)
+    keyed("AVWAP", stage2_chart._avwap_cache, None, avwap)
+    return jobs
+
+
+_ALL_UNIVERSES = ("nifty50", "nifty100", "nifty200", "nifty500", "fno")
+
+
+def _pattern_fill_jobs():
+    """Every pattern page + universe the dashboard offers, defaults first:
+    (label, cache, key, fn). Used by the start-up precompute."""
+    import stage2_scanner
+    import luk_scanner
+    import avwap_scanner
+    import stage2_chart
+    s2_src = None if _os.environ.get("DATA_SOURCE_STAGE2") else DATA_SOURCE
+
+    def s2(k):
+        _stage2_cache[k] = stage2_scanner.scan_stage2(k[0], k[1])
+
+    def luk(k):
+        stage2_chart._luk_cache[k] = luk_scanner.scan(k[0], k[1])
+
+    def avwap(k):
+        stage2_chart._avwap_cache[k] = avwap_scanner.scan(k[0], k[1])
+
+    specs = [
+        ("Breakout Radar", _breakout_radar_cache, _radar_mode(), lambda k: _refresh_breakout_radar_cache(k), list(_ALL_UNIVERSES)),
+        ("Darvas", _darvax_cache, f"{config.DARVAX_UNIVERSE or 'nifty200'}_daily", _refresh_darvax_cache, [f"{u}_daily" for u in _ALL_UNIVERSES]),
+        ("Episodic Pivot", _episodic_pivot_cache, config.EP_UNIVERSE or "nifty50", _refresh_episodic_pivot_cache, list(_ALL_UNIVERSES)),
+        ("WSB", _wsb_cache, config.WSB_UNIVERSE or "fno", _refresh_wsb_cache, list(_ALL_UNIVERSES)),
+        ("Stock for day", _stock_for_day_cache, config.STOCK_FOR_DAY_UNIVERSE or "nifty100", _refresh_stock_for_day_cache, list(_ALL_UNIVERSES)),
+        ("Stage 2", _stage2_cache, ("nifty200", s2_src), s2, [(u, s2_src) for u in ("nifty100", "nifty500", "fno")]),
+        ("Martin Luk", stage2_chart._luk_cache, ("nifty500", None), luk, [(u, None) for u in ("nifty200", "fno")]),
+        ("AVWAP", stage2_chart._avwap_cache, ("nifty200", None), avwap, [(u, None) for u in ("nifty100", "nifty500", "fno")]),
+    ]
+    first, later = [], []
+    for label, cache, default, fn, others in specs:
+        first.append((label, cache, default, (lambda k=default, fn=fn: fn(k))))
+        for k in others:
+            if k != default:
+                later.append((label, cache, k, (lambda k=k, fn=fn: fn(k))))
+    return first + later
+
+
+def _previous_session_jobs():
+    """Saved pattern results generated before the latest trading session
+    (market_hours.is_previous_session), defaults first, no duplicates."""
+    seen, out = set(), []
+    for label, cache, key, fn in _pattern_fill_jobs() + _pattern_refresh_jobs():
+        if (label, key) in seen:
+            continue
+        seen.add((label, key))
+        entry = cache.get(key)
+        if entry and market_hours.is_previous_session(_scan_store.generated_at(entry)):
+            out.append((label, cache, key, fn))
+    return out
+
+
+def _rescan_previous_session(tag):
+    import time as _time
+    jobs = _previous_session_jobs()
+    if not jobs:
+        return 0
+    print(f"[{tag}] rescanning {len(jobs)} result(s) saved in an earlier session...", flush=True)
+    for label, cache, key, fn in jobs:
+        entry = cache.get(key)
+        if entry and not market_hours.is_previous_session(_scan_store.generated_at(entry)):
+            continue                    # refreshed meanwhile by a page request
+        t0 = _time.time()
+        try:
+            fn()
+            print(f"[{tag}] {label} {key} updated to the latest session in {_time.time() - t0:.0f}s", flush=True)
+        except Exception as e:
+            print(f"[{tag}] {label} {key} failed: {e}", flush=True)
+    return len(jobs)
+
+
+def _pattern_auto_refresh_loop():
+    import time as _time
+    every = float(getattr(config, "PATTERN_AUTO_REFRESH_MINUTES", 15) or 0)
+    if every <= 0:
+        print("[auto-refresh] pattern auto-refresh is off (PATTERN_AUTO_REFRESH_MINUTES=0).", flush=True)
+        return
+    _warm_done.wait()       # let the start-up precompute finish first
+    _time.sleep(60)
+    last_try = {}           # (label, key) -> time of last attempt, so a failing scan waits a full interval
+    while True:
+        try:
+            if not market_hours.scans_allowed():
+                # App left running across the close (or overnight): bring
+                # results made before the latest close up to it, once.
+                if _time.time() - last_try.get(("_prev_session", None), 0) >= every * 60:
+                    last_try[("_prev_session", None)] = _time.time()
+                    _rescan_previous_session("auto-refresh")
+            else:
+                for label, cache, key, fn in _pattern_refresh_jobs():
+                    if not market_hours.scans_allowed():
+                        break
+                    if _scan_store.age_minutes(cache.get(key)) < every:
+                        continue
+                    if _time.time() - last_try.get((label, key), 0) < every * 60:
+                        continue
+                    t0 = last_try[(label, key)] = _time.time()
+                    try:
+                        fn()
+                        print(f"[auto-refresh] {label} {key} rescanned in {_time.time() - t0:.0f}s", flush=True)
+                    except Exception as e:
+                        print(f"[auto-refresh] {label} {key} failed: {e}", flush=True)
+        except Exception as e:
+            print(f"[auto-refresh] loop error: {e}", flush=True)
+        _time.sleep(60)
+
+
+if (
+    _os.environ.get("WERKZEUG_RUN_MAIN") == "true"
+    or _os.environ.get("FLASK_DEBUG", "1") in ("0", "false", "False")
+):
+    _threading.Thread(target=_warm_all_caches, daemon=True, name="startup-warm").start()
+    _threading.Thread(target=_pattern_auto_refresh_loop, daemon=True, name="pattern-auto-refresh").start()
 
 
 @app.route("/")
@@ -571,6 +941,7 @@ def index():
         darvax_universe=config.DARVAX_UNIVERSE or "nifty200",
         episodic_pivot_universe=config.EP_UNIVERSE or "nifty50",
         max_holding_days=config.MAX_HOLDING_DAYS,
+        wsb_universe=config.WSB_UNIVERSE or "fno",
     )
 
 
@@ -618,9 +989,10 @@ def api_stage2():
         src = DATA_SOURCE
     key = (mode, src)
     cached = _stage2_cache.get(key)
-    if _want_refresh() or not cached:
+    fresh = request.args.get("fresh") in ("1", "true", "True")
+    if _want_refresh() or fresh or not cached:
         try:
-            payload = stage2_scanner.scan_stage2(mode, src)
+            payload = stage2_scanner.scan_stage2(mode, src, fresh_data=fresh)
         except Exception as e:
             return jsonify({"error": f"{type(e).__name__}: {e}"}), 500
         _stage2_cache[key] = payload
@@ -775,25 +1147,172 @@ def api_scan_breakout_radar():
     """RS quadrant (RRG-style) + PDH/PDL breach + multi-timeframe ORB + Money Flow,
     benchmarked against a commercial F&O screener. See breakout_radar.py."""
     try:
-        mode = _breakout_radar_universe_arg()
+        mode = _radar_mode(_breakout_radar_universe_arg())
         refresh = _want_refresh()
         cached = _breakout_radar_cache.get(mode) or {}
         if _should_refresh(refresh, cached.get("generated_at")):
-            print(f"Running Breakout Radar scan ({mode})...")
-            payload = breakout_radar.scan_breakout_radar(
-                _client, _universe_df, universe_mode=mode
-            )
-            cached = {"generated_at": payload["generated_at"], "payload": payload}
-            _breakout_radar_cache[mode] = cached
+            # Never scan inside the request (Cloudflare cuts it at 100 s):
+            # start / join the background job and answer straight away.
+            _start_breakout_radar_job(mode)
         out = dict(cached.get("payload") or {})
+        if not cached:
+            out.update({"pending": True, "results": [], "num_results": 0})
+        out.update(_radar_job_status(mode))
         out["market_open"] = _is_market_open()
-        out["cached"] = not refresh
+        out["cached"] = True
         return jsonify(out)
     except Exception as e:
         print(f"[breakout_radar] failed: {e}")
         import traceback
         traceback.print_exc()
         return jsonify({"error": str(e), "results": [], "num_results": 0}), 500
+
+
+@app.route("/api/stockchart/<path:symbol>")
+def api_stockchart(symbol):
+    """Daily OHLCV for the embedded stock chart (static/stockchart.js) used by
+    the Breakout Radar drawer and the header's stock search. ?period=1y|2y|3y|5y
+    (default 2y, enough for EMA 200), ?source=kite|yahoo|auto, ?fresh=1.
+    Goes through stage2_scanner's shared per-symbol daily cache."""
+    from flask import request
+    import pandas as pd
+    import stage2_scanner
+    sym = "".join(c for c in str(symbol).upper() if c.isalnum() or c in "-&_ ").strip()
+    tf = (request.args.get("tf") or "1d").strip().lower()
+    if tf in ("5m", "15m", "1h"):
+        return _stockchart_intraday(sym, tf)
+    period = request.args.get("period") or "2y"
+    if period not in ("1y", "2y", "3y", "5y"):
+        period = "2y"
+    source = (request.args.get("source") or "").strip().lower() or None
+    if source not in (None, "auto", "kite", "yahoo"):
+        source = None
+    try:
+        if request.args.get("fresh") in ("1", "true", "True") and " " not in sym:
+            client, used = stage2_scanner.data_client("stage2", source)
+            d = stage2_scanner.fetch_daily([sym], period=period, scanner="stage2", source=used,
+                                           client=client, fresh_data=True).get(sym, pd.DataFrame())
+        else:
+            d, used = stage2_scanner.fetch_symbol_daily(sym, period=period, scanner="stage2", source=source)
+        if d is None or d.empty:
+            return jsonify({"error": f"No daily data for {sym}"}), 404
+        d = d.copy()
+        d.index = pd.to_datetime(d.index)
+        if d.index.tz is not None:
+            d.index = d.index.tz_localize(None)
+        d = d.dropna(subset=["open", "high", "low", "close"])
+        if tf == "1w":   # weekly candles resampled from the daily cache (week ending Friday)
+            agg = {"open": "first", "high": "max", "low": "min", "close": "last"}
+            if "volume" in d.columns:
+                agg["volume"] = "sum"
+            d = d.resample("W-FRI").agg(agg).dropna(subset=["open"])
+            d.index = d.index - pd.Timedelta(days=4)     # label each week by its Monday
+        r = lambda x: round(float(x), 2)
+        candles = [
+            {"time": i.strftime("%Y-%m-%d"), "open": r(row["open"]), "high": r(row["high"]),
+             "low": r(row["low"]), "close": r(row["close"]),
+             "volume": int(row["volume"]) if "volume" in d.columns and pd.notna(row["volume"]) else 0}
+            for i, row in d.iterrows()
+        ]
+        return jsonify({"symbol": sym, "source": used, "period": period, "tf": "1w" if tf == "1w" else "1d", "candles": candles})
+    except Exception as e:
+        print(f"[stockchart] {sym} failed: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+# Intraday candles for the Vela charts' 5m / 15m / 1h buttons (2026-12-11).
+# The data client caches each symbol+interval on disk for ~10 minutes
+# (yahoo_client / kite_client get_history), so flipping timeframes is cheap.
+_INTRADAY_TF = {"5m": ("5minute", 10), "15m": ("15minute", 30), "1h": ("60minute", 120)}
+
+
+def _stockchart_intraday(sym: str, tf: str):
+    import pandas as pd
+    interval, days = _INTRADAY_TF[tf]
+    try:
+        row = _universe_df[_universe_df["tradingsymbol"] == sym]
+        token = int(row.iloc[0]["instrument_token"]) if not row.empty else 0
+        if not token and DATA_SOURCE == "kite":
+            return jsonify({"error": f"{sym} is not in the scanner universe, so Kite intraday data is not available"}), 404
+        to_dt = datetime.now()
+        df = _client.get_history(token, sym, interval, to_dt - dt.timedelta(days=days), to_dt)
+        if df is None or df.empty:
+            return jsonify({"error": f"No {tf} data for {sym}"}), 404
+        ts = pd.to_datetime(df["date"])
+        # Real epoch ms (the page renders them in India time): Kite gives
+        # +05:30-aware times, Yahoo naive India-local ones.
+        ts = ts.dt.tz_convert("Asia/Kolkata") if ts.dt.tz is not None else ts.dt.tz_localize("Asia/Kolkata")
+        epoch = pd.Timestamp("1970-01-01", tz="UTC")
+        ms = ((ts.dt.tz_convert("UTC") - epoch) // pd.Timedelta(milliseconds=1)).tolist()
+        r = lambda x: round(float(x), 2)
+        candles = [
+            {"time": int(t), "open": r(o), "high": r(h), "low": r(l), "close": r(c),
+             "volume": int(v) if pd.notna(v) else 0}
+            for t, o, h, l, c, v in zip(ms, df["open"], df["high"], df["low"], df["close"],
+                                        df["volume"] if "volume" in df.columns else [0] * len(df))
+            if pd.notna(o) and pd.notna(c)
+        ]
+        return jsonify({"symbol": sym, "source": DATA_SOURCE, "tf": tf, "interval": interval,
+                        "timezone": "Asia/Kolkata", "candles": candles})
+    except Exception as e:
+        print(f"[stockchart] {sym} {tf} failed: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+def _wsb_universe_arg() -> str:
+    from flask import request
+    raw = (request.args.get("universe") or config.WSB_UNIVERSE or "fno")
+    try:
+        return universe_mod.normalize_nifty_mode(raw)
+    except ValueError:
+        return "fno"
+
+
+@app.route("/api/wick-sequence", methods=["POST", "GET"])
+def api_wick_sequence():
+    """Wick Sequence Breakout (WSB) live scan — a cluster of wick-rejection
+    or high-volume-absorption candles, then a breakout confirmed by which
+    side carried more of the window's volume (see wick_sequence.py's
+    module docstring). Ported from a public TradingView Pine Script v6
+    indicator; needs real traded volume per bar, so this only ever runs
+    over equities/F&O stocks, never an index."""
+    try:
+        mode = _wsb_universe_arg()
+        refresh = _want_refresh()
+        cached = _wsb_cache.get(mode) or {}
+        if _should_refresh(refresh, cached.get("generated_at")):
+            _refresh_wsb_cache(mode)
+            cached = _wsb_cache.get(mode) or {}
+        out = dict(cached.get("payload") or {})
+        out["market_open"] = _is_market_open()
+        out["cached"] = not refresh
+        return jsonify(out)
+    except Exception as e:
+        print(f"[wick-sequence] failed: {e}")
+        import traceback
+        traceback.print_exc()
+        return jsonify({"error": str(e), "results": [], "num_results": 0}), 500
+
+
+@app.route("/api/wick-sequence/backtest", methods=["POST", "GET"])
+def api_wick_sequence_backtest():
+    """Historical backtest of the WSB rules (see wick_sequence_backtest.py
+    / wick_sequence_backtest_report.py) — every historical confirmed
+    breakout per symbol over the trailing config.WSB_BACKTEST_MONTHS
+    window, simulated against the same ATR stop / R-multiple targets the
+    live scanner computes. First run fetches and caches months of 15-min
+    history per symbol (can take a while); later runs reuse that disk
+    cache and are fast unless ?refresh=1 is passed, which also re-fetches
+    each symbol's missing/most-recent bars."""
+    try:
+        refresh = _want_refresh()
+        report = wick_sequence_backtest_report.get_report(kite_client=_client, refresh=refresh)
+        return jsonify(report)
+    except Exception as e:
+        print(f"[wick-sequence/backtest] failed: {e}")
+        import traceback
+        traceback.print_exc()
+        return jsonify({"error": str(e), "trades": 0, "trades_detail": []}), 500
 
 
 @app.route("/support-chart/<path:symbol>")
@@ -857,7 +1376,7 @@ def api_episodic_pivot():
         for row in out.get("results") or []:
             sym = row.get("symbol")
             if sym:
-                row["chart_url"] = row.get("tv_chart_url") or episodic_pivot.tradingview_chart_url(sym)
+                row["chart_url"] = episodic_pivot.tradingview_chart_url(sym)  # in-app /chart/SYM (cached scans may hold old TradingView links)
         out["market_open"] = _is_market_open()
         out["cached"] = not refresh
         return jsonify(out)
@@ -955,6 +1474,46 @@ def api_darvax():
         import traceback
         traceback.print_exc()
         return jsonify({"error": str(e), "results": [], "num_results": 0}), 500
+
+
+@app.route("/api/scan_breakout_radar/status")
+def api_scan_breakout_radar_status():
+    """Cheap poll for the Radar page while a background scan runs."""
+    return jsonify(_radar_job_status(_radar_mode(_breakout_radar_universe_arg())))
+
+
+@app.route("/api/option_flow/<path:symbol>")
+def api_option_flow(symbol):
+    """Option Flow tab of the stock panel: nearest-expiry chain with volume,
+    OI change, build-up, walls, PCR, max pain and one suggested strike.
+    ?bias=bullish|bearish and ?entry=&stop=&t1=&t2= come from the Radar row."""
+    from flask import request
+    import option_flow
+    sym = "".join(c for c in str(symbol).upper() if c.isalnum() or c in "-&_").strip()
+    bias = request.args.get("bias") if request.args.get("bias") in ("bullish", "bearish") else None
+
+    def num(k):
+        try:
+            return float(request.args.get(k))
+        except (TypeError, ValueError):
+            return None
+    plan = {k: num(k) for k in ("entry", "stop", "t1", "t2")}
+    plan = plan if plan["entry"] and plan["stop"] and plan["t1"] else None
+    try:
+        return jsonify(option_flow.get_option_flow(_client, sym, bias=bias, plan=plan))
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        return jsonify({"error": f"Option flow failed: {e}"})
+
+
+@app.route("/chart/<path:symbol>")
+def stock_chart_page(symbol):
+    """In-app stock chart (LuxAlgo Vela, static/stockchart.js). Every "Chart"
+    link and Telegram alert points here instead of TradingView. Optional
+    ?entry=&sl=&target= (or t1/t2/t3) draw trade-plan lines."""
+    sym = "".join(c for c in str(symbol).upper() if c.isalnum() or c in "-&_").strip() or "NIFTY"
+    return render_template("stock_chart.html", symbol=sym)
 
 
 @app.route("/darvax-chart/<path:symbol>")
@@ -1084,6 +1643,145 @@ def api_tracked_delete(trade_id):
     return jsonify({"ok": True})
 
 
+# --------------------------------------------------------------------------
+# Every scan runs as a background job (2026-12-10).
+# The Cloudflare tunnel cuts any request at 100 s (HTTP 524), and cold scans
+# (Darvas, Episodic Pivot, WSB, Stage 2, AVWAP, Luk, backtests...) can take
+# longer. Each /api/ scan view now runs on a worker thread: if it finishes
+# within JOB_INLINE_WAIT_S the answer is returned as before; otherwise the
+# request gets HTTP 202 + an X-Scan-Job id and the page polls /api/job/<id>
+# (static/jobfetch.js does that transparently for every fetch() call).
+# The same request made again while its job runs joins that job instead of
+# starting a second scan.
+# --------------------------------------------------------------------------
+import hashlib as _hashlib
+import json
+import threading as _jthreading
+import time as _jtime
+import uuid as _uuid
+from functools import wraps as _wraps
+from flask import request as _jreq, copy_current_request_context as _copy_ctx
+
+JOB_INLINE_WAIT_S = 25          # answer directly when the scan is this quick
+JOB_POLL_WAIT_S = 25            # /api/job/<id> long-polls this long
+JOB_KEEP_S = 15 * 60            # finished results kept for late pollers
+_jobs: dict = {}                # id -> {key, event, started, done, status, body, mimetype, headers}
+_jobs_by_key: dict = {}         # request key -> running job id
+_jobs_lock = _jthreading.Lock()
+
+# /api routes that are NOT wrapped: own job logic, writes, cheap status calls.
+_JOB_SKIP_PREFIXES = ("/api/job", "/api/scan_breakout_radar", "/api/tracked", "/api/scan_status")
+
+
+@app.route("/api/scan_status")
+def api_scan_status():
+    """Scan window state for the pages: scans_allowed, scan_pause_label..."""
+    return jsonify(market_hours.scan_status())
+
+
+@app.after_request
+def _scan_pause_header(resp):
+    # Every /api answer tells the page whether scans are paused, so it can
+    # show "Scans paused until 9:15 AM" and stop auto-refreshing.
+    try:
+        if _jreq.path.startswith("/api/"):
+            label = market_hours.pause_label()
+            resp.headers["X-Scan-Paused"] = label or "0"
+            resp.headers["Access-Control-Expose-Headers"] = "X-Scan-Paused, X-Scan-Job"
+    except Exception:
+        pass
+    return resp
+
+
+def _job_cleanup():
+    now = _jtime.time()
+    for jid in [j for j, v in _jobs.items() if v["done"] and now - v["done"] > JOB_KEEP_S]:
+        _jobs.pop(jid, None)
+
+
+def _job_response(job, wait_s):
+    from flask import Response
+    job["event"].wait(timeout=wait_s)
+    if job["done"]:
+        return Response(job["body"], status=job["status"], mimetype=job["mimetype"])
+    body = json.dumps({"job_id": job["id"], "scan_running": True,
+                       "elapsed": round(_jtime.time() - job["started"]),
+                       "message": "Scan is running in the background."})
+    return Response(body, status=202, mimetype="application/json",
+                    headers={"X-Scan-Job": job["id"], "Cache-Control": "no-store"})
+
+
+def _background_job(view):
+    @_wraps(view)
+    def wrapper(*args, **kwargs):
+        raw = _jreq.get_data(cache=True)        # read the body now; the thread reuses it
+        key = _hashlib.sha1(f"{_jreq.method} {_jreq.full_path}".encode() + raw).hexdigest()
+        with _jobs_lock:
+            _job_cleanup()
+            jid = _jobs_by_key.get(key)
+            job = _jobs.get(jid) if jid else None
+            if job is None or job["done"]:
+                jid = _uuid.uuid4().hex[:12]
+                job = {"id": jid, "key": key, "event": _jthreading.Event(), "started": _jtime.time(),
+                       "done": None, "status": None, "body": b"", "mimetype": "application/json",
+                       "path": _jreq.path}
+                _jobs[jid] = job
+                _jobs_by_key[key] = jid
+
+                @_copy_ctx
+                def run():
+                    try:
+                        rv = app.make_response(view(*args, **kwargs))
+                        job.update(status=rv.status_code, body=rv.get_data(), mimetype=rv.mimetype)
+                    except Exception as e:
+                        import traceback
+                        traceback.print_exc()
+                        job.update(status=500, body=json.dumps({"error": f"Scan failed: {e}"}).encode(),
+                                   mimetype="application/json")
+                    finally:
+                        job["done"] = _jtime.time()
+                        with _jobs_lock:
+                            if _jobs_by_key.get(key) == jid:
+                                _jobs_by_key.pop(key, None)
+                        job["event"].set()
+                        secs = job["done"] - job["started"]
+                        if secs > JOB_INLINE_WAIT_S:
+                            print(f"[job] {job['path']} finished in {secs:.0f}s (background)", flush=True)
+
+                _jthreading.Thread(target=run, daemon=True, name=f"job-{jid}").start()
+        return _job_response(job, JOB_INLINE_WAIT_S)
+    return wrapper
+
+
+@app.route("/api/job/<job_id>")
+def api_job(job_id):
+    """Poll a background scan: 202 while running, then the scan's own answer."""
+    job = _jobs.get(job_id)
+    if job is None:
+        return jsonify({"error": "This scan job is no longer known (the app may have restarted). Run the scan again."}), 404
+    return _job_response(job, JOB_POLL_WAIT_S)
+
+
+def _wrap_scan_routes():
+    wrapped = []
+    for rule in app.url_map.iter_rules():
+        r = str(rule.rule)
+        if not r.startswith("/api/") or r.startswith(_JOB_SKIP_PREFIXES):
+            continue
+        ep = rule.endpoint
+        view = app.view_functions.get(ep)
+        if view is None or getattr(view, "_bg_wrapped", False):
+            continue
+        w = _background_job(view)
+        w._bg_wrapped = True
+        app.view_functions[ep] = w
+        wrapped.append(r)
+    print(f"[job] {len(wrapped)} scan route(s) run as background jobs.")
+
+
+_wrap_scan_routes()
+
+
 if __name__ == "__main__":
     # Local-dev auto rebuild: restart the process whenever .py / template files
     # change. Access token is cached in cache/access_token.json, so reloader
@@ -1097,7 +1795,7 @@ if __name__ == "__main__":
     host = os.environ.get("SCANNER_HOST", "0.0.0.0")
     app.run(
         host=host,
-        port=5000,
+        port=int(os.environ.get("SCANNER_PORT", "5000")),
         debug=debug,
         use_reloader=debug,
         extra_files=[

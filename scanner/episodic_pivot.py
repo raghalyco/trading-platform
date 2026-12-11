@@ -55,7 +55,9 @@ import indicators as ind
 
 
 def tradingview_chart_url(symbol: str) -> str:
-    return f"https://in.tradingview.com/symbols/NSE-{symbol}/"
+    """Legacy name - returns the in-app Vela chart page, not TradingView."""
+    from charts import app_chart_url
+    return app_chart_url(symbol)
 
 
 def _augment(daily: pd.DataFrame) -> pd.DataFrame:

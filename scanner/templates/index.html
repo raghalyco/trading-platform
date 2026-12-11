@@ -3,293 +3,335 @@
 <head>
 <meta charset="UTF-8">
 <title>Kite Scanner Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/static/jobfetch.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@luxalgo/vela@0.11.0/dist/vela.global.min.js"></script>
+<script src="/static/velakit.js"></script>
+<script src="/static/stockchart.js"></script>
+<link rel="stylesheet" href="/static/swingedge.css">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
-  :root {
-    /* Palette ported from the "Trading Dashboard" reference (Replit) - a dark
-       terminal theme with a mint/teal primary accent, replacing the previous
-       blue-accent palette. Every component below still references these same
-       tokens, so this block is the entire theme surface for the whole app. */
-    --bg: #11141d; --bg-deep: #0c0f16;
-    --surface: #151a23; --surface-2: #181e28; --surface-hover: #1b222d;
-    --border: #242d38; --border-soft: #202631;
-    --text: #edf3f3; --text-secondary: #b7c1c7; --text-muted: #697583;
-    --green: #5fe0bc; --green-bg: rgba(86, 223, 186, 0.11);
-    --red: #fa7c76; --red-bg: rgba(250, 124, 118, 0.12);
-    --amber: #f0bd64; --amber-bg: rgba(240, 189, 100, 0.12);
-    --accent: #56dfba; --accent-strong: #74e5c6;
-    --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    --font-mono: 'DM Mono', 'SF Mono', Consolas, monospace;
-  }
-  * { box-sizing: border-box; }
-  body {
-    font-family: var(--font-sans);
-    background: var(--bg); color: var(--text); margin: 0; display: flex; min-height: 100vh;
-  }
-  .sidebar {
-    width: 240px; background: var(--bg-deep); border-right: 1px solid var(--border-soft);
-    padding: 1.25rem 1rem; flex-shrink: 0;
-  }
-  .brand { display: flex; align-items: center; gap: 11px; margin-bottom: 4px; }
-  .brand .logo { width: 32px; height: 32px; border-radius: 9px; background: var(--accent); color: #0b1919;
-    display: flex; align-items: center; justify-content: center; font-weight: 800; letter-spacing: -0.06em;
-    box-shadow: 0 0 22px rgba(86, 223, 186, 0.18); }
-  .brand-name { font-weight: 800; font-size: 15px; letter-spacing: -0.02em; }
-  .brand-sub { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin: 0 0 1rem 43px;
-    text-transform: uppercase; letter-spacing: 0.06em; }
-  .status-pill {
-    display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-mono); font-size: 11px; font-weight: 500;
-    padding: 5px 10px; border-radius: 20px; margin-bottom: 1.5rem;
-  }
-  .status-pill.open { background: var(--green-bg); color: var(--green); }
-  .status-pill.closed { background: var(--surface-2); color: var(--text-muted); }
-  .status-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor;
-    box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 15%, transparent); }
-  .nav-group { margin-bottom: 1.1rem; }
-  .nav-group-label { font-family: var(--font-mono); font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.1em;
-    color: var(--text-muted); padding: 0 12px; margin-bottom: 6px; }
-  .nav-item { display: flex; align-items: center; gap: 9px; padding: 9px 10px 9px 13px; border-radius: 8px;
-    font-size: 12.5px; font-weight: 600; color: var(--text-secondary);
-    cursor: pointer; margin-bottom: 2px; border-left: 3px solid transparent;
-    transition: background .18s ease, color .18s ease, transform .18s ease; }
-  .nav-item.active { background: var(--surface-2); color: var(--text); }
-  .nav-item:hover { color: var(--text); background: var(--surface-hover); transform: translateX(2px); }
-  .nav-item.sub { padding-left: 31px; font-size: 12px; font-weight: 500; color: var(--text-muted); border-left-color: transparent !important; }
-  .nav-item.sub .nav-icon { width: 13px; height: 13px; }
-  .nav-item.sub.active { color: var(--text); }
-  .nav-icon { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.9; }
-  .nav-item.cat-overview.active { border-left-color: transparent; background: var(--accent-bg, rgba(86, 223, 186, 0.11)); color: var(--accent-strong); box-shadow: inset 2px 0 0 var(--accent); }
-  .nav-item.cat-strategy.active { border-left-color: transparent; background: var(--amber-bg); color: var(--amber); box-shadow: inset 2px 0 0 var(--amber); }
-  .nav-item.cat-trades.active { border-left-color: transparent; background: var(--green-bg); color: var(--green); box-shadow: inset 2px 0 0 var(--green); }
-
+  /* Scanner dashboard styles on top of the shared swingedge.css theme.
+     Colours come from the tokens in swingedge.css (legacy names such as
+     --surface-2 / --green-bg are aliased there), so this block is layout. */
+  body { display: block; min-height: 100vh; }
   .mobile-nav { display: none; }
-
-  .main { flex: 1; padding: 1.5rem 2rem; max-width: 1200px; }
+  .main { max-width: 1360px; margin: 0 auto; padding: 18px 24px 40px; }
   .tab-page { display: none; }
   .tab-page.active { display: block; }
-  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
-  .topbar h1 { font-family: var(--font-sans); font-weight: 800; font-size: 20px; letter-spacing: -0.03em; margin: 0; }
-  .topbar .meta { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-top: 4px;
-    text-transform: uppercase; letter-spacing: 0.04em; }
-  .topbar .help-text { font-size: 12.5px; color: var(--text-muted); margin-top: 4px; max-width: 640px; line-height: 1.4; }
-  .live-pill { display: none; font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: #0b1919; background: var(--accent); border-radius: 4px; padding: 2px 7px; margin-left: 8px; vertical-align: middle; animation: live-pulse 1.6s ease-in-out infinite; }
-  @keyframes live-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
-  .sub-tabs { display: flex; gap: 3px; margin: 4px 0 14px; flex-wrap: wrap; }
-  .sub-tab { background: transparent; color: var(--text-muted); border: 0;
-    border-radius: 6px; padding: 7px 13px; font-size: 11px; font-weight: 700; cursor: pointer; transition: .18s; }
-  .sub-tab.active { background: var(--green-bg); color: var(--accent-strong); }
-  .sub-tab:hover:not(.active) { color: var(--text-secondary); }
-  button.primary {
-    background: var(--accent); color: #0b1919; border: 1px solid var(--accent); border-radius: 7px;
-    padding: 9px 16px; font-size: 12.5px; font-weight: 700; cursor: pointer; transition: .18s ease;
-  }
-  button.primary:hover:not(:disabled) { background: var(--accent-strong); box-shadow: 0 5px 20px rgba(86, 223, 186, 0.14); }
-  button.primary:disabled { opacity: 0.5; cursor: default; }
-  button.secondary {
-    background: var(--surface-2); color: var(--text-secondary); border: 1px solid var(--border);
-    border-radius: 7px; padding: 9px 16px; font-size: 12.5px; font-weight: 700; cursor: pointer; transition: .18s ease;
-  }
-  button.secondary:hover { color: var(--text); border-color: var(--accent); }
-  button.secondary.active { background: var(--green-bg); color: var(--accent-strong); border-color: var(--accent); }
-  .topbar-actions { display: flex; align-items: center; gap: 10px; }
-  select.universe-select {
-    background: var(--surface-2); color: var(--text-secondary); border: 1px solid var(--border);
-    border-radius: 7px; padding: 9px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer;
-  }
 
-  .breadth-bar { height: 6px; border-radius: 3px; overflow: hidden; display: flex; margin: 10px 0 6px; background: var(--surface-2); }
+  /* every scanner page header = swingedge page-head card */
+  .topbar {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+    background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--primary);
+    border-radius: var(--radius-sm); padding: 14px 20px; margin-bottom: 16px;
+  }
+  .topbar h1 { font-weight: 750; font-size: 22px; letter-spacing: -0.02em; margin: 0; line-height: 1.25; }
+  .topbar .meta { font-size: 12.5px; color: var(--text-muted); margin: 4px 0 0; }
+  .topbar .help-text { font-size: 12.5px; color: var(--text-muted); margin: 6px 0 0; max-width: 760px; line-height: 1.5; }
+  .live-pill { display: none; font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; color: var(--primary-deep);
+    background: var(--positive-soft); border: 1px solid var(--primary-border); border-radius: 999px; padding: 1px 8px;
+    margin-left: 8px; vertical-align: middle; animation: live-pulse 1.6s ease-in-out infinite; }
+  @keyframes live-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+  .sub-tabs { display: flex; gap: 3px; margin: 4px 0 12px; flex-wrap: wrap; align-items: center; }
+  .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .breadth-bar { height: 6px; border-radius: 3px; overflow: hidden; display: flex; margin: 10px 0 6px; background: var(--neutral-200, #e2e8f0); }
   .breadth-bar .up { background: var(--green); }
   .breadth-bar .down { background: var(--red); }
-  .breadth-label { font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary); display: flex; gap: 16px; margin-bottom: 1.25rem; }
+  .breadth-label { font-size: 12px; color: var(--text-secondary); display: flex; gap: 16px; margin-bottom: 1.25rem; }
   .breadth-label .up-dot { color: var(--green); } .breadth-label .down-dot { color: var(--red); }
 
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 9px;
-    padding: 1.25rem; margin-bottom: 1.5rem; overflow-x: auto; }
-  /* Wide tables (many num columns, e.g. Support Bounce) scroll horizontally
-     WITHIN the card instead of spilling past its edges - the symbol column
-     stays pinned so you always know which row you're looking at. */
-  .card table th:first-child, .card table td:first-child {
-    position: sticky; left: 0; background: var(--surface); z-index: 1;
-  }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-sm); padding: 14px 16px; margin-bottom: 16px; overflow-x: auto; }
+  .card table th:first-child, .card table td:first-child { position: sticky; left: 0; z-index: 1; }
+  .card table td:first-child { background: var(--surface); }
+  .card table tbody tr:hover td:first-child { background: var(--surface-hover); }
+  .card table th:first-child { background: var(--surface-elevated); }
   table.dense { font-size: 12px; }
   table.dense th, table.dense td { padding: 7px 6px; }
-  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 1.25rem; }
-  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 0.9rem; }
-  .kpi .label { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin: 0 0 6px; }
-  .kpi .value { font-family: var(--font-mono); font-size: 22px; font-weight: 500; letter-spacing: -0.03em; margin: 0; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 14px; box-shadow: var(--shadow-sm); }
+  .kpi .label { font-size: 12px; color: var(--text-muted); margin: 0 0 2px; }
+  .kpi .value { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; margin: 0; }
   .kpi .value.pos { color: var(--green); } .kpi .value.neg { color: var(--red); }
 
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); white-space: nowrap;
-    font-family: var(--font-mono); }
-  th { color: var(--text-muted); font-weight: 500; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+  th, td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--border-light); white-space: nowrap; }
+  th { color: var(--text-muted); font-weight: 600; font-size: 12px; background: var(--surface-elevated); border-bottom-color: var(--border); }
   td.num, th.num { text-align: right; }
   tbody tr { transition: background .16s ease; }
   tbody tr:hover { background: var(--surface-hover); }
-  .sym-badge { display: inline-flex; align-items: center; justify-content: center; width: 27px; height: 27px;
-    border-radius: 7px; background: var(--green-bg); color: var(--accent-strong); border: 1px solid rgba(86, 223, 186, 0.22);
-    font-family: var(--font-mono); font-size: 10px; font-weight: 500; margin-right: 8px; flex-shrink: 0; }
-  /* Auto-generated "Stock" cell layout (rank + colored initial badge + name),
-     mirrors the reference dashboard's table styling - applied by the
-     enhanceTableVisuals() JS helper right after each render*Table() call,
-     not written by hand into every screener's markup. */
-  .rank { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); display: inline-block;
-    width: 20px; margin-right: 6px; }
+  .sym-badge { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px;
+    border-radius: 8px; background: var(--primary-soft-bg); color: var(--primary-deep); border: 1px solid var(--primary-border);
+    font-size: 11px; font-weight: 700; margin-right: 9px; flex-shrink: 0; }
+  .rank { font-size: 11px; color: var(--text-faint); display: inline-block; width: 20px; margin-right: 6px; }
   .stock-cell { display: flex; align-items: center; }
-  .stock-cell .sym-text { font-weight: 700; letter-spacing: -0.01em; }
-  .sym-badge.c0 { background: var(--green-bg); color: var(--accent-strong); border-color: rgba(86,223,186,.22); }
-  .sym-badge.c1 { background: var(--amber-bg); color: var(--amber); border-color: rgba(240,189,100,.25); }
-  .sym-badge.c2 { background: var(--red-bg); color: var(--red); border-color: rgba(250,124,118,.22); }
-  .sym-badge.c3 { background: rgba(120,140,255,.12); color: #9fb0ff; border-color: rgba(120,140,255,.25); }
-  .sym-badge.c4 { background: rgba(200,120,255,.12); color: #ce9dff; border-color: rgba(200,120,255,.25); }
-  .change-pill { display: inline-flex; align-items: center; gap: 3px; font-family: var(--font-mono); font-size: 11.5px;
-    font-weight: 600; padding: 2px 7px; border-radius: 5px; }
-  .change-pill.up { color: var(--green); background: var(--green-bg); }
-  .change-pill.down { color: var(--red); background: var(--red-bg); }
+  .stock-cell .sym-text { font-weight: 650; letter-spacing: -0.01em; }
+  .sym-badge.c0 { background: #e4f3eb; color: #066649; border-color: #a1dfc7; }
+  .sym-badge.c1 { background: #fffbeb; color: #a16b05; border-color: #fcd34d; }
+  .sym-badge.c2 { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+  .sym-badge.c3 { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+  .sym-badge.c4 { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
+  .change-pill { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 650; padding: 2px 7px; border-radius: 6px; }
+  .change-pill.up { color: var(--positive); background: var(--positive-soft); }
+  .change-pill.down { color: var(--negative); background: var(--negative-soft); }
   .change-pill svg { flex-shrink: 0; }
   .pos { color: var(--green); } .neg { color: var(--red); }
-  .pill { font-family: var(--font-mono); font-size: 10.5px; padding: 3px 8px; border-radius: 6px; }
-  .pill.target_hit { background: var(--green-bg); color: var(--green); }
-  .pill.stop_hit { background: var(--red-bg); color: var(--red); }
-  .pill.time_stop { background: var(--amber-bg); color: var(--amber); }
-  .pill.stop_loss { background: var(--red-bg); color: var(--red); }
-  .empty { color: var(--text-muted); font-size: 13px; padding: 2rem 0; text-align: center; }
-  .loading { color: var(--text-muted); font-size: 13px; padding: 2rem 0; text-align: center; }
-  .track-btn {
-    font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; padding: 4px 8px; border-radius: 6px;
-    border: 1px solid var(--border); background: var(--surface-2); color: var(--text-secondary);
-    cursor: pointer; white-space: nowrap; transition: .18s ease;
-  }
-  .track-btn:hover { color: var(--amber); border-color: var(--amber); }
+  .pill { font-size: 11px; font-weight: 650; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+  .pill.target_hit { background: var(--positive-soft); color: var(--primary-deep); }
+  .pill.stop_hit, .pill.stop_loss { background: var(--negative-soft); color: var(--negative); }
+  .pill.time_stop { background: var(--warning-soft); color: var(--warning); }
+  .pill.open_trade { background: var(--surface-elevated); color: var(--text-secondary); border: 1px solid var(--border); }
+  .empty, .loading { color: var(--text-muted); font-size: 13px; padding: 2rem 0; text-align: center; }
+  .track-btn { font-size: 11.5px; font-weight: 600; padding: 4px 9px; border-radius: 7px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text-secondary); cursor: pointer; white-space: nowrap; transition: .15s ease; }
+  .track-btn:hover { color: var(--primary-deep); border-color: var(--primary-border); }
   .track-btn:disabled { opacity: 0.5; cursor: default; }
-  .pill.open_trade { background: var(--surface-2); color: var(--text-secondary); }
-  .section-title { font-size: 13px; color: var(--text-secondary); margin: 0 0 10px; font-weight: 700; }
+  .section-title { font-size: 14px; color: var(--text); margin: 0 0 10px; font-weight: 650; }
   .nday-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
   @media (max-width: 900px) { .nday-grid { grid-template-columns: 1fr; } }
-  .trending-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
-  .sector-card { background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 1rem; transition: .18s ease; }
-  .sector-card:hover { border-color: var(--accent); transform: translateY(-1px); }
-  .sector-card h3 { font-size: 13px; margin: 0 0 10px; font-weight: 700; }
-  .sector-card .stock-row { display: flex; justify-content: space-between; align-items: center;
-    padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 12.5px; font-family: var(--font-mono); }
+  .trending-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .sector-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 16px; box-shadow: var(--shadow-sm); transition: .15s ease; }
+  .sector-card:hover { border-color: var(--primary-border); box-shadow: var(--shadow-md); }
+  .sector-card h3 { font-size: 14px; margin: 0 0 8px; font-weight: 650; }
+  .sector-card .stock-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border-light); font-size: 13px; }
   .sector-card .stock-row:last-child { border-bottom: none; }
-  .sector-card .stock-row .sym { font-weight: 500; }
-  .sector-card .stock-row .chg { font-weight: 500; }
-  @keyframes flash-highlight {
-    0% { background: rgba(86, 223, 186, 0.3); }
-    100% { background: transparent; }
-  }
+  .sector-card .stock-row .sym { font-weight: 600; }
+  .sector-card .stock-row .chg { font-weight: 600; }
+  @keyframes flash-highlight { 0% { background: rgba(8, 127, 91, 0.14); } 100% { background: transparent; } }
   .dir-up { color: var(--green); }
   .dir-down { color: var(--red); }
-
-  /* ---------------- Mobile (< 768px) ---------------- */
-  @media (max-width: 768px) {
-    body { flex-direction: column; }
-    .sidebar { display: none; }
-    .mobile-nav {
-      display: flex; overflow-x: auto; -webkit-overflow-scrolling: touch;
-      position: sticky; top: 0; z-index: 20; background: var(--surface);
-      border-bottom: 1px solid var(--border); padding: 6px 6px; gap: 4px;
-    }
-    .mobile-nav-item {
-      flex: 0 0 auto; font-size: 20px; padding: 8px 12px; border-radius: 8px;
-      cursor: pointer; opacity: 0.55;
-    }
-    .mobile-nav-item.active { opacity: 1; background: var(--surface-2); }
-    .main { padding: 1rem 0.85rem; max-width: 100%; }
-    .topbar { flex-direction: column; align-items: flex-start; gap: 10px; }
-    .topbar-actions { flex-wrap: wrap; width: 100%; }
-    .topbar-actions button, .topbar-actions select { flex: 1 1 auto; }
-    table { font-size: 12px; }
-    th, td { padding: 8px 6px; }
-    .card { padding: 0.85rem; }
-    .kpis { grid-template-columns: repeat(2, 1fr); }
-  }
-
-  /* ---- Martin Luk / AVWAP tabs: their standalone pages, embedded ---- */
-  .embed-frame { width: 100%; height: calc(100vh - 48px); border: 0; display: block; background: transparent; }
-  /* ---- Breakout Radar ---- */
-  .radar-filter-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 4px 0 14px; }
-  .radar-search { background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-    border-radius: 7px; padding: 8px 12px; font-size: 12.5px; font-family: var(--font-mono); width: 220px; }
-  .radar-search:focus { outline: none; border-color: var(--accent); }
-  .radar-filter-bar .divider { width: 1px; height: 22px; background: var(--border); }
-  .quadrant-badge { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
-  .quadrant-badge.high_gear { background: rgba(103, 232, 249, 0.14); color: #67e8f9; }
-  .quadrant-badge.early_spark { background: rgba(134, 239, 172, 0.14); color: #86efac; }
-  .quadrant-badge.peak_fade { background: rgba(253, 164, 175, 0.14); color: #fda4af; }
-  .quadrant-badge.cold_floor { background: rgba(252, 211, 77, 0.14); color: #fcd34d; }
-  .orb-window-tabs .sub-tab { padding: 6px 11px; font-size: 10.5px; }
-  .saved-filter-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--surface-2);
-    border: 1px solid var(--border); border-radius: 20px; padding: 4px 6px 4px 12px; font-size: 11.5px; cursor: pointer; }
-  .saved-filter-chip:hover { border-color: var(--accent); }
-  .saved-filter-chip .x { color: var(--text-muted); font-weight: 700; padding: 2px 5px; border-radius: 50%; }
+  .embed-frame { width: 100%; height: calc(100vh - 140px); border: 0; display: block; background: transparent; border-radius: var(--radius-sm); }
+  .pager { display: flex; align-items: center; gap: 10px; padding: 12px 0; font-size: 12.5px; color: var(--text-muted); flex-wrap: wrap; }
+  .pager button { padding: 4px 11px; font-size: 12px; }
+  .pager button:disabled { opacity: 0.4; cursor: default; }
+  .quadrant-badge { font-size: 11px; font-weight: 650; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .quadrant-badge.high_gear { background: #ecfeff; color: #0e7490; }
+  .quadrant-badge.early_spark { background: #ecfdf5; color: #047857; }
+  .quadrant-badge.peak_fade { background: #fff1f2; color: #be123c; }
+  .quadrant-badge.cold_floor { background: #fffbeb; color: #a16207; }
+  .saved-filter-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 999px; padding: 3px 6px 3px 11px; font-size: 12px; cursor: pointer; }
+  .saved-filter-chip:hover { border-color: var(--primary-border); color: var(--primary-deep); }
+  .saved-filter-chip .x { color: var(--text-faint); font-weight: 700; padding: 0 5px; border-radius: 50%; }
   .saved-filter-chip .x:hover { background: var(--red-bg); color: var(--red); }
 
-  /* ---- Shared table pagination (50 rows/page) ---- */
-  .pager { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 12px;
-    color: var(--text-muted); flex-wrap: wrap; }
-  .pager button { padding: 4px 11px; font-size: 11.5px; }
-  .pager button:disabled { opacity: 0.4; cursor: default; }
+  /* ================= Breakout Radar (Option A) ================= */
+  .rh { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--border);
+    border-top: 3px solid var(--primary); border-radius: var(--radius-sm); padding: 10px 16px; margin-bottom: 12px; position: relative; }
+  .rh h1 { font-size: 20px; font-weight: 750; letter-spacing: -.02em; margin: 0; white-space: nowrap; }
+  .rh .rh-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .rh .rh-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-wrap: wrap; }
+  .rh .countdown { font-size: 12px; color: var(--text-muted); min-width: 64px; text-align: right; }
+  .info-btn { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted);
+    cursor: pointer; display: grid; place-items: center; flex-shrink: 0; }
+  .info-btn:hover, .info-btn[aria-expanded="true"] { color: var(--primary-deep); border-color: var(--primary-border); background: var(--primary-soft-bg); }
+  .info-btn svg { width: 15px; height: 15px; }
+  #radarInfo { top: calc(100% + 6px); left: 12px; }
+  .rstats .se-stat { cursor: pointer; transition: background .15s; }
+  .rstats .se-stat:hover { background: var(--surface-hover); }
+  .rstats .se-stat.active { background: var(--primary-soft-bg); }
+  .rstats .rmeta { flex: 2 1 0; font-size: 12px; color: var(--text-muted); display: flex; align-items: center; cursor: default; }
+  .rstats .rmeta:hover { background: none; }
+  .rbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 6px 8px; margin-bottom: 10px; position: relative; box-shadow: var(--shadow-sm); }
+  .rbar .sub-tabs { margin: 0; }
+  .rbar .divider { width: 1px; height: 22px; background: var(--border); }
+  .radar-search { height: 34px; width: 200px; border: 1px solid var(--border); border-radius: 9px; padding: 0 10px; font: 500 13px var(--font-ui); color: var(--text); background: var(--surface); }
+  .radar-search:focus { outline: 0; border-color: var(--primary); box-shadow: 0 0 0 3px var(--accent-ring); }
+  .rbar .se-select { height: 34px; font-size: 13px; }
+  .rbar .push { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .filter-count { display: inline-grid; place-items: center; min-width: 18px; height: 18px; border-radius: 9px; padding: 0 5px; font-size: 11px;
+    background: var(--primary-deep); color: #fff; }
+  .filter-count[hidden] { display: none; }
+  #radarFilterPanel { right: 8px; top: calc(100% + 6px); width: min(640px, calc(100vw - 32px)); }
+  .fp-group { padding: 8px 0; border-bottom: 1px solid var(--border-light); }
+  .fp-group:last-child { border-bottom: 0; }
+  .fp-group .fp-label { font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
+  .fp-group .sub-tabs { margin: 0; }
+  .fp-group .sub-tab .ct { color: var(--text-faint); font-weight: 500; margin-left: 3px; }
+  .fp-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 8px; }
+  #radarTopPicksBanner { margin: -2px 0 10px; font-size: 12.5px; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  #radarTopPicksBanner:empty { display: none; }
+
+  .rlist { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: var(--shadow-sm); overflow: hidden; }
+  .rrow { display: grid; grid-template-columns: minmax(150px, 1.5fr) 96px 92px 118px minmax(120px, 1.1fr) minmax(140px, 1.3fr) 18px;
+    align-items: center; gap: 10px; padding: 9px 16px; border-bottom: 1px solid var(--border-light); cursor: pointer; width: 100%;
+    background: none; border-left: 0; border-right: 0; border-top: 0; text-align: left; font: inherit; color: inherit; }
+  .rrow:hover { background: var(--surface-hover); }
+  .rrow.sel { background: var(--primary-soft-bg); }
+  .rrow:last-of-type { border-bottom: 0; }
+  .rrow.rhead { cursor: default; background: var(--surface-elevated); border-bottom: 1px solid var(--border); padding-top: 8px; padding-bottom: 8px;
+    font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  .rrow.rhead span[data-sort] { cursor: pointer; user-select: none; }
+  .rrow.rhead span[data-sort]:hover { color: var(--text); }
+  .rrow .num { text-align: right; }
+  .rsym { display: flex; align-items: center; min-width: 0; }
+  .rsym .nm { min-width: 0; }
+  .rsym .nm b { font-weight: 650; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rsym .nm small { display: block; color: var(--text-faint); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rprice { font-weight: 600; }
+  .rchev { color: var(--text-faint); }
+  .ropt { font-size: 12px; color: var(--primary-deep); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ropt small { color: var(--text-faint); font-weight: 500; }
+  .im-score { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+  .im-score.bull { background: var(--positive-soft); color: var(--primary-deep); }
+  .im-score.bear { background: var(--negative-soft); color: var(--negative); }
+  .im-score.flat { background: var(--surface-elevated); color: var(--text-muted); border: 1px solid var(--border); }
+  .im-score.strong.bull { background: var(--primary-deep); color: #fff; }
+  .im-score.strong.bear { background: var(--negative); color: #fff; }
+  .im-tag { display: inline-flex; align-items: center; gap: 2px; font-size: 11.5px; font-weight: 650; padding: 2px 7px; border-radius: 6px;
+    background: var(--surface-elevated); color: var(--text-secondary); border: 1px solid var(--border); white-space: nowrap; }
+  .im-tag.long { background: var(--positive-soft); color: var(--primary-deep); border-color: var(--primary-border); }
+  .im-tag.short { background: var(--negative-soft); color: var(--negative); border-color: var(--negative-border); }
+  .im-tag.forming, .im-tag.ext { background: var(--warning-soft); color: var(--warning); border-color: var(--warning-border); }
+  .im-tag.old { opacity: .6; }
+  .im-sub { font-size: 11.5px; color: var(--text-muted); }
+  .rpager { padding: 0 16px; border-top: 1px solid var(--border-light); }
+
+  /* stock drawer */
+  .sd-sym { font-size: 22px; font-weight: 750; letter-spacing: -.02em; line-height: 1.1; }
+  .sd-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+  .sd-price { margin-left: auto; text-align: right; }
+  .sd-price .p { font-size: 22px; font-weight: 750; letter-spacing: -.02em; }
+  .sd-head-actions { display: flex; gap: 6px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+  .sd-nav { display: flex; gap: 4px; }
+  .sd-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 16px; margin-bottom: 12px; }
+  .sd-section h3 { font-size: 15px; font-weight: 650; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+  .sd-section h3 small { font-size: 12px; font-weight: 500; color: var(--text-muted); }
+  .sd-plan { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .sd-plan .se-kpi .v { font-size: 15px; }
+  .sd-plan .se-kpi.entry { border-color: #bfdbfe; background: #eff6ff; }
+  .sd-plan .se-kpi.stop { border-color: var(--negative-border); background: var(--negative-soft); }
+  .sd-plan .se-kpi.tgt { border-color: var(--primary-border); background: var(--positive-soft); }
+  .sd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; font-size: 13px; }
+  .sd-grid .row { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px dashed var(--border-light); }
+  .sd-grid .row span:first-child { color: var(--text-muted); }
+  .sd-grid .row span:last-child { font-weight: 600; text-align: right; }
+  .sd-orb { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .sd-orb .se-kpi { padding: 8px; text-align: center; }
+  .sd-orb .se-kpi .v { font-size: 13px; }
+  .sd-tabs { margin-bottom: 12px; }
+  .pat { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid var(--border-light); }
+  .pat:last-child { border-bottom: 0; }
+  .pat .ic { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; flex-shrink: 0; font-size: 13px; font-weight: 700; }
+  .pat .ic.bull { background: var(--positive-soft); color: var(--primary-deep); }
+  .pat .ic.bear { background: var(--negative-soft); color: var(--negative); }
+  .pat .ic.neutral { background: var(--warning-soft); color: var(--warning); }
+  .pat b { display: block; font-weight: 650; }
+  .pat small { color: var(--text-muted); }
+  .pat .t { margin-left: auto; color: var(--text-faint); font-size: 12px; white-space: nowrap; }
+
+  /* ---------------- Option flow tab ---------------- */
+  .of-sugg { border: 1px solid var(--primary-border); background: var(--positive-soft); }
+  .of-sugg.pe { border-color: var(--negative-border); background: var(--negative-soft); }
+  .of-sugg.conflict { border-color: #f5c46b; background: var(--warning-soft); }
+  .of-sugg .of-contract { font-size: 20px; font-weight: 750; letter-spacing: -.01em; }
+  .of-sugg .of-why { color: var(--text-muted); font-size: 12.5px; margin-top: 2px; }
+  .of-warn { margin: 8px 0 0; padding: 0; list-style: none; font-size: 12.5px; color: #92400e; }
+  .of-warn li::before { content: "⚠ "; }
+  .of-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .of-kpis .se-kpi { padding: 8px 10px; }
+  .of-kpis .se-kpi .v { font-size: 15px; }
+  .of-wrap { overflow-x: auto; margin: 0 -4px; }
+  table.of-chain { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .of-chain th { font-size: 11px; font-weight: 600; color: var(--text-muted); padding: 6px 6px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .of-chain th.side { text-align: center; font-size: 11.5px; color: var(--text); }
+  .of-chain td { padding: 5px 6px; text-align: right; border-bottom: 1px solid var(--border-light); white-space: nowrap; }
+  .of-chain td small { display: block; font-size: 10.5px; color: var(--text-faint); }
+  .of-chain td.k { text-align: center; font-weight: 700; background: var(--surface-2); }
+  .of-chain tr.atm td.k { background: var(--text); color: #fff; }
+  .of-chain td.itm { background: #f8fafc; }
+  .of-chain td.hot { box-shadow: inset 0 0 0 2px var(--primary); }
+  .of-chain td.hot.pe { box-shadow: inset 0 0 0 2px var(--negative); }
+  .of-chain td.pick { background: #fffbe6; }
+  .of-bu { display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px; }
+  .of-bu.long_buildup { background: var(--positive-soft); color: var(--primary-deep); }
+  .of-bu.short_covering { background: #e0f2fe; color: #0369a1; }
+  .of-bu.writing { background: var(--negative-soft); color: var(--negative); }
+  .of-bu.unwinding { background: #f1f5f9; color: #64748b; }
+  .of-legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11.5px; color: var(--text-muted); margin-top: 8px; }
+  @media (max-width: 900px) { .of-kpis, .of-sugg .sd-plan { grid-template-columns: repeat(2, 1fr) !important; } }
+
+  /* ---------------- Mobile ---------------- */
+  @media (max-width: 900px) {
+    .main { padding: 12px 12px 30px; }
+    .topbar { flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px 14px; }
+    .topbar-actions { width: 100%; }
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .rh .rh-actions { margin-left: 0; width: 100%; }
+    .rstats .rmeta { flex: 1 1 100%; padding-top: 6px; padding-bottom: 6px; }
+    .rh .rh-actions .universe-select { flex: 1; }
+    .radar-search { flex: 1; width: auto; min-width: 120px; }
+    .rbar .push { margin-left: 0; }
+    .rbar .divider { display: none; }
+    .rrow.rhead { display: none; }
+    .rrow { grid-template-columns: 1fr auto; grid-template-areas: "sym price" "im chg" "gbb opt"; gap: 6px 10px; padding: 12px 14px; }
+    .rrow > :nth-child(1) { grid-area: sym; } .rrow > :nth-child(2) { grid-area: price; }
+    .rrow > :nth-child(3) { grid-area: chg; text-align: right; } .rrow > :nth-child(4) { grid-area: im; }
+    .rrow > :nth-child(5) { grid-area: gbb; } .rrow > :nth-child(6) { grid-area: opt; text-align: right; }
+    .rrow > :nth-child(7) { display: none; }
+    .sd-plan { grid-template-columns: repeat(3, 1fr); }
+    .sd-grid { grid-template-columns: 1fr; }
+    .sd-orb { grid-template-columns: repeat(3, 1fr); }
+  }
 </style>
 </head>
 <body>
 
-<div class="sidebar">
-  <div class="brand">
-    <div class="logo">K</div>
-    <div class="brand-name">Kite Scanner</div>
+<header class="se-header" id="seHeader">
+  <div class="se-header-row">
+    <button class="se-icon-btn se-menu-toggle" type="button" aria-label="Menu" onclick="document.getElementById('seHeader').classList.toggle('nav-open')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <a class="se-brand" href="/"><span class="se-logo">K</span><span class="se-name">Kite<b>Scanner</b></span></a>
+    <nav class="se-nav" id="seNav">
+    <div class="se-nav-group" data-tabs="sector trending custombaskets">
+      <button class="se-nav-btn" type="button">Market Overview<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="se-menu">
+        <div class="nav-item active" data-tab="sector"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg><span>Sector Analysis</span></div>
+        <div class="nav-item" data-tab="trending"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/></svg><span>Trending Stocks by Sector</span></div>
+        <div class="nav-item" data-tab="custombaskets"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg><span>Sector Breakouts (Custom)</span></div>
+      </div>
+    </div>
+    <div class="se-nav-group" data-tabs="radar stockday stockday-bt stage2 darvax darvaxbacktest wsb luk avwap">
+      <button class="se-nav-btn" type="button">Screeners<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="se-menu">
+        <div class="nav-item" data-tab="radar"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Breakout Radar</span></div>
+        <div class="nav-item" data-tab="stockday"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><span>Stock for day</span></div>
+        <div class="nav-item sub" data-tab="stockday-bt"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg><span>Backtest (3M)</span></div>
+        <div class="nav-item" data-tab="stage2"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg><span>Stage 2</span></div>
+        <div class="nav-item" data-tab="darvax"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.73Z"/><path d="M3.3 7 12 12l8.7-5"/><path d="M12 22V12"/></svg><span>DarvaX (Darvas Box)</span></div>
+        <div class="nav-item sub" data-tab="darvaxbacktest"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg><span>Backtest (6M)</span></div>
+        <div class="nav-item" data-tab="wsb"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l3-5 3 3 5-8"/></svg><span>Wick Sequence Breakout</span></div>
+        <div class="nav-item" data-tab="luk"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z"/></svg><span>Martin Luk</span></div>
+        <div class="nav-item" data-tab="avwap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15c3-1 4-6 7-6s4 3 7 2"/></svg><span>AVWAP Scanner</span></div>
+      </div>
+    </div>
+    <div class="se-nav-group" data-tabs="episodicpivot epbacktest">
+      <button class="se-nav-btn" type="button">Episodic Pivot<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="se-menu">
+        <div class="nav-item" data-tab="episodicpivot"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg><span>Episodic Pivot (Delayed EP)</span></div>
+        <div class="nav-item sub" data-tab="epbacktest"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg><span>Backtest (6M)</span></div>
+      </div>
+    </div>
+      <button class="se-nav-link nav-item" type="button" data-tab="mytrades">My Trades</button>
+      <a class="se-nav-link" id="signalsAppLink" href="#" title="Open the Signals app">Signals ↗</a>
+    </nav>
+    <div class="se-header-tools">
+      <label class="se-search" title="Open any NSE stock's chart (press / to focus)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="stockSearch" type="text" placeholder="Search any NSE stock" autocomplete="off" spellcheck="false">
+      </label>
+    </div>
   </div>
-  <p class="brand-sub">{{ universe_mode }} · {{ universe_size }} symbols</p>
-  <div class="status-pill closed" id="marketStatus"><span class="dot"></span><span id="marketStatusText">Checking...</span></div>
-
-  <div class="nav-group">
-    <div class="nav-group-label">Market Overview</div>
-    <div class="nav-item cat-overview active" data-tab="sector"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg><span>Sector Analysis</span></div>
-    <div class="nav-item cat-overview" data-tab="trending"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/></svg><span>Trending Stocks by Sector</span></div>
-    <div class="nav-item cat-overview" data-tab="custombaskets"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg><span>Sector Breakouts (Custom)</span></div>
-    <div class="nav-item cat-overview" data-tab="radar"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Breakout Radar</span></div>
-  </div>
-
-  <div class="nav-group">
-    <div class="nav-group-label">Strategy Screeners</div>
-    <div class="nav-item cat-strategy" data-tab="stockday"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><span>Stock for day</span></div>
-    <div class="nav-item cat-strategy sub" data-tab="stockday-bt"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg><span>Backtest (3M)</span></div>
-    <div class="nav-item cat-strategy" data-tab="stage2"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg><span>Stage 2</span></div>
-    <div class="nav-item cat-strategy" data-tab="darvax"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.73Z"/><path d="M3.3 7 12 12l8.7-5"/><path d="M12 22V12"/></svg><span>DarvaX (Darvas Box)</span></div>
-    <div class="nav-item cat-strategy sub" data-tab="darvaxbacktest"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg><span>Backtest (6M)</span></div>
-    <div class="nav-item cat-strategy" data-tab="luk"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z"/></svg><span>Martin Luk</span></div>
-    <div class="nav-item cat-strategy" data-tab="avwap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15c3-1 4-6 7-6s4 3 7 2"/></svg><span>AVWAP Scanner</span></div>
-  </div>
-
-  <div class="nav-group">
-    <div class="nav-group-label">Episodic Pivot</div>
-    <div class="nav-item cat-strategy" data-tab="episodicpivot"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg><span>Episodic Pivot (Delayed EP)</span></div>
-    <div class="nav-item cat-strategy sub" data-tab="epbacktest"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg><span>Backtest (6M)</span></div>
-  </div>
-
-  <div class="nav-group">
-    <div class="nav-group-label">My Trading</div>
-    <div class="nav-item cat-trades" data-tab="mytrades"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg><span>My Trades</span></div>
-  </div>
-</div>
-
-<!-- Mobile bottom nav: same tabs, condensed icons, shown only under 768px -->
-<nav class="mobile-nav">
-  <div class="mobile-nav-item active" data-tab="sector" title="Sector Analysis">📊</div>
-  <div class="mobile-nav-item" data-tab="trending" title="Trending Stocks by Sector">🔥</div>
-  <div class="mobile-nav-item" data-tab="custombaskets" title="Sector Breakouts (Custom)">🧩</div>
-  <div class="mobile-nav-item" data-tab="radar" title="Breakout Radar">🎯</div>
-  <div class="mobile-nav-item" data-tab="stockday" title="Stock for day">☀️</div>
-  <div class="mobile-nav-item" data-tab="stage2" title="Stage 2">📈</div>
-  <div class="mobile-nav-item" data-tab="darvax" title="DarvaX (Darvas Box)">📦</div>
-  <div class="mobile-nav-item" data-tab="darvaxbacktest" title="DarvaX Backtest (6M)">📉</div>
-  <div class="mobile-nav-item" data-tab="luk" title="Martin Luk">⭐</div>
-  <div class="mobile-nav-item" data-tab="avwap" title="AVWAP Scanner">〰️</div>
-  <div class="mobile-nav-item" data-tab="episodicpivot" title="Episodic Pivot (Delayed EP)">🚀</div>
-  <div class="mobile-nav-item" data-tab="epbacktest" title="Episodic Pivot Backtest (6M)">📉</div>
-  <div class="mobile-nav-item" data-tab="mytrades" title="My Trades">⭐</div>
-</nav>
+  <div class="se-ticker"><div class="se-ticker-row">
+    <span class="lbl">Scanner</span>
+    <span><b>{{ universe_mode }}</b> · {{ universe_size }} symbols</span>
+    <span class="sep"></span>
+    <span class="status-pill closed" id="marketStatus"><span class="dot"></span><span id="marketStatusText">Checking...</span></span>
+    <span class="sep"></span>
+    <span>NSE · data via Kite / Yahoo · for research only, not investment advice</span>
+  </div></div>
+</header>
 
 <div class="main">
 
@@ -301,7 +343,7 @@
         <p class="meta" id="sectorMeta">NSE sector indices ranked by today (1D) · loading…</p>
         <p class="help-text">Ranks NSE's sector indices (Bank, IT, Pharma, etc.) by today's % change — auto-refreshes every 25s while this tab is open.</p>
       </div>
-      <button class="primary" id="sectorBtn" onclick="runSectorScan(true)">Run Scan</button>
+      <button class="primary" id="sectorBtn" onclick="runSectorScan(true)">↻ Refresh</button>
     </div>
     <div class="card">
       <div id="sectorTableWrap"><div class="loading">Loading sector data…</div></div>
@@ -316,7 +358,7 @@
         <p class="meta" id="trendingMeta">Top movers today within each sector (ordered by Sector Analysis 1D) · loading…</p>
         <p class="help-text">Within each sector, the individual stocks moving the most today — auto-refreshes every 30s while this tab is open.</p>
       </div>
-      <button class="primary" id="trendingBtn" onclick="runTrendingScan(true)">Run Scan</button>
+      <button class="primary" id="trendingBtn" onclick="runTrendingScan(true)">↻ Refresh</button>
     </div>
     <div id="trendingCardsWrap" class="trending-grid">
       <div class="loading">Loading trending stocks…</div>
@@ -331,7 +373,7 @@
         <p class="meta" id="customBasketsMeta">Hand-curated micro-theme baskets, checked for a fresh N-day breakout · loading…</p>
         <p class="help-text">Custom stock baskets (e.g. "AI IT Services", "Plastic Pipes & Packaging") with no official NSE index — a synthetic basket value (equal-weighted average of member closes) is tracked and flagged when it breaks to a fresh 20-day high, same logic as Sector Analysis but for themes with no real tradeable index. Add/edit baskets in config.CUSTOM_SECTOR_BASKETS. Rechecked in the background every 15 min during market hours, with a Telegram alert on a fresh breakout.</p>
       </div>
-      <button class="primary" id="customBasketsBtn" onclick="runCustomBaskets(true)">Run Scan</button>
+      <button class="primary" id="customBasketsBtn" onclick="runCustomBaskets(true)">↻ Refresh</button>
     </div>
     <div class="card">
       <div id="customBasketsWrap"><div class="loading">Loading custom baskets…</div></div>
@@ -340,13 +382,13 @@
 
   <!-- ============ TAB: Breakout Radar ============ -->
   <div class="tab-page" id="page-radar">
-    <div class="topbar">
-      <div>
-        <h1>Breakout Radar <span class="live-pill" id="live-radar">LIVE</span></h1>
-        <p class="meta" id="radarMeta">RS quadrant · PDH/PDL breach · multi-timeframe ORB · Money Flow · loading…</p>
-        <p class="help-text">Per-stock relative-strength quadrant vs Nifty 50 (RRG-style: is RS above/below its own trend, and is that trend rising or falling), same-day PDH/PDL breach timing, opening-range-breakout status across five windows at once, and a Money Flow (RVOL + directional volume ratio) read — benchmarked against a commercial F&amp;O screener. Defaults to the F&amp;O universe; auto-refreshes every 30s while this tab is open. <strong>Strength / Confidence:</strong> our own scoring (not a copy of any third-party indicator's formula) blending 15m/30m/1h trend agreement, today's momentum, volume flow (OVS), and structure (BOS/CHoCH) into a signed -100..+100 Strength and a 0-100% Confidence that measures how many of those signals agree, not how extreme any one is. <strong>★ Top Picks</strong> filters to Strong-Trend-only names, ranks by |Strength|×Confidence, and keeps at most one per sector (e.g. only the stronger of GAIL/OIL) — a filtering aid to narrow a long list down, not a buy/sell recommendation.</p>
+    <div class="rh">
+      <div class="rh-title">
+        <span class="se-page-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>
+        <h1>Breakout Radar<span class="live-pill" id="live-radar">LIVE</span></h1>
+        <button class="info-btn" type="button" id="radarInfoBtn" aria-expanded="false" title="How the Radar works" onclick="seTogglePopover('radarInfo', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
       </div>
-      <div class="topbar-actions">
+      <div class="rh-actions">
         <select class="universe-select" id="radarUniverse" title="Universe" onchange="switchRadarUniverse(this.value)">
           <option value="fno" selected>F&amp;O</option>
           <option value="nifty50">Nifty 50</option>
@@ -354,52 +396,88 @@
           <option value="nifty200">Nifty 200</option>
           <option value="nifty500">Nifty 500</option>
         </select>
-        <button class="secondary" id="radarTopPicksBtn" onclick="toggleRadarTopPicks()" title="Strong-Trend-only, ranked by Strength×Confidence, one per sector">★ Top Picks</button>
-        <button class="primary" id="radarBtn" onclick="runBreakoutRadar(true)">Run Scan</button>
+        <button class="secondary" id="radarAutoBtn" onclick="toggleRadarAuto()" title="Re-run the scan every 5 minutes while this tab is open and visible">⟳ Auto 5m: ON</button>
+        <span class="countdown" id="radarCountdown"></span>
+        <button class="primary" id="radarBtn" onclick="runBreakoutRadar(true)">↻ Refresh</button>
+      </div>
+      <div class="se-popover" id="radarInfo" hidden>
+        <h4>How the Breakout Radar works</h4>
+        <p>Per-stock relative-strength quadrant vs Nifty 50 (RRG-style: is RS above/below its own trend, and is that trend rising or falling), same-day PDH/PDL breach timing, opening-range-breakout status across five windows at once, and a Money Flow (RVOL + directional volume ratio) read — benchmarked against a commercial F&amp;O screener. <strong>Intraday (GBB + VWAP + EMA 9/21/50):</strong> a signed -100..+100 momentum score from today's 5-min candles. Its biggest part (35%) is a port of your "Setup Scanner [GBB]" TradingView script with its own rules and defaults: VWAP reclaim, EMA 9/21/50 pullback, break &amp; retest, liquidity sweep, RSI divergence and opening range (09:15 + 15 min). Setups that fired in the last 30 min show as ▲/▼ tags, setups still forming show in amber, and the Trade Plan column shows the script's trade (1.2 ATR stop, 1R/2R/3R targets) and whether it is open, hit a target, stopped or expired. The rest: side of session VWAP and how well it held (20%), the script's EMA trend (EMA21 vs EMA50 with EMA50 rising/falling) plus close/EMA9/EMA21 order (20%), last EMA9/21 crossover (10%), and last-bar volume vs its 20-bar average confirming the move (15%). ±35 calls a direction; "Strong" (outlined) needs ±60, the EMA trend and price on the matching side of VWAP. "ext" warns price is over 3 ATR from VWAP. The score also feeds Strength (30%) and vetoes Top Picks that fight the 15m/30m/1h trend. Defaults to the F&amp;O universe; auto-refreshes every 5 min while this tab is open and visible (toggle with the Auto button). <strong>Strength / Confidence:</strong> our own scoring (not a copy of any third-party indicator's formula) blending 15m/30m/1h trend agreement, today's momentum, volume flow (OVS), and structure (BOS/CHoCH) into a signed -100..+100 Strength and a 0-100% Confidence that measures how many of those signals agree, not how extreme any one is. <strong>★ Top Picks</strong> filters to Strong-Trend-only names, ranks by |Strength|×Confidence, and keeps at most one per sector (e.g. only the stronger of GAIL/OIL) — a filtering aid to narrow a long list down, not a buy/sell recommendation.</p>
+        <p style="margin:0">Click any row to open the stock panel (trade plan, VWAP/EMA, ORB, quadrant, MTF, chart). In the panel: <kbd>←</kbd>/<kbd>→</kbd> previous/next stock, <kbd>Esc</kbd> close, <kbd>1</kbd>–<kbd>5</kbd> chart range, <kbd>C</kbd>/<kbd>L</kbd> candle/line, <kbd>E</kbd> EMAs, <kbd>R</kbd> RSI, <kbd>P</kbd> plan lines. Press <kbd>/</kbd> anywhere to search a stock.</p>
       </div>
     </div>
 
-    <div class="kpis" id="radarKpis"></div>
-    <p class="meta" id="radarTopPicksBanner" style="margin-bottom:0.8rem;"></p>
+    <div class="se-stats rstats"><div id="radarKpis" style="display:contents"></div><div class="se-stat rmeta"><p class="meta" id="radarMeta" style="margin:0">loading…</p></div></div>
 
-    <div class="sub-tabs" id="radarSentimentTabs">
-      <button class="sub-tab active" data-sentiment="all" onclick="setRadarSentiment('all')">All</button>
-      <button class="sub-tab" data-sentiment="bullish" onclick="setRadarSentiment('bullish')">Bullish</button>
-      <button class="sub-tab" data-sentiment="bearish" onclick="setRadarSentiment('bearish')">Bearish</button>
-    </div>
-    <div class="sub-tabs" id="radarQuadrantTabs">
-      <button class="sub-tab active" data-quadrant="all" onclick="setRadarQuadrant('all')">All Quadrants</button>
-      <button class="sub-tab" data-quadrant="high_gear" onclick="setRadarQuadrant('high_gear')">ST · Leading</button>
-      <button class="sub-tab" data-quadrant="early_spark" onclick="setRadarQuadrant('early_spark')">BD · Improving</button>
-      <button class="sub-tab" data-quadrant="peak_fade" onclick="setRadarQuadrant('peak_fade')">FD · Weakening</button>
-      <button class="sub-tab" data-quadrant="cold_floor" onclick="setRadarQuadrant('cold_floor')">WK · Lagging</button>
-    </div>
-    <div class="sub-tabs" id="radarMtfTabs">
-      <span style="font-family:var(--font-mono);font-size:10.5px;color:var(--text-muted);align-self:center;margin-right:4px;">MTF TREND (15m/30m/1h)</span>
-      <button class="sub-tab active" data-mtf="all" onclick="setRadarMtf('all')">All</button>
-      <button class="sub-tab" data-mtf="strong_bullish" onclick="setRadarMtf('strong_bullish')">Strong Bullish</button>
-      <button class="sub-tab" data-mtf="strong_bearish" onclick="setRadarMtf('strong_bearish')">Strong Bearish</button>
-    </div>
-    <div class="sub-tabs orb-window-tabs" id="radarOrbTabs">
-      <span style="font-family:var(--font-mono);font-size:10.5px;color:var(--text-muted);align-self:center;margin-right:4px;">ORB WINDOW</span>
-      <button class="sub-tab" data-orb="5" onclick="setRadarOrbWindow('5')">5m</button>
-      <button class="sub-tab" data-orb="15" onclick="setRadarOrbWindow('15')">15m</button>
-      <button class="sub-tab" data-orb="30" onclick="setRadarOrbWindow('30')">30m</button>
-      <button class="sub-tab" data-orb="45" onclick="setRadarOrbWindow('45')">45m</button>
-      <button class="sub-tab active" data-orb="60" onclick="setRadarOrbWindow('60')">60m</button>
-    </div>
-
-    <div class="radar-filter-bar">
-      <input type="text" class="radar-search" id="radarSearch" placeholder="Search symbol…" oninput="onRadarSearch(this.value)">
+    <div class="rbar">
+      <div class="sub-tabs se-seg" id="radarSentimentTabs">
+        <button class="sub-tab active" data-sentiment="all" onclick="setRadarSentiment('all')">All</button>
+        <button class="sub-tab" data-sentiment="bullish" onclick="setRadarSentiment('bullish')">Bullish</button>
+        <button class="sub-tab" data-sentiment="bearish" onclick="setRadarSentiment('bearish')">Bearish</button>
+        <button class="sub-tab" id="radarTopPicksBtn" onclick="toggleRadarTopPicks()" title="Strong-Trend-only, ranked by Strength×Confidence, one per sector">★ Top Picks</button>
+      </div>
       <div class="divider"></div>
-      <button class="secondary" onclick="saveRadarFilter()">☆ Save Filter</button>
-      <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted)">Saved Filters</span>
-      <div id="radarSavedFilters" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+      <input type="text" class="radar-search" id="radarSearch" placeholder="Search symbol…" oninput="onRadarSearch(this.value)">
+      <div class="push">
+        <select class="se-select" id="radarSortSel" title="Sort" onchange="setRadarSortFromSelect(this.value)">
+          <option value="im_score">Sort: Intraday score</option>
+          <option value="pct_change_1d">Sort: % change</option>
+          <option value="strength">Sort: Strength</option>
+          <option value="confidence_pct">Sort: Confidence</option>
+          <option value="rs_rank">Sort: RS rank</option>
+          <option value="rvol">Sort: RVOL</option>
+          <option value="symbol">Sort: Symbol</option>
+        </select>
+        <button class="secondary" type="button" id="radarFiltersBtn" aria-expanded="false" onclick="seTogglePopover('radarFilterPanel', this)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 5h18M6 12h12M10 19h4"/></svg>Filters <span class="filter-count" id="radarFilterCount" hidden></span></button>
+      </div>
+      <div class="se-popover" id="radarFilterPanel" hidden>
+        <div class="fp-group"><div class="fp-label">Intraday (GBB + VWAP + EMA 9/21/50)</div>
+          <div class="sub-tabs" id="radarImTabs">
+            <button class="sub-tab active" data-im="all" onclick="setRadarIntraday('all')">All</button>
+            <button class="sub-tab" data-im="bullish" onclick="setRadarIntraday('bullish')">Bullish</button>
+            <button class="sub-tab" data-im="bearish" onclick="setRadarIntraday('bearish')">Bearish</button>
+            <button class="sub-tab" data-im="strong_bullish" onclick="setRadarIntraday('strong_bullish')">Strong Bull</button>
+            <button class="sub-tab" data-im="strong_bearish" onclick="setRadarIntraday('strong_bearish')">Strong Bear</button>
+            <button class="sub-tab" data-im="gbb_long" onclick="setRadarIntraday('gbb_long')" title="A GBB setup fired long in the last 30 min, or a GBB long trade is still open">GBB Long</button>
+            <button class="sub-tab" data-im="gbb_short" onclick="setRadarIntraday('gbb_short')" title="A GBB setup fired short in the last 30 min, or a GBB short trade is still open">GBB Short</button>
+          </div></div>
+        <div class="fp-group"><div class="fp-label">RS quadrant vs Nifty 50</div>
+          <div class="sub-tabs" id="radarQuadrantTabs">
+            <button class="sub-tab active" data-quadrant="all" onclick="setRadarQuadrant('all')">All</button>
+            <button class="sub-tab" data-quadrant="high_gear" onclick="setRadarQuadrant('high_gear')">ST · Leading</button>
+            <button class="sub-tab" data-quadrant="early_spark" onclick="setRadarQuadrant('early_spark')">BD · Improving</button>
+            <button class="sub-tab" data-quadrant="peak_fade" onclick="setRadarQuadrant('peak_fade')">FD · Weakening</button>
+            <button class="sub-tab" data-quadrant="cold_floor" onclick="setRadarQuadrant('cold_floor')">WK · Lagging</button>
+          </div></div>
+        <div class="fp-group"><div class="fp-label">MTF trend (15m / 30m / 1h)</div>
+          <div class="sub-tabs" id="radarMtfTabs">
+            <button class="sub-tab active" data-mtf="all" onclick="setRadarMtf('all')">All</button>
+            <button class="sub-tab" data-mtf="strong_bullish" onclick="setRadarMtf('strong_bullish')">Strong Bullish</button>
+            <button class="sub-tab" data-mtf="strong_bearish" onclick="setRadarMtf('strong_bearish')">Strong Bearish</button>
+          </div></div>
+        <div class="fp-group"><div class="fp-label">ORB window</div>
+          <div class="sub-tabs orb-window-tabs" id="radarOrbTabs">
+            <button class="sub-tab" data-orb="5" onclick="setRadarOrbWindow('5')">5m</button>
+            <button class="sub-tab" data-orb="15" onclick="setRadarOrbWindow('15')">15m</button>
+            <button class="sub-tab" data-orb="30" onclick="setRadarOrbWindow('30')">30m</button>
+            <button class="sub-tab" data-orb="45" onclick="setRadarOrbWindow('45')">45m</button>
+            <button class="sub-tab active" data-orb="60" onclick="setRadarOrbWindow('60')">60m</button>
+          </div></div>
+        <div class="fp-group"><div class="fp-label">Saved filters (max 3, this browser)</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            <div id="radarSavedFilters" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+            <button class="secondary se-btn-sm" onclick="saveRadarFilter()">☆ Save current</button>
+          </div></div>
+        <div class="fp-foot">
+          <button class="secondary se-btn-sm" onclick="resetRadarFilters()">Reset all filters</button>
+          <button class="primary se-btn-sm" onclick="seTogglePopover('radarFilterPanel', document.getElementById('radarFiltersBtn'))">Done</button>
+        </div>
+      </div>
     </div>
+    <div id="radarTopPicksBanner"></div>
 
-    <div class="card">
-      <div id="radarTableWrap"><div class="loading">Loading startup cache…</div></div>
-    </div>
+    <div class="rlist" id="radarTableWrap"><div class="loading">Loading the last scan…</div></div>
   </div>
 
   <!-- ============ TAB: Stock for day (Smart Money BUY list) ============ -->
@@ -411,7 +489,7 @@
         <p class="help-text">Intraday BUY/SELL calls from a Smart Money market-structure read (CHoCH/BOS, order blocks, liquidity sweeps). Stop-loss is the structural swing point; targets are the next opposing structure level.</p>
       </div>
       <div class="topbar-actions">
-        <button class="primary" id="stockdayBtn" onclick="runStockForDay(true)">Run Scan</button>
+        <button class="primary" id="stockdayBtn" onclick="runStockForDay(true)">↻ Refresh</button>
       </div>
     </div>
     <div class="sub-tabs" id="stockdayUniverseTabs">
@@ -422,7 +500,7 @@
       <button class="sub-tab {% if stock_for_day_universe == 'fno' %}active{% endif %}" data-universe="fno" onclick="switchStockdayUniverse('fno')">F&amp;O</button>
     </div>
     <div class="card">
-      <div id="stockdayTableWrap"><div class="loading">Loading startup cache…</div></div>
+      <div id="stockdayTableWrap"><div class="loading">Loading the last scan…</div></div>
     </div>
   </div>
 
@@ -454,50 +532,118 @@
     <div class="topbar">
       <div>
         <h1>Stage 2 (Yahoo Finance)</h1>
-        <p class="meta" id="stage2Meta">Stage 2 uptrend filter + inside-bar/doji pullback setup · click Run Scan</p>
+        <p class="meta" id="stage2Meta">Stage 2 uptrend filter + inside-bar/doji pullback setup</p>
         <p class="help-text">Filter: turnover ≥ ₹3 cr, Close ≥ 75% of 52-week high, Close ≥ weekly SMA10 ≥ weekly SMA30, Close ≥ SMA50; Nifty 50 excluded. Setup: ≥30% prior thrust, ≥12% pullback, then an Inside Bar / Doji. Entry above its high, SL below its low, book 1/3 (bull) or 1/2 (bear) at 1:4, trail with 10 EMA then 20 EMA. Data comes from Yahoo Finance (no Kite needed).</p>
       </div>
       <div class="topbar-actions">
-        <input id="s2Capital" type="number" value="500000" step="50000" title="Capital (₹)" style="width:100px"> <input id="s2Risk" type="number" value="1" step="0.25" title="Risk per trade (%)" style="width:60px">% <select class="universe-select" id="stage2Universe" title="Universe">
+        <input id="s2Capital" type="number" value="500000" step="50000" title="Capital (₹)" style="width:100px"> <input id="s2Risk" type="number" value="1" step="0.25" title="Risk per trade (%)" style="width:60px">% <select class="universe-select" id="stage2Universe" title="Universe" onchange="runStage2(false)">
           <option value="nifty100">Nifty 100</option>
           <option value="nifty200" selected>Nifty 200</option>
           <option value="nifty500">Nifty 500</option>
           <option value="fno">F&amp;O stocks</option>
         </select>
-        <button class="primary" id="stage2Btn" onclick="runStage2(true)">Run Scan</button>
+        <button class="primary" id="stage2Btn" onclick="runStage2(true)">↻ Refresh</button>
       </div>
     </div>
     <div class="card">
-      <div id="stage2TableWrap"><div class="empty">Click Run Scan (takes ~1 min: downloads daily data from Yahoo).</div></div>
+      <div id="stage2TableWrap"><div class="loading">Loading the last scan…</div></div>
     </div>
   </div>
 
   <!-- ============ TAB: DarvaX (Darvas Box) ============ -->
   <div class="tab-page" id="page-darvax">
-    <div class="topbar">
+    <style>
+      .dv-head { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px 20px; margin-bottom: 14px; display: flex; gap: 16px; align-items: flex-start; }
+      .dv-head h1 { font-size: 24px; font-weight: 750; letter-spacing: -.02em; margin: 0; line-height: 1.15; }
+      .dv-asof { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-muted); margin-top: 4px; }
+      .dv-asof::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--primary); }
+      .dv-desc { font-size: 14px; color: var(--text-muted); margin: 10px 0 4px; max-width: 760px; line-height: 1.5; }
+      .dv-note { font-size: 12px; color: var(--text-muted); margin: 6px 0 0; }
+      .dv-head-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+      .dv-filters { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px 16px; margin-bottom: 14px; }
+      .dv-frow { display: grid; grid-template-columns: minmax(200px, 2fr) repeat(3, minmax(140px, 1fr)); gap: 12px; }
+      .dv-frow label { display: block; font-size: 12.5px; color: var(--text-muted); margin-bottom: 5px; }
+      .dv-frow input, .dv-frow select { width: 100%; box-sizing: border-box; }
+      .dv-quick { display: flex; align-items: center; gap: 6px; margin-top: 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-muted); }
+      .dv-quick button { background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 5px 10px; font: inherit; font-size: 13px; font-weight: 600; color: var(--text); cursor: pointer; }
+      .dv-quick button.active { background: var(--primary-soft-bg); border-color: var(--primary-border); color: var(--primary-deep); }
+      .dv-bar { display: flex; align-items: center; justify-content: space-between; margin: 4px 2px 10px; font-size: 13px; color: var(--text-muted); font-weight: 600; }
+      .dv-view { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface); }
+      .dv-view button { border: 0; background: transparent; padding: 6px 14px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--text-muted); }
+      .dv-view button.active { background: var(--primary-soft-bg); color: var(--primary-deep); }
+      .dv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+      .dv-card { background: var(--surface); border: 1px solid var(--primary-border); border-radius: var(--radius-md); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+      .dv-card.broke { border-color: var(--border); }
+      .dv-top { display: flex; justify-content: space-between; align-items: flex-start; }
+      .dv-sym { font-size: 16px; font-weight: 750; color: var(--text); }
+      .dv-price { font-size: 22px; font-weight: 750; letter-spacing: -.01em; margin-top: 2px; }
+      .dv-score { font-size: 12.5px; font-weight: 700; color: var(--primary-deep); text-align: right; }
+      .dv-star { border: 1px solid var(--border); background: var(--surface); border-radius: 8px; width: 34px; height: 34px; cursor: pointer; font-size: 16px; color: var(--text-muted); }
+      .dv-star.on { color: #d29b00; border-color: #f1d27a; }
+      .dv-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+      .dv-chip { font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 6px; background: var(--surface-2); color: var(--text-muted); white-space: nowrap; }
+      .dv-chip.solid { background: var(--primary-deep); color: #fff; }
+      .dv-chip.green { background: var(--positive-soft); color: var(--primary-deep); }
+      .dv-chip.red { background: var(--negative-soft); color: var(--negative); }
+      .dv-obs { border-top: 1px solid var(--border); padding-top: 10px; }
+      .dv-obs h4 { margin: 0 0 6px; font-size: 13.5px; font-weight: 700; }
+      .dv-obs ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--text-muted); line-height: 1.7; }
+      .dv-obs li::marker { color: var(--primary); }
+      .dv-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid var(--border); padding-top: 10px; }
+      .dv-stats span { display: block; font-size: 11.5px; color: var(--text-muted); }
+      .dv-stats b { font-size: 14px; }
+      .dv-actions { display: flex; gap: 8px; }
+      .dv-actions a.dv-analyze { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--primary-deep); color: #fff; border-radius: 8px; padding: 9px 12px; font-weight: 700; font-size: 13.5px; }
+      .dv-actions a.dv-icon { display: inline-flex; align-items: center; justify-content: center; width: 38px; border: 1px solid var(--border); border-radius: 8px; color: var(--text-muted); }
+      .dv-section { margin: 18px 2px 10px; font-size: 13.5px; font-weight: 700; color: var(--negative); }
+      @media (max-width: 760px) { .dv-frow { grid-template-columns: 1fr 1fr; } .dv-head { flex-direction: column; } .dv-head-actions { margin-left: 0; } }
+    </style>
+    <div class="dv-head">
+      <span class="se-page-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 12h8"/></svg></span>
       <div>
-        <h1>DarvaX (Darvas Box)</h1>
-        <p class="meta" id="darvaxMeta">Daily Darvas box breakout (3-session-stall top/bottom) + volume spike · loading…</p>
-        <p class="help-text">Classic Darvas Box: a stock makes a new high, stalls in a tight range for 3+ sessions (the "box"), then breaks above the box top on volume. Stop-loss is the box bottom. "Weekly" uses the same logic on weekly candles for higher-conviction, slower setups.</p>
+        <h1>Darvas Box Scanner</h1>
+        <div class="dv-asof" id="darvaxAsOf">Loading the last scan…</div>
+        <p class="dv-desc">Stocks that made a new high and then paused in a tight box for 3+ sessions: still inside the box, near its top, or already closed above it on a volume spike. The box bottom is the stop-loss reference.</p>
+        <p class="dv-note" id="darvaxMeta">Updates in the background every 15 minutes during market hours · research only, not investment advice.</p>
       </div>
-      <div class="topbar-actions">
-        <select class="universe-select" id="darvaxTimeframe" title="Box timeframe">
-          <option value="daily">Daily</option>
-          <option value="weekly">Weekly (higher conviction)</option>
-        </select>
-        <button class="primary" id="darvaxBtn" onclick="runDarvax(true)">Run Scan</button>
+      <div class="dv-head-actions">
+        <button class="secondary" id="darvaxBtn" onclick="runDarvax(true)" title="Rescan now">↻ Refresh</button>
       </div>
     </div>
-    <div class="sub-tabs" id="darvaxUniverseTabs">
-      <button class="sub-tab {% if darvax_universe == 'nifty50' %}active{% endif %}" data-universe="nifty50" onclick="switchDarvaxUniverse('nifty50')">Nifty 50</button>
-      <button class="sub-tab {% if darvax_universe == 'nifty100' %}active{% endif %}" data-universe="nifty100" onclick="switchDarvaxUniverse('nifty100')">Nifty 100</button>
-      <button class="sub-tab {% if darvax_universe == 'nifty200' or not darvax_universe %}active{% endif %}" data-universe="nifty200" onclick="switchDarvaxUniverse('nifty200')">Nifty 200</button>
-      <button class="sub-tab {% if darvax_universe == 'nifty500' %}active{% endif %}" data-universe="nifty500" onclick="switchDarvaxUniverse('nifty500')">Nifty 500</button>
-      <button class="sub-tab {% if darvax_universe == 'fno' %}active{% endif %}" data-universe="fno" onclick="switchDarvaxUniverse('fno')">F&amp;O</button>
+    <div class="dv-filters">
+      <div class="dv-frow">
+        <div><label for="darvaxSearch">Search stocks</label><input class="se-input" id="darvaxSearch" type="search" placeholder="Search symbol…" oninput="renderDarvaxTable()"></div>
+        <div><label for="darvaxUniverse">Index filter</label>
+          <select class="universe-select" id="darvaxUniverse" onchange="switchDarvaxUniverse(this.value)">
+            <option value="nifty50" {% if darvax_universe == 'nifty50' %}selected{% endif %}>Nifty 50</option><option value="nifty100" {% if darvax_universe == 'nifty100' %}selected{% endif %}>Nifty 100</option><option value="nifty200" {% if darvax_universe == 'nifty200' or not darvax_universe %}selected{% endif %}>Nifty 200</option><option value="nifty500" {% if darvax_universe == 'nifty500' %}selected{% endif %}>Nifty 500</option><option value="fno" {% if darvax_universe == 'fno' %}selected{% endif %}>F&amp;O stocks</option>
+          </select></div>
+        <div><label for="darvaxTimeframe">Timeframe</label>
+          <select class="universe-select" id="darvaxTimeframe" title="Box timeframe">
+            <option value="daily">Daily boxes</option>
+            <option value="weekly">Weekly boxes</option>
+          </select></div>
+        <div><label for="darvaxSort">Sort by</label>
+          <select class="universe-select" id="darvaxSort" onchange="darvaxSortKey=this.value; darvaxSortDir=['box_height_pct','dist_from_ath_pct','dist_to_top_pct'].includes(this.value)?1:-1; renderDarvaxTable()">
+            <option value="quality">Highest score</option>
+            <option value="volume_ratio">Biggest volume surge</option>
+            <option value="dist_to_top_pct">Closest to box top</option>
+            <option value="dist_from_ath_pct">Closest to high</option>
+            <option value="breakout_date">Newest breakout</option>
+            <option value="box_height_pct">Tightest box</option>
+          </select></div>
+      </div>
+      <div class="dv-quick" id="darvaxQuick">Quick filters
+        <button class="active" data-q="all" onclick="setDarvaxQuick('all')">All</button>
+        <button data-q="IN_BOX" onclick="setDarvaxQuick('IN_BOX')">In box</button>
+        <button data-q="NEAR_TOP" onclick="setDarvaxQuick('NEAR_TOP')">Near top</button>
+        <button data-q="BREAKOUT" onclick="setDarvaxQuick('BREAKOUT')">Fresh breakout</button>
+        <button data-q="TRIGGERED" onclick="setDarvaxQuick('TRIGGERED')">Holding above box</button>
+        <button data-q="INVALIDATED" onclick="setDarvaxQuick('INVALIDATED')">Broke the box</button>
+      </div>
     </div>
-    <div class="card">
-      <div id="darvaxTableWrap"><div class="loading">Loading startup cache…</div></div>
-    </div>
+    <div class="dv-bar"><span id="darvaxShowing"></span>
+      <span class="dv-view"><button class="active" data-v="cards" onclick="setDarvaxView('cards')">Cards</button><button data-v="table" onclick="setDarvaxView('table')">Table</button></span></div>
+    <div id="darvaxTableWrap"><div class="loading">Loading the last scan…</div></div>
   </div>
 
   <!-- ============ TAB: DarvaX Backtest (6M) ============ -->
@@ -511,7 +657,39 @@
       <button class="primary" id="darvaxBtBtn" onclick="runDarvaxBacktest(true)">Run Backtest</button>
     </div>
     <div class="card">
-      <div id="darvaxBtWrap"><div class="loading">Loading startup cache…</div></div>
+      <div id="darvaxBtWrap"><div class="loading">Loading the last scan…</div></div>
+    </div>
+  </div>
+
+  <!-- ============ TAB: Wick Sequence Breakout (combined live + backtest) ============ -->
+  <div class="tab-page" id="page-wsb">
+    <div class="topbar">
+      <div>
+        <h1>Wick Sequence Breakout <span id="wsbCached" style="display:none; font-size:11px; font-weight:700; letter-spacing:0.04em; color:var(--text-muted); background:var(--surface-2); border-radius:4px; padding:2px 7px; margin-left:8px; vertical-align:middle;">CACHED</span></h1>
+        <p class="meta" id="wsbMeta">A cluster of wick-rejection/absorption candles, then a breakout confirmed by which side carried more of the window's volume · loading…</p>
+        <p class="help-text">Ported from a public TradingView Pine Script v6 indicator ("Wick Sequence Breakout" by Uncle_the_shooter, MPL-2.0). Needs real traded volume per bar, so this only ever scans equities/F&amp;O stocks — never an index. "Breakout" rows below are confirmed BUY or SELL signals, with entry/stop/TP1-3 computed from ATR (config.py's WSB_* settings) and flagged against the existing MTF trend read (aligned/counter-trend/unknown) without suppressing counter-trend signals, matching the Pine original. A Telegram alert fires automatically for both BUY and SELL breakouts, but only on the Nifty 50 universe (config.py's WSB_ALERT_UNIVERSE) regardless of which universe this tab is showing — see telegram_alerts.py's setup steps if alerts aren't arriving. This is a brand-new, unvalidated feature — check the Backtest tab and a few charts yourself before trusting any live signal.</p>
+      </div>
+      <button class="primary" id="wsbBtn" onclick="runWsb(true)">↻ Refresh</button>
+    </div>
+    <div class="sub-tabs" id="wsbUniverseTabs">
+      <button class="sub-tab {% if wsb_universe == 'nifty50' %}active{% endif %}" data-universe="nifty50" onclick="switchWsbUniverse('nifty50')">Nifty 50</button>
+      <button class="sub-tab {% if wsb_universe == 'nifty100' %}active{% endif %}" data-universe="nifty100" onclick="switchWsbUniverse('nifty100')">Nifty 100</button>
+      <button class="sub-tab {% if wsb_universe == 'nifty200' %}active{% endif %}" data-universe="nifty200" onclick="switchWsbUniverse('nifty200')">Nifty 200</button>
+      <button class="sub-tab {% if wsb_universe == 'nifty500' %}active{% endif %}" data-universe="nifty500" onclick="switchWsbUniverse('nifty500')">Nifty 500</button>
+      <button class="sub-tab {% if wsb_universe == 'fno' or not wsb_universe %}active{% endif %}" data-universe="fno" onclick="switchWsbUniverse('fno')">F&amp;O</button>
+    </div>
+    <div class="sub-tabs" style="margin-top:6px;">
+      <button class="sub-tab active" id="wsbModeLiveBtn" onclick="switchWsbMode('live')">Live Formations</button>
+      <button class="sub-tab" id="wsbModeBtBtn" onclick="switchWsbMode('backtest')">Backtest (3M)</button>
+    </div>
+    <div class="card" id="wsbLivePane">
+      <div id="wsbTableWrap"><div class="loading">Loading…</div></div>
+    </div>
+    <div class="card" id="wsbBtPane" style="display:none">
+      <div style="display:flex; justify-content:flex-end; margin-bottom:0.8rem;">
+        <button class="primary" id="wsbBtBtn" onclick="runWsbBacktest(true)">Run Backtest</button>
+      </div>
+      <div id="wsbBtWrap"><div class="loading">Click "Run Backtest" to fetch history and simulate every past breakout…</div></div>
     </div>
   </div>
 
@@ -534,7 +712,7 @@
         <p class="help-text">Ankur Patel's method: a stock that did nothing (no big move) suddenly reacts to a surprise — results, a new order, a policy change, promoter change — with a big one-day move (5.5%+) on unusually heavy volume ("day-0", &gt;=300% of its own 50-day average). Because Indian circuit filters make the reaction candle itself unsafe to buy, this waits for a tight range-contraction pullback candle afterward: its high is the entry, its low the stop. WATCHING = pullback candle formed (or day-0 just happened), not broken out yet. TRIGGERED = it broke out recently, not gapped-and-chased. "Target" is a technical projection (day-0's own candle range, projected from entry) and gates what shows here (stop capped at 4%, R:R floor 1.5) — "1:3 (book 50%)" is Ankur's own stated convention (book half there, trail the rest below the 20 EMA) shown for reference, it doesn't gate the list. The Signals column layers in Oliver Kell's EMA-stack/price-cycle overlay (2026-08-22): TREND = 10/20 EMA/50 SMA stacked at the pivot (soft scoring bonus, doesn't reject setups), ADD = a later base after this day-0 already broke out once (position-building, not a fresh idea), BLOW-OFF = extended far from the 10 EMA on a volume spike (his cue to take profit/reduce — informational only, doesn't drive an auto-exit).</p>
       </div>
       <div class="topbar-actions">
-        <button class="primary" id="episodicPivotBtn" onclick="runEpisodicPivot(true)">Run Scan</button>
+        <button class="primary" id="episodicPivotBtn" onclick="runEpisodicPivot(true)">↻ Refresh</button>
       </div>
     </div>
     <div class="sub-tabs" id="episodicPivotUniverseTabs">
@@ -545,7 +723,7 @@
       <button class="sub-tab {% if episodic_pivot_universe == 'fno' %}active{% endif %}" data-universe="fno" onclick="switchEpisodicPivotUniverse('fno')">F&amp;O</button>
     </div>
     <div class="card">
-      <div id="episodicPivotTableWrap"><div class="loading">Loading startup cache…</div></div>
+      <div id="episodicPivotTableWrap"><div class="loading">Loading the last scan…</div></div>
     </div>
   </div>
 
@@ -560,7 +738,7 @@
       <button class="primary" id="epBtBtn" onclick="runEpBacktest(true)">Run Backtest</button>
     </div>
     <div class="card">
-      <div id="epBtWrap"><div class="loading">Loading startup cache…</div></div>
+      <div id="epBtWrap"><div class="loading">Loading the last scan…</div></div>
     </div>
   </div>
 
@@ -592,7 +770,7 @@
 
 <script>
 function serverDownMsg() {
-  return 'Server not reachable. In the terminal run: <code>python .\\app.py</code> then click Run Scan again.';
+  return 'Server not reachable. In the terminal run: <code>python .\\app.py</code> then click Refresh again.';
 }
 
 async function fetchJson(url, options) {
@@ -602,13 +780,17 @@ async function fetchJson(url, options) {
   } catch (e) {
     throw new Error(serverDownMsg());
   }
+  applyScanPause(res.headers.get('X-Scan-Paused'));
   const text = await res.text();
   let data;
   try {
     data = JSON.parse(text);
   } catch (e) {
+    // Non-JSON answers come from the Cloudflare tunnel, not from the app.
+    if (res.status === 524) throw new Error('The request took longer than 100 seconds, so the Cloudflare tunnel gave up (HTTP 524). The app is still running; the scan may finish in the background. Try again in a minute.');
+    if ([502, 503, 504, 530].includes(res.status)) throw new Error(`The app is not answering through the tunnel (HTTP ${res.status}). Check that python app.py is running on the PC.`);
     throw new Error(
-      'Server returned non-JSON (HTTP ' + res.status + '). Restart with: python .\\app.py — '
+      'Server returned non-JSON (HTTP ' + res.status + '). If the app was just changed, restart it with: python .\\app.py — '
       + text.slice(0, 100).replace(/\s+/g, ' ')
     );
   }
@@ -726,7 +908,7 @@ function smSignalPill(row) {
   if (sig === 'SELL') return '<span class="pill stop_hit">SELL</span>';
   if (sig === 'READY') {
     const side = row.smart_money_side ? ` ${row.smart_money_side}` : '';
-    return `<span class="pill" style="background:rgba(240,189,100,.12);color:#f0bd64">READY${side}</span>`;
+    return `<span class="pill" style="background:var(--warning-soft);color:var(--warning)">READY${side}</span>`;
   }
   return '<span class="pill" style="background:var(--surface-2);color:var(--text-muted)">NEUTRAL</span>';
 }
@@ -737,14 +919,28 @@ function symbolWithChart(row, extraHtml = '') {
 }
 
 let marketWasOpen = null;
+// "Scans paused until 9:15 AM tomorrow" from the server (X-Scan-Paused
+// header on every /api answer; config.SCAN_RESUME_AT / SCAN_PAUSE_AFTER).
+let scanPauseLabel = '';
+function applyScanPause(h) {
+  if (h == null) return;
+  scanPauseLabel = h === '0' ? '' : h;
+  const text = document.getElementById('marketStatusText');
+  if (text && marketWasOpen !== null) text.textContent = marketWasOpen ? 'Market Open' : (scanPauseLabel || 'Market Closed');
+  if (text) text.parentElement.title = scanPauseLabel ? scanPauseLabel + '. Pages show the last results until then.' : '';
+}
+
 function updateMarketStatus(marketOpen) {
   const pill = document.getElementById('marketStatus');
   const text = document.getElementById('marketStatusText');
   if (marketOpen) {
     pill.className = 'status-pill open'; text.textContent = 'Market Open';
   } else {
-    pill.className = 'status-pill closed'; text.textContent = 'Market Closed';
+    pill.className = 'status-pill closed'; text.textContent = scanPauseLabel || 'Market Closed';
   }
+  // Scans are paused outside the window: make sure no auto-refresh runs,
+  // even when the page was opened after the close (no open->closed change).
+  if (!marketOpen) { stopLivePolling('sector'); stopLivePolling('trending'); stopLivePolling('radar'); }
   // Stop client-side live-polling once the market closes (no point hitting
   // the server every few seconds when it's just going to hand back the
   // same cached data) and resume it automatically once it reopens, for
@@ -779,13 +975,17 @@ let trendingLoaded = false;
 let stockdayLoaded = false;
 let darvaxLoaded = false;
 let radarLoaded = false;
+let wsbLoaded = false;
+let stage2Loaded = false;
 
 function switchTab(tab) {
   activeTab = tab;
   document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
   document.querySelectorAll('.mobile-nav-item').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
   document.querySelectorAll('.tab-page').forEach(el => el.classList.toggle('active', el.id === 'page-' + tab));
-  // Scanner tabs only load on explicit Run Scan / Run Backtest clicks —
+  if (window.paintNavGroups) paintNavGroups(tab);
+  // Pattern tabs list the last saved scan the moment they open; the server
+  // rescans them in the background (PATTERN_AUTO_REFRESH_MINUTES).
   // keep the server running via: python .\app.py
   // My Trades is a manual price-tracking log, not a live feed - loads once
   // on tab open, no auto-refresh (see api_tracked in app.py, which no
@@ -807,6 +1007,8 @@ function switchTab(tab) {
   if (tab === 'episodicpivot' && !episodicPivotData) { runEpisodicPivot(false); }
   if (tab === 'epbacktest' && !epBtData) { runEpBacktest(false); }
   if (tab === 'darvaxbacktest' && !darvaxBtData) { runDarvaxBacktest(false); }
+  if (tab === 'wsb' && !wsbLoaded) { wsbLoaded = true; runWsb(false); }
+  if (tab === 'stage2' && !stage2Loaded) { stage2Loaded = true; runStage2(false); }
 }
 
 // ---------------- Live auto-refresh (Sector Analysis / Trending / My Trades) ----------------
@@ -817,24 +1019,73 @@ function switchTab(tab) {
 const LIVE_POLL_CONFIG = {
   sector: { fn: () => runSectorScan(true), intervalMs: 25000 },
   trending: { fn: () => runTrendingScan(true), intervalMs: 30000 },
-  radar: { fn: () => runBreakoutRadar(true), intervalMs: 30000 },
+  // Breakout Radar: full rescan every 5 min (each scan re-pulls today's
+  // intraday candles; see INTRADAY_CACHE_TTL_MINUTES in kite_client.py).
+  radar: { fn: () => runBreakoutRadar(true), intervalMs: 5 * 60 * 1000 },
 };
 const _liveTimers = {};
+const _liveNextAt = {};
+let radarAutoOn = localStorage.getItem('radarAutoRefresh') !== 'off';
 
 function startLivePolling(key) {
   if (_liveTimers[key]) return;
   const cfg = LIVE_POLL_CONFIG[key];
   if (!cfg) return;
-  _liveTimers[key] = setInterval(cfg.fn, cfg.intervalMs);
+  // Radar: only when Auto is on and the browser tab is actually visible.
+  if (key === 'radar' && (!radarAutoOn || document.hidden)) { updateRadarCountdown(); return; }
+  // Nothing auto-refreshes while scans are paused (after 15:30 / weekends).
+  if (marketWasOpen === false) { if (key === 'radar') updateRadarCountdown(); return; }
+  _liveNextAt[key] = Date.now() + cfg.intervalMs;
+  _liveTimers[key] = setInterval(() => { _liveNextAt[key] = Date.now() + cfg.intervalMs; cfg.fn(); }, cfg.intervalMs);
   const pill = document.getElementById('live-' + key);
   if (pill) pill.style.display = 'inline-block';
+  if (key === 'radar') updateRadarCountdown();
 }
 
 function stopLivePolling(key) {
   if (_liveTimers[key]) { clearInterval(_liveTimers[key]); delete _liveTimers[key]; }
+  delete _liveNextAt[key];
   const pill = document.getElementById('live-' + key);
   if (pill) pill.style.display = 'none';
+  if (key === 'radar') updateRadarCountdown();
 }
+
+function updateRadarCountdown() {
+  const el = document.getElementById('radarCountdown');
+  const btn = document.getElementById('radarAutoBtn');
+  if (btn) { btn.classList.toggle('active', radarAutoOn); btn.textContent = '⟳ Auto 5m: ' + (radarAutoOn ? 'ON' : 'OFF'); }
+  if (!el) return;
+  if (!radarAutoOn) { el.textContent = 'auto-refresh off'; return; }
+  if (_radarScanInFlight) { el.textContent = 'refreshing…'; return; }
+  const at = _liveNextAt.radar;
+  if (!at) { el.textContent = document.hidden ? 'paused' : (marketWasOpen === false ? (scanPauseLabel || 'paused · market closed') : ''); return; }
+  const secs = Math.max(0, Math.round((at - Date.now()) / 1000));
+  el.textContent = `next refresh in ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
+}
+setInterval(updateRadarCountdown, 1000);
+
+function toggleRadarAuto() {
+  radarAutoOn = !radarAutoOn;
+  localStorage.setItem('radarAutoRefresh', radarAutoOn ? 'on' : 'off');
+  if (radarAutoOn && activeTab === 'radar') startLivePolling('radar'); else stopLivePolling('radar');
+  updateRadarCountdown();
+}
+window.toggleRadarAuto = toggleRadarAuto;
+
+// Pause the Radar's 5-min rescan while the browser tab is hidden; on return,
+// rescan straight away if a cycle was missed, then resume the timer.
+let _radarHiddenAt = null;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    if (_liveTimers.radar) { _radarHiddenAt = Date.now(); stopLivePolling('radar'); }
+    return;
+  }
+  if (activeTab !== 'radar' || !radarAutoOn || marketWasOpen === false) return;
+  const missed = _radarHiddenAt !== null && (Date.now() - _radarHiddenAt) >= LIVE_POLL_CONFIG.radar.intervalMs;
+  _radarHiddenAt = null;
+  if (missed) runBreakoutRadar(true);
+  startLivePolling('radar');
+});
 
 // Watchdog: keeps checking market_open even while live-polling is fully
 // stopped (market closed), so reopening next session is actually noticed
@@ -859,13 +1110,13 @@ async function runCustomBaskets(forceRefresh) {
   try {
     const url = forceRefresh ? '/api/custom_baskets?refresh=1' : '/api/custom_baskets';
     const d = await fetchJson(url);
-    meta.textContent = `${d.num_baskets} basket(s) · ${d.cached ? 'cached' : 'fresh scan'} · ${d.generated_at ? new Date(d.generated_at).toLocaleTimeString() : ''}`;
+    meta.textContent = `${d.num_baskets} basket(s) · ${d.cached ? 'cached' : 'fresh scan'} · ${d.generated_at ? scanStamp(d.generated_at) : ''}`;
     updateMarketStatus(d.market_open);
     const rows = (d.results || []).map(r => {
       const sign = (r.pct_change_1d ?? 0) >= 0 ? '+' : '';
       const cls = (r.pct_change_1d ?? 0) >= 0 ? 'pos' : 'neg';
       const breakoutBadge = r.breakout_20d
-        ? '<span class="pill" style="background:rgba(86,223,186,.11);color:#5fe0bc">🎯 BREAKOUT</span>'
+        ? '<span class="pill" style="background:var(--positive-soft);color:var(--primary-deep)">🎯 BREAKOUT</span>'
         : '<span class="pill" style="background:var(--surface-2);color:var(--text-muted)">—</span>';
       return `<tr>
         <td><strong>${r.name}</strong></td>
@@ -881,7 +1132,7 @@ async function runCustomBaskets(forceRefresh) {
   } catch (e) {
     wrap.innerHTML = '<div class="empty">Failed: ' + (e.message || e) + '</div>';
   }
-  if (btn) { btn.disabled = false; btn.textContent = 'Run Scan'; }
+  if (btn) { btn.disabled = false; btn.textContent = '↻ Refresh'; }
 }
 
 // ---------------- Sector Analysis ----------------
@@ -898,16 +1149,16 @@ async function runSectorScan(refresh = true) {
   try {
     const url = refresh ? '/api/scan_sector?refresh=1' : '/api/scan_sector';
     sectorData = await fetchJson(url);
-    const stamp = new Date(sectorData.generated_at).toLocaleTimeString();
+    const stamp = scanStamp(sectorData.generated_at);
     const src = sectorData.cached ? 'startup cache' : 'fresh scan';
     document.getElementById('sectorMeta').textContent =
-      `${sectorData.num_sectors} sectors · ${src} · ${stamp} · click Run Scan to refresh`;
+      `${sectorData.num_sectors} sectors · ${src} · ${stamp} · auto-refreshes in the background`;
     updateMarketStatus(sectorData.market_open);
     renderSectorTable();
   } catch (e) {
     document.getElementById('sectorTableWrap').innerHTML = '<div class="empty">Scan failed: ' + (e.message || e) + '</div>';
   }
-  btn.disabled = false; btn.textContent = 'Run Scan';
+  btn.disabled = false; btn.textContent = '↻ Refresh';
 }
 
 function setSectorSort(key) {
@@ -954,12 +1205,30 @@ function renderSectorTable() {
 
 // ---------------- Breakout Radar ----------------
 let radarData = null;
-let radarSortKey = 'rs_rank', radarSortDir = 1;
-let radarFilters = { sentiment: 'all', quadrant: 'all', orbWindow: '60', search: '', mtf: 'all', topPicksOnly: false };
+// Default ranking: intraday VWAP/EMA momentum score, strongest bullish first.
+let radarSortKey = 'im_score', radarSortDir = -1;
+let radarFilters = { sentiment: 'all', quadrant: 'all', orbWindow: '60', search: '', mtf: 'all', intraday: 'all', topPicksOnly: false };
 let radarUniverseMode = 'fno';
 let radarPage = 1;
 
+let _radarScanInFlight = false;
+function showRadarResult(d) {
+  radarData = d;
+  const stamp = scanStamp(d.generated_at);
+  document.getElementById('radarMeta').textContent =
+    `${d.universe_label || radarUniverseMode} · ${d.num_results} symbol(s) · scanned ${stamp}${d.last_scan_seconds ? ` in ${d.last_scan_seconds}s` : ''} · auto-refreshes in the background`;
+  updateMarketStatus(d.market_open);
+  radarPage = 1;
+  renderRadarKpis();
+  renderRadarTable();
+}
+
 async function runBreakoutRadar(refresh = true) {
+  // A full scan can take a while; never stack a second one on top (the
+  // 5-min auto-refresh just skips a cycle if the last one is still running).
+  if (_radarScanInFlight) return;
+  _radarScanInFlight = true;
+  let rerun = false;
   const btn = document.getElementById('radarBtn');
   const metaEl = document.getElementById('radarMeta');
   btn.disabled = true; btn.textContent = refresh ? 'Scanning...' : 'Loading...';
@@ -974,26 +1243,50 @@ async function runBreakoutRadar(refresh = true) {
     metaEl.textContent = 'Scanning for fresh data (can take a bit)... showing the last scan below until it\'s done.';
   }
   try {
-    const params = new URLSearchParams({ universe: radarUniverseMode });
+    const mode = radarUniverseMode;
+    const params = new URLSearchParams({ universe: mode });
     if (refresh) params.set('refresh', '1');
-    radarData = await fetchJson('/api/scan_breakout_radar?' + params.toString());
-    const stamp = new Date(radarData.generated_at).toLocaleTimeString();
-    const src = radarData.cached ? 'startup cache' : 'fresh scan';
-    metaEl.textContent =
-      `${radarData.universe_label || radarUniverseMode} · ${radarData.num_results} symbol(s) · ${src} · ${stamp} · click Run Scan to refresh`;
-    updateMarketStatus(radarData.market_open);
-    radarPage = 1;
-    renderRadarKpis();
-    renderRadarTable();
+    let d = await fetchJson('/api/scan_breakout_radar?' + params.toString());
+    // Scans run in the background on the server (a full F&O scan takes
+    // 1.5-3 min, longer than the tunnel's 100 s limit). Show what we have
+    // and poll the job until it finishes, then load the new result.
+    if (d.scan_running) {
+      if (!d.pending) showRadarResult(d);
+      else document.getElementById('radarTableWrap').innerHTML = '<div class="loading">Scanning F&amp;O stocks… the first scan after the app starts takes about 2–3 minutes.</div>';
+      const t0 = Date.now(); let fails = 0;
+      while (true) {
+        await new Promise(r => setTimeout(r, 4000));
+        if (radarUniverseMode !== mode) throw new Error('__universe_switched');
+        let st;
+        try { st = await fetchJson('/api/scan_breakout_radar/status?universe=' + encodeURIComponent(mode)); fails = 0; }
+        catch (e) { if (++fails >= 4) throw e; continue; }
+        const secs = st.scan_elapsed != null ? st.scan_elapsed : Math.round((Date.now() - t0) / 1000);
+        metaEl.textContent = `Scanning in the background… ${secs}s${st.last_scan_seconds ? ` (last scan took ${st.last_scan_seconds}s)` : ''}` + (d.pending ? '' : ' · showing the previous scan until it\'s done.');
+        if (!st.scan_running) break;
+        if (Date.now() - t0 > 10 * 60 * 1000) throw new Error('The scan is taking more than 10 minutes. Check the app window on the PC for errors.');
+      }
+      d = await fetchJson('/api/scan_breakout_radar?universe=' + encodeURIComponent(mode));
+    }
+    if (d.pending || (d.scan_error && !(d.results || []).length)) {
+      throw new Error(d.scan_error ? 'The scan failed on the server: ' + d.scan_error : 'No scan result yet. Click Refresh.');
+    }
+    showRadarResult(d);
+    if (d.scan_error) metaEl.textContent += ` · last scan failed (${d.scan_error}), showing the previous result`;
   } catch (e) {
-    if (!radarData) {
+    if (e && e.message === '__universe_switched') rerun = true;
+    else if (!radarData) {
       document.getElementById('radarTableWrap').innerHTML = '<div class="empty">Scan failed: ' + (e.message || e) + '</div>';
     } else {
       // Keep the last good scan on screen rather than replacing it with an error.
       metaEl.textContent = 'Refresh failed: ' + (e.message || e) + ' — showing the last successful scan.';
     }
   }
-  btn.disabled = false; btn.textContent = 'Run Scan';
+  btn.disabled = false; btn.textContent = '↻ Refresh';
+  _radarScanInFlight = false;
+  // The universe was switched while waiting: load the new universe instead.
+  if (rerun) return runBreakoutRadar(true);
+  // Restart the 5-min countdown from the end of this scan, manual or auto.
+  if (_liveTimers.radar) { stopLivePolling('radar'); startLivePolling('radar'); }
 }
 
 function switchRadarUniverse(mode) {
@@ -1015,37 +1308,84 @@ function renderRadarKpis() {
   const el = document.getElementById('radarKpis');
   if (!radarData) { el.innerHTML = ''; return; }
   const sc = radarData.sentiment_counts || {};
-  const qc = radarData.quadrant_counts || {};
-  const stc = radarData.strong_trend_counts || {};
+  const ic = radarData.intraday_counts || {};
+  // Thin stat strip: the four numbers you act on. Each one is also a quick
+  // filter (click again to clear). The other counts (MTF strong trend, RS
+  // quadrants) are shown next to their options in the Filters panel.
   el.innerHTML = `
-    <div class="kpi"><p class="label">Bullish</p><p class="value pos">${sc.bullish || 0}</p></div>
-    <div class="kpi"><p class="label">Bearish</p><p class="value neg">${sc.bearish || 0}</p></div>
-    <div class="kpi"><p class="label">Strong Bullish (15m/30m/1h)</p><p class="value pos">${stc.bullish || 0}</p></div>
-    <div class="kpi"><p class="label">Strong Bearish (15m/30m/1h)</p><p class="value neg">${stc.bearish || 0}</p></div>
-    <div class="kpi"><p class="label">Leading (ST)</p><p class="value">${qc.high_gear || 0}</p></div>
-    <div class="kpi"><p class="label">Improving (BD)</p><p class="value">${qc.early_spark || 0}</p></div>
-    <div class="kpi"><p class="label">Weakening (FD)</p><p class="value">${qc.peak_fade || 0}</p></div>
-    <div class="kpi"><p class="label">Lagging (WK)</p><p class="value">${qc.cold_floor || 0}</p></div>
-  `;
-
-  const banner = document.getElementById('radarTopPicksBanner');
-  if (!banner) return;
-  const picks = radarData.top_picks || [];
-  if (!picks.length) {
-    banner.innerHTML = '<span style="color:var(--text-muted);font-size:12px">No Top Picks right now — nothing is Strong-Trend-aligned (15m/30m/1h) yet.</span>';
-    return;
-  }
-  banner.innerHTML = 'Today\'s Top Picks: ' + picks.map(p => {
-    const cls = p.strength >= 0 ? 'pos' : 'neg';
-    return `<span class="pill ${cls === 'pos' ? 'target_hit' : 'stop_loss'}" style="margin-right:6px">
-      ${p.symbol} · Strength ${p.strength > 0 ? '+' : ''}${p.strength} · Confidence ${p.confidence_pct}%</span>`;
-  }).join('');
+    <div class="se-stat" data-stat="bullish" onclick="radarStatClick('bullish')" title="Daily sentiment bullish — click to filter">
+      <div class="k">Bullish</div><div class="v pos">${sc.bullish || 0} <small>${ic.strong_bullish || 0} strong intraday</small></div></div>
+    <div class="se-stat" data-stat="bearish" onclick="radarStatClick('bearish')" title="Daily sentiment bearish — click to filter">
+      <div class="k">Bearish</div><div class="v neg">${sc.bearish || 0} <small>${ic.strong_bearish || 0} strong intraday</small></div></div>
+    <div class="se-stat" data-stat="gbb_long" onclick="radarStatClick('gbb_long')" title="GBB long fired in the last 30 min or trade still open — click to filter">
+      <div class="k">GBB Long ▲</div><div class="v pos">${ic.gbb_long || 0}</div></div>
+    <div class="se-stat" data-stat="gbb_short" onclick="radarStatClick('gbb_short')" title="GBB short fired in the last 30 min or trade still open — click to filter">
+      <div class="k">GBB Short ▼</div><div class="v neg">${ic.gbb_short || 0}</div></div>`;
+  // counts beside the Filters-panel options
+  const qc = radarData.quadrant_counts || {}, stc = radarData.strong_trend_counts || {};
+  const setCt = (sel, n) => { const b = document.querySelector(sel); if (!b) return;
+    let s = b.querySelector('.ct'); if (!s) { s = document.createElement('span'); s.className = 'ct'; b.appendChild(s); } s.textContent = n; };
+  ['high_gear', 'early_spark', 'peak_fade', 'cold_floor'].forEach(q => setCt(`#radarQuadrantTabs [data-quadrant="${q}"]`, qc[q] || 0));
+  setCt('#radarMtfTabs [data-mtf="strong_bullish"]', stc.bullish || 0);
+  setCt('#radarMtfTabs [data-mtf="strong_bearish"]', stc.bearish || 0);
+  ['bullish', 'bearish', 'strong_bullish', 'strong_bearish', 'gbb_long', 'gbb_short'].forEach(k => setCt(`#radarImTabs [data-im="${k}"]`, ic[k] || 0));
+  paintRadarStatActive();
 }
+
+function paintRadarStatActive() {
+  document.querySelectorAll('#radarKpis .se-stat').forEach(s => {
+    const k = s.dataset.stat;
+    s.classList.toggle('active', (k === 'bullish' || k === 'bearish') ? radarFilters.sentiment === k : radarFilters.intraday === k);
+  });
+  const n = ['quadrant', 'mtf', 'intraday'].filter(k => (radarFilters[k] || 'all') !== 'all').length;
+  const c = document.getElementById('radarFilterCount');
+  if (c) { c.hidden = !n; c.textContent = n; }
+}
+
+function radarStatClick(k) {
+  if (k === 'bullish' || k === 'bearish') setRadarSentiment(radarFilters.sentiment === k ? 'all' : k);
+  else setRadarIntraday(radarFilters.intraday === k ? 'all' : k);
+}
+window.radarStatClick = radarStatClick;
+
+function resetRadarFilters() {
+  setRadarQuadrant('all'); setRadarMtf('all'); setRadarIntraday('all'); setRadarSentiment('all');
+  if (radarFilters.topPicksOnly) toggleRadarTopPicks();
+  const s = document.getElementById('radarSearch'); if (s) { s.value = ''; radarFilters.search = ''; }
+  renderRadarTable();
+}
+window.resetRadarFilters = resetRadarFilters;
+
+function setRadarSortFromSelect(key) {
+  radarSortKey = key;
+  radarSortDir = key === 'symbol' || key === 'rs_rank' ? 1 : -1;
+  if (key === 'im_score' && (radarFilters.intraday.endsWith('bearish') || radarFilters.intraday === 'gbb_short')) radarSortDir = 1;
+  radarPage = 1;
+  renderRadarTable();
+}
+window.setRadarSortFromSelect = setRadarSortFromSelect;
+
+// ---- shared popover helper (info "i" button, Filters dropdown) ----
+function seTogglePopover(id, btn) {
+  const p = document.getElementById(id); if (!p) return;
+  const open = p.hidden;
+  document.querySelectorAll('.se-popover').forEach(x => { if (x !== p) x.hidden = true; });
+  document.querySelectorAll('[aria-expanded="true"]').forEach(b => { if (b !== btn) b.setAttribute('aria-expanded', 'false'); });
+  p.hidden = !open;
+  if (btn) btn.setAttribute('aria-expanded', String(open));
+}
+window.seTogglePopover = seTogglePopover;
+document.addEventListener('click', (ev) => {
+  if (ev.target.closest('.se-popover') || ev.target.closest('[aria-expanded]')) return;
+  document.querySelectorAll('.se-popover').forEach(x => { x.hidden = true; });
+  document.querySelectorAll('[aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+});
+
 
 function setRadarSentiment(v) {
   radarFilters.sentiment = v;
   radarPage = 1;
-  document.querySelectorAll('#radarSentimentTabs .sub-tab').forEach(el => el.classList.toggle('active', el.dataset.sentiment === v));
+  document.querySelectorAll('#radarSentimentTabs .sub-tab[data-sentiment]').forEach(el => el.classList.toggle('active', el.dataset.sentiment === v));
   renderRadarTable();
 }
 window.setRadarSentiment = setRadarSentiment;
@@ -1065,6 +1405,16 @@ function setRadarMtf(v) {
   renderRadarTable();
 }
 window.setRadarMtf = setRadarMtf;
+
+function setRadarIntraday(v) {
+  radarFilters.intraday = v;
+  radarPage = 1;
+  // Bearish views rank the most negative score first; others the most positive.
+  if (radarSortKey === 'im_score') radarSortDir = (v.endsWith('bearish') || v === 'gbb_short') ? 1 : -1;
+  document.querySelectorAll('#radarImTabs .sub-tab').forEach(el => el.classList.toggle('active', el.dataset.im === v));
+  renderRadarTable();
+}
+window.setRadarIntraday = setRadarIntraday;
 
 function setRadarOrbWindow(v) {
   radarFilters.orbWindow = v;
@@ -1087,7 +1437,7 @@ function setRadarPage(p) {
 window.setRadarPage = setRadarPage;
 
 function setRadarSort(key) {
-  if (radarSortKey === key) { radarSortDir *= -1; } else { radarSortKey = key; radarSortDir = 1; }
+  if (radarSortKey === key) { radarSortDir *= -1; } else { radarSortKey = key; radarSortDir = key === 'im_score' ? -1 : 1; }
   radarPage = 1;
   renderRadarTable();
 }
@@ -1102,6 +1452,13 @@ function radarFilteredRows() {
     if (radarFilters.quadrant !== 'all' && r.quadrant !== radarFilters.quadrant) return false;
     if (radarFilters.mtf === 'strong_bullish' && !(r.strong_trend && r.trend_direction === 'bullish')) return false;
     if (radarFilters.mtf === 'strong_bearish' && !(r.strong_trend && r.trend_direction === 'bearish')) return false;
+    const im = radarFilters.intraday || 'all';
+    if (im === 'bullish' && r.im_direction !== 'bullish') return false;
+    if (im === 'bearish' && r.im_direction !== 'bearish') return false;
+    if (im === 'strong_bullish' && !(r.im_strong && r.im_direction === 'bullish')) return false;
+    if (im === 'strong_bearish' && !(r.im_strong && r.im_direction === 'bearish')) return false;
+    if (im === 'gbb_long' && !r.gbb_long) return false;
+    if (im === 'gbb_short' && !r.gbb_short) return false;
     if (radarFilters.search && !r.symbol.includes(radarFilters.search)) return false;
     return true;
   });
@@ -1119,6 +1476,45 @@ function fmtOrbCell(r) {
   return `<span class="${cls}">ORB${w} ${arrow} ${o.breakout_time || ''}</span>`;
 }
 
+const GBB_NAMES = { 'VWAP': 'VWAP reclaim', 'EMA': 'EMA pullback', 'B&R': 'Break and retest',
+  'SWEEP': 'Liquidity sweep', 'DIV': 'RSI divergence', 'ORB': 'Opening range break' };
+function fmtGbbTags(r) {
+  // Fresh GBB signals (last 30 min) as ▲/▼ tags; setups currently "forming" in amber.
+  const tags = [];
+  const seen = new Set();
+  for (const sg of [...(r.gbb_signals || [])].reverse()) {
+    if (sg.bars_ago >= 6 || seen.has(sg.setup)) continue;
+    seen.add(sg.setup);
+    const up = sg.dir === 'long';
+    tags.push(`<span class="im-tag" style="color:${up ? '#86efac' : '#fda4af'}" title="GBB ${GBB_NAMES[sg.setup] || sg.setup} ${sg.dir.toUpperCase()} at ${sg.time} (close ${sg.close})">${up ? '▲' : '▼'}${sg.setup} ${sg.time}</span>`);
+  }
+  for (const [sid, st] of Object.entries(r.gbb_states || {})) {
+    if (st === 'forming' && !seen.has(sid))
+      tags.push(`<span class="im-tag" style="color:#fcd34d" title="GBB ${GBB_NAMES[sid] || sid}: forming">${sid}…</span>`);
+  }
+  return tags.join('');
+}
+
+function fmtIntradayCell(r) {
+  if (r.im_score == null) return '<span style="color:var(--text-muted)">no data</span>';
+  const s = r.im_score;
+  const dir = r.im_direction === 'bullish' ? 'bull' : (r.im_direction === 'bearish' ? 'bear' : 'flat');
+  const arrow = dir === 'bull' ? '▲' : (dir === 'bear' ? '▼' : '•');
+  const stack = r.ema_stack === 'bullish' ? '21>50↑' : (r.ema_stack === 'bearish' ? '21<50↓' : 'EMA mixed');
+  const vw = r.vwap_dist_pct != null ? `VWAP ${r.vwap_dist_pct > 0 ? '+' : ''}${r.vwap_dist_pct}%` : 'VWAP —';
+  const x = (r.ema_cross && r.ema_cross_bars_ago != null && r.ema_cross_bars_ago <= 12)
+    ? ` · 9${r.ema_cross === 'bullish' ? '↗' : '↘'}21 ${r.ema_cross_time || ''}` : '';
+  const ext = r.vwap_extended ? '<span class="im-tag" style="color:#fcd34d" title="Over 3 ATR from VWAP — extended, chase risk">ext</span>' : '';
+  const c = r.im_components || {};
+  const tip = `VWAP ${r.vwap ?? '—'} · EMA9 ${r.ema9 ?? '—'} / 21 ${r.ema21 ?? '—'} / 50 ${r.ema50 ?? '—'}`
+    + ` · last 9/21 cross ${r.ema_cross || '—'} ${r.ema_cross_time || ''}`
+    + ` · last bar vol ${r.im_vol_ratio != null ? r.im_vol_ratio + 'x' : '—'} of SMA20`
+    + ` | components: GBB ${c.gbb_setups ?? 0}, vwap ${c.vwap ?? 0}, ema ${c.ema_trend ?? 0}, cross ${c.crossover ?? 0}, vol ${c.volume ?? 0}`;
+  return `<div class="im-cell" title="${tip}">
+    <span class="im-score ${dir}${r.im_strong ? ' strong' : ''}">${arrow} ${s > 0 ? '+' : ''}${s}</span>${ext}${fmtGbbTags(r)}
+    <div class="im-sub">${vw} · ${stack}${x}</div></div>`;
+}
+
 function fmtPdhPdl(r) {
   const parts = [];
   if (r.pdh_breach_time) parts.push(`<span class="pos">PDH ${r.pdh_breach_time}</span>`);
@@ -1127,89 +1523,478 @@ function fmtPdhPdl(r) {
   return parts.join('<br>');
 }
 
-function _trendArrow(t) {
-  if (t > 0) return '<span class="pos">▲</span>';
-  if (t < 0) return '<span class="neg">▼</span>';
-  return '<span style="color:var(--text-muted)">—</span>';
-}
-
-function fmtMtfTrend(r) {
-  if (r.trend_15m == null) return '—';
-  const arrows = `${_trendArrow(r.trend_15m)} ${_trendArrow(r.trend_30m)} ${_trendArrow(r.trend_60m)}`;
-  if (!r.strong_trend) return arrows;
-  const cls = r.trend_direction === 'bullish' ? 'pos' : 'neg';
-  const label = r.trend_direction === 'bullish' ? 'STRONG BULL' : 'STRONG BEAR';
-  return `${arrows}<br><span class="pill ${cls === 'pos' ? 'target_hit' : 'stop_loss'}">${label}</span>`;
-}
-
 function fmtTradePlan(r) {
-  if (!r.strong_trend || r.smart_entry == null) return '—';
+  // Option contract shows for every stock; Entry/SL/TGT only when the
+  // smart-money plan exists (Strong-Trend rows).
   const opt = r.option_suggestion;
-  let html = `Entry ${r.smart_entry} · SL ${r.smart_stop} · TGT ${r.smart_target}`;
-  if (opt) {
-    html += `<br><span style="font-family:var(--font-mono);font-size:11px;color:var(--accent)">${opt.tradingsymbol}</span>`
-      + ` (${opt.strike} ${opt.type}${opt.ltp != null ? ', LTP ' + opt.ltp : ''})`;
-  } else {
-    html += '<br><span style="color:var(--text-muted);font-size:11px">no F&amp;O option match</span>';
+  const parts = [];
+  if (r.strong_trend && r.smart_entry != null) {
+    parts.push(`Entry ${r.smart_entry} · SL ${r.smart_stop} · TGT ${r.smart_target}`);
   }
-  return html;
+  const g = r.gbb_trade;
+  if (g) {
+    const cls = g.dir === 'long' ? 'pos' : 'neg';
+    const status = g.open ? (g.status === 'open' ? 'open' : g.status + ' hit, open') : g.status;
+    parts.push(`<span class="${cls}" title="GBB ${GBB_NAMES[g.setup] || g.setup} ${g.dir} at ${g.time}: stop 1.2 ATR, TP1/2/3 = 1R/2R/3R">GBB ${g.setup} ${g.dir === 'long' ? '▲' : '▼'} ${g.time}</span>`
+      + ` <span style="font-size:11px">E ${g.entry} · SL ${g.stop} · T ${g.t1}/${g.t2}/${g.t3} · <em>${status}</em></span>`);
+  }
+  if (opt) {
+    const label = opt.contract || opt.tradingsymbol;
+    parts.push(`<span style="font-family:var(--font-mono);font-size:11px;color:var(--accent)" title="${opt.tradingsymbol} · expiry ${opt.expiry || ''}">${label}</span>`
+      + ` (${opt.strike} ${opt.type}${opt.ltp != null ? ', LTP ' + opt.ltp : ''})`);
+  } else {
+    parts.push('<span style="color:var(--text-muted);font-size:11px">no F&amp;O option match</span>');
+  }
+  return parts.join('<br>');
 }
 
+function radarLatestGbb(r) {
+  // Latest GBB signal today (fresh = fired in the last 30 min), else a setup still forming.
+  const sigs = r.gbb_signals || [];
+  if (sigs.length) {
+    const sg = sigs[sigs.length - 1];
+    const up = sg.dir === 'long';
+    const fresh = sg.bars_ago < 6;
+    return `<span class="im-tag ${up ? 'long' : 'short'}${fresh ? '' : ' old'}" title="GBB ${GBB_NAMES[sg.setup] || sg.setup} ${sg.dir.toUpperCase()} at ${sg.time} (close ${sg.close})${fresh ? '' : ' — older than 30 min'}">${up ? '▲' : '▼'}${sg.setup} ${sg.time}</span>`;
+  }
+  const forming = Object.entries(r.gbb_states || {}).filter(([, st]) => st === 'forming').map(([sid]) => sid);
+  if (forming.length) return `<span class="im-tag forming" title="GBB forming: ${forming.map(s => GBB_NAMES[s] || s).join(', ')}">${forming[0]}…${forming.length > 1 ? ' +' + (forming.length - 1) : ''}</span>`;
+  return '<span class="im-sub">—</span>';
+}
+
+function radarScoreBadge(r) {
+  if (r.im_score == null) return '<span class="im-score flat">no data</span>';
+  const s = r.im_score;
+  const dir = r.im_direction === 'bullish' ? 'bull' : (r.im_direction === 'bearish' ? 'bear' : 'flat');
+  const word = r.im_strong ? 'Strong' : (dir === 'flat' ? 'Neutral' : (dir === 'bull' ? 'Bull' : 'Bear'));
+  const ext = r.vwap_extended ? ' <span class="im-tag ext" title="Over 3 ATR from VWAP — extended, chase risk">ext</span>' : '';
+  return `<span class="im-score ${dir}${r.im_strong ? ' strong' : ''}" title="Intraday score −100..+100 (GBB 35%, VWAP 20%, EMA trend 20%, 9/21 cross 10%, volume 15%)">${s > 0 ? '+' : ''}${s} ${word}</span>${ext}`;
+}
+
+function radarOptionLabel(r) {
+  const opt = r.option_suggestion;
+  if (!opt) return '<span class="im-sub">no F&amp;O match</span>';
+  const label = opt.contract || opt.tradingsymbol;
+  return `<span title="${opt.tradingsymbol} · expiry ${opt.expiry || ''}${opt.ltp != null ? ' · LTP ' + opt.ltp : ''}">${label}</span>`;
+}
+
+let radarVisibleSymbols = [];
 function renderRadarTable() {
   const wrap = document.getElementById('radarTableWrap');
+  paintRadarStatActive();
+  renderRadarTopPicksBanner();
+  const sel = document.getElementById('radarSortSel');
+  if (sel && [...sel.options].some(o => o.value === radarSortKey)) sel.value = radarSortKey;
   if (!radarData || !radarData.results || !radarData.results.length) {
-    wrap.innerHTML = '<div class="empty">No Breakout Radar data available yet — click Run Scan (needs Kite login).</div>';
+    wrap.innerHTML = '<div class="empty">No Breakout Radar data available yet — click Refresh (needs Kite login).</div>';
+    radarVisibleSymbols = [];
     return;
   }
   const filtered = radarFilteredRows();
   if (!filtered.length) {
-    wrap.innerHTML = '<div class="empty">No symbols match the current filters.</div>';
+    wrap.innerHTML = '<div class="empty">No symbols match the current filters. <a href="#" onclick="resetRadarFilters();return false">Reset filters</a></div>';
+    radarVisibleSymbols = [];
     return;
   }
   const sorted = genericSort(filtered, radarSortKey, radarSortDir);
+  radarVisibleSymbols = sorted.map(r => r.symbol);
   const { pageRows, page } = paginateRows(sorted, radarPage);
   radarPage = page;
-  const cols = [
-    ['symbol', 'Stock'], ['close', 'Price'], ['pct_change_1d', 'Chg %'],
-    ['rs_vs_nifty_pct', 'vs Nifty'], ['rs_rank', 'Rank'], ['quadrant', 'Quadrant'],
-    ['rvol', 'RVOL'], ['ovs', 'OVS'], ['pdh', 'PDH / PDL'], ['orb', 'ORB'],
-    ['strong_trend', 'MTF 15m/30m/1h'], ['strength', 'Strength'], ['confidence_pct', 'Confidence'],
-    ['smart_entry', 'Trade Plan'],
-  ];
-  const numCols = new Set(['close', 'pct_change_1d', 'rs_vs_nifty_pct', 'rs_rank', 'rvol', 'ovs', 'strength', 'confidence_pct']);
-
-  let html = '<table><thead><tr>' + cols.map(([key, label]) =>
-    `<th class="${numCols.has(key) ? 'num' : ''}" onclick="setRadarSort('${key}')" style="cursor:pointer">${label}${sortIndicator(radarSortKey, key, radarSortDir)}</th>`
-  ).join('') + '</tr></thead><tbody>';
-
+  const h = (key, label, cls = '') => `<span class="${cls}" data-sort="${key}" onclick="setRadarSort('${key}')">${label}${sortIndicator(radarSortKey, key, radarSortDir)}</span>`;
+  let html = `<div class="rrow rhead">${h('symbol', 'Stock')}${h('close', 'Price', 'num')}${h('pct_change_1d', 'Chg %', 'num')}${h('im_score', 'Intraday')}<span>Latest GBB</span><span>Option</span><span></span></div>`;
+  const chev = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>';
   for (const r of pageRows) {
-    const clsChg = (r.pct_change_1d || 0) >= 0 ? 'pos' : 'neg';
-    const clsRs = (r.rs_vs_nifty_pct || 0) >= 0 ? 'pos' : 'neg';
-    const quadBadge = r.quadrant
-      ? `<span class="quadrant-badge ${r.quadrant}" title="${r.quadrant_name || ''}">${r.quadrant_badge}</span>`
-      : '—';
-    html += `<tr>
-      <td>${r.symbol}</td>
-      <td class="num">${r.close != null ? r.close.toFixed(2) : '—'}</td>
-      <td class="num ${clsChg}">${fmtPct(r.pct_change_1d)}</td>
-      <td class="num ${clsRs}">${fmtPct(r.rs_vs_nifty_pct)}</td>
-      <td class="num">${r.rs_rank != null ? '#' + r.rs_rank : '—'}</td>
-      <td>${quadBadge}</td>
-      <td class="num">${r.rvol != null ? r.rvol.toFixed(2) + 'x' : '—'}</td>
-      <td class="num">${r.ovs != null ? r.ovs.toFixed(2) + 'x' : '—'}</td>
-      <td>${fmtPdhPdl(r)}</td>
-      <td>${fmtOrbCell(r)}</td>
-      <td>${fmtMtfTrend(r)}</td>
-      <td class="num ${r.strength > 0 ? 'pos' : (r.strength < 0 ? 'neg' : '')}">${r.strength != null ? (r.strength > 0 ? '+' : '') + r.strength : '—'}</td>
-      <td class="num">${r.confidence_pct != null ? r.confidence_pct + '%' : '—'}</td>
-      <td>${fmtTradePlan(r)}</td>
-    </tr>`;
+    const chg = r.pct_change_1d;
+    const dir = (chg || 0) >= 0 ? 'up' : 'down';
+    const color = SYM_BADGE_COLORS[r.symbol.charCodeAt(0) % SYM_BADGE_COLORS.length];
+    const sub = [r.sector, r.quadrant_name].filter(Boolean).join(' · ');
+    html += `<button type="button" class="rrow${_stockPanel.symbol === r.symbol ? ' sel' : ''}" data-sym="${r.symbol}" onclick="openRadarStock('${r.symbol}')">
+      <div class="rsym"><span class="sym-badge ${color}">${r.symbol.charAt(0)}</span><div class="nm"><b>${r.symbol}</b>${sub ? `<small>${sub}</small>` : ''}</div></div>
+      <div class="num rprice">${r.close != null ? StockChart.fmt(r.close) : '—'}</div>
+      <div class="num">${chg != null ? `<span class="change-pill ${dir}">${fmtPct(chg)}</span>` : '—'}</div>
+      <div>${radarScoreBadge(r)}</div>
+      <div>${radarLatestGbb(r)}</div>
+      <div class="ropt">${radarOptionLabel(r)}</div>
+      <div class="rchev">${chev}</div>
+    </button>`;
   }
-  html += '</tbody></table>';
-  html += renderPager(sorted.length, radarPage, 'setRadarPage');
+  html += `<div class="rpager">${renderPager(sorted.length, radarPage, 'setRadarPage')}</div>`;
   wrap.innerHTML = html;
-  enhanceTableVisuals(wrap);
+  // keep an open drawer in sync with the fresh scan (auto refresh)
+  if (_stockPanel.open && _stockPanel.radar) {
+    const row = (radarData.results || []).find(x => x.symbol === _stockPanel.symbol);
+    if (row) { _stockPanel.radar = row; renderStockPanelHead(); renderStockPanelTab(); }
+  }
 }
+
+function renderRadarTopPicksBanner() {
+  const banner = document.getElementById('radarTopPicksBanner');
+  if (!banner) return;
+  if (!radarFilters.topPicksOnly || !radarData) { banner.innerHTML = ''; return; }
+  const picks = radarData.top_picks || [];
+  if (!picks.length) {
+    banner.innerHTML = '<span>No Top Picks right now — nothing is Strong-Trend-aligned (15m/30m/1h) yet.</span>';
+    return;
+  }
+  banner.innerHTML = '<span>Today\'s Top Picks (|Strength| × Confidence, one per sector):</span>' + picks.map(p =>
+    `<a href="#" class="se-badge ${p.strength >= 0 ? 'green' : 'red'}" style="text-transform:none;letter-spacing:0" onclick="openRadarStock('${p.symbol}');return false">
+      ${p.symbol} · ${p.strength > 0 ? '+' : ''}${p.strength} · ${p.confidence_pct}%</a>`).join('');
+}
+
+// ================= Stock panel (right drawer) =================
+// Opens from a Radar row (with the Radar's intraday data) or from the
+// header search (any NSE symbol, chart + daily overview only).
+const _stockPanel = { open: false, symbol: null, radar: null, tab: 'overview', chart: null, daily: null };
+
+function openRadarStock(sym) {
+  const row = radarData && (radarData.results || []).find(r => r.symbol === sym);
+  openStockPanel(sym, row || null);
+}
+window.openRadarStock = openRadarStock;
+
+function openStockPanel(sym, radarRow) {
+  sym = String(sym || '').toUpperCase().trim();
+  if (!sym) return;
+  const sameSym = _stockPanel.symbol === sym && _stockPanel.chart;
+  _stockPanel.open = true; _stockPanel.symbol = sym; _stockPanel.radar = radarRow || null;
+  document.getElementById('stockDrawer').classList.add('open');
+  document.getElementById('stockDrawerBackdrop').classList.add('open');
+  document.querySelectorAll('.rrow[data-sym]').forEach(b => b.classList.toggle('sel', b.dataset.sym === sym));
+  renderStockPanelHead();
+  if (!sameSym) {
+    if (_stockPanel.chart) _stockPanel.chart.destroy();
+    _stockPanel.daily = null; _stockPanel.flow = null;
+    const g = radarRow && (radarRow.gbb_trade || (radarRow.gbb_signals || []).slice(-1)[0]);
+    const plan = g ? { entry: g.entry, stop: g.stop, t1: g.t1, t2: g.t2, t3: g.t3, dir: g.dir } : null;
+    _stockPanel.chart = StockChart.mount(document.getElementById('sdChart'), {
+      symbol: sym, height: 360, plan,
+      globalKeys: () => _stockPanel.open,
+      onReady: (d) => { if (_stockPanel.symbol === sym) { _stockPanel.daily = d; renderStockPanelHead(); renderStockPanelTab(); } },
+    });
+  }
+  renderStockPanelTab();
+  document.getElementById('sdBody').scrollTop = 0;
+}
+window.openStockPanel = openStockPanel;
+
+function closeStockPanel() {
+  _stockPanel.open = false;
+  document.getElementById('stockDrawer').classList.remove('open');
+  document.getElementById('stockDrawerBackdrop').classList.remove('open');
+  document.querySelectorAll('.rrow.sel').forEach(b => b.classList.remove('sel'));
+  if (_stockPanel.chart) { _stockPanel.chart.destroy(); _stockPanel.chart = null; }
+  _stockPanel.symbol = null; _stockPanel.daily = null; _stockPanel.flow = null;
+  _ofStopTimer();
+}
+window.closeStockPanel = closeStockPanel;
+
+function stepStockPanel(delta) {
+  if (!_stockPanel.radar || !radarVisibleSymbols.length) return;
+  const i = radarVisibleSymbols.indexOf(_stockPanel.symbol);
+  const next = radarVisibleSymbols[(i + delta + radarVisibleSymbols.length) % radarVisibleSymbols.length];
+  if (next) openRadarStock(next);
+}
+window.stepStockPanel = stepStockPanel;
+
+function setStockPanelTab(t) { _stockPanel.tab = t; renderStockPanelTab(); }
+window.setStockPanelTab = setStockPanelTab;
+
+function renderStockPanelHead() {
+  const r = _stockPanel.radar, st = _stockPanel.daily && _stockPanel.daily.stats;
+  const sym = _stockPanel.symbol;
+  const price = r ? r.close : (st ? st.close : null);
+  const chg = r ? r.pct_change_1d : (st ? st.changePct : null);
+  const sent = r && r.sentiment ? `<span class="se-badge ${r.sentiment === 'bullish' ? 'green' : (r.sentiment === 'bearish' ? 'red' : 'grey')}"><span class="dot"></span>${r.sentiment}</span>` : '';
+  const quad = r && r.quadrant_name ? `<span class="quadrant-badge ${r.quadrant}">${r.quadrant_badge || ''} ${r.quadrant_name}</span>` : '';
+  const stage = st && (_stockPanel.daily.patterns || []).find(p => p.name === 'Stage 2 uptrend') ? '<span class="se-badge green">Stage 2 trend</span>' : '';
+  const nav = r ? `<div class="sd-nav"><button class="secondary se-btn-sm" onclick="stepStockPanel(-1)" title="Previous stock (←)">←</button><button class="secondary se-btn-sm" onclick="stepStockPanel(1)" title="Next stock (→)">→</button></div>` : '';
+  document.getElementById('sdHead').innerHTML = `
+    <div style="min-width:0;flex:1">
+      <div class="sd-sym">${sym}</div>
+      <div class="sd-sub">${[r && r.sector, r ? 'Breakout Radar · ' + (radarData.universe_label || '') : 'NSE · daily'].filter(Boolean).join(' · ')}</div>
+      <div class="sd-head-actions">${sent}${quad}${stage}
+        <a class="secondary se-btn se-btn-sm" href="/s2chart/${encodeURIComponent(sym)}" target="_blank" rel="noopener">Full chart ↗</a>${nav}</div>
+    </div>
+    <div class="sd-price">
+      <div class="p">${price != null ? '₹' + StockChart.fmt(price) : '—'}</div>
+      <div>${chg != null ? `<span class="change-pill ${chg >= 0 ? 'up' : 'down'}">${fmtPct(chg)}</span>` : ''}</div>
+    </div>
+    <button class="se-icon-btn" onclick="closeStockPanel()" title="Close (Esc)" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>`;
+}
+
+function _kv(k, v) { return `<div class="row"><span>${k}</span><span>${v ?? '—'}</span></div>`; }
+function _num(v, d = 2) { return v == null ? '—' : StockChart.fmt(v, d); }
+function _trendTxt(v) { return v > 0 ? '<span class="pos">▲ Up</span>' : (v < 0 ? '<span class="neg">▼ Down</span>' : '<span class="im-sub">Flat</span>'); }
+
+function renderStockPanelTab() {
+  document.querySelectorAll('#sdTabs button').forEach(b => b.classList.toggle('active', b.dataset.t === _stockPanel.tab));
+  const el = document.getElementById('sdTab');
+  if (_stockPanel.tab === 'flow') { loadOptionFlow(false); _ofStartTimer(); } else _ofStopTimer();
+  el.innerHTML = _stockPanel.tab === 'patterns' ? stockPanelPatterns() : (_stockPanel.tab === 'flow' ? stockPanelFlow() : stockPanelOverview());
+}
+
+// ---- Option flow tab: nearest-expiry chain with volume / OI change / build-up,
+// walls, PCR, max pain and ONE suggested strike to buy (option_flow.py). ----
+const OF_BU = { long_buildup: ['Long buildup', 'LB'], short_covering: ['Short covering', 'SC'], writing: ['Writing', 'W'], unwinding: ['Unwinding', 'UW'] };
+let _ofTimer = null;
+function _ofQuery() {
+  const r = _stockPanel.radar;
+  const q = new URLSearchParams();
+  const bias = r && (r.im_direction === 'bullish' || r.im_direction === 'bearish') ? r.im_direction : null;
+  if (bias) q.set('bias', bias);
+  const g = r && (r.gbb_trade || (r.gbb_signals || []).slice(-1)[0]);
+  // Only a plan in the same direction as the bias sets the premium stop/targets.
+  if (g && bias && ((g.dir === 'long') === (bias === 'bullish'))) ['entry', 'stop', 't1', 't2'].forEach(k => g[k] != null && q.set(k, g[k]));
+  return q.toString();
+}
+function loadOptionFlow(force) {
+  const sym = _stockPanel.symbol;
+  if (!sym) return;
+  const f = _stockPanel.flow;
+  if (!force && f && f.sym === sym && (f.data || f.loading)) return;
+  _stockPanel.flow = { sym, loading: true, data: f && f.sym === sym ? f.data : null };
+  fetch(`/api/option_flow/${encodeURIComponent(sym)}?${_ofQuery()}`).then(r => r.json()).catch(e => ({ error: String(e) })).then(d => {
+    if (_stockPanel.symbol !== sym) return;
+    _stockPanel.flow = { sym, loading: false, data: d };
+    if (_stockPanel.tab === 'flow') renderStockPanelTab();
+  });
+}
+function _ofStartTimer() {
+  if (_ofTimer) clearInterval(_ofTimer);
+  _ofTimer = setInterval(() => {
+    if (!_stockPanel.open || _stockPanel.tab !== 'flow' || document.hidden) return;
+    loadOptionFlow(true);
+  }, 60000);
+}
+function _ofStopTimer() { if (_ofTimer) { clearInterval(_ofTimer); _ofTimer = null; } }
+function toggleOfAll() { _stockPanel.flowAll = !_stockPanel.flowAll; renderStockPanelTab(); }
+window.toggleOfAll = toggleOfAll;
+window.loadOptionFlow = loadOptionFlow;
+
+function _ofNum(v) { return v == null ? '—' : Number(v).toLocaleString('en-IN'); }
+function _ofQty(v) {
+  if (v == null) return '—';
+  const a = Math.abs(v), s = v < 0 ? '-' : '';
+  if (a >= 1e5) return s + (a / 1e5).toFixed(2) + 'L';
+  if (a >= 1e3) return s + (a / 1e3).toFixed(1) + 'K';
+  return s + a;
+}
+function _ofPct(v) { return v == null ? '' : `<span class="${v >= 0 ? 'pos' : 'neg'}">${v >= 0 ? '+' : ''}${v.toFixed(1)}%</span>`; }
+
+function stockPanelFlow() {
+  const f = _stockPanel.flow;
+  if (!f || f.sym !== _stockPanel.symbol || (!f.data && f.loading)) {
+    return '<div class="sd-section"><p class="im-sub" style="margin:0">Loading option chain from Kite… (first open of a stock each day also reads yesterday\'s OI, a few seconds)</p></div>';
+  }
+  const d = f.data || {};
+  if (d.error) return `<div class="sd-section"><h3>Option flow</h3><p class="im-sub" style="margin:0">${StockChart.esc(d.error)}</p>
+    <p style="margin:10px 0 0"><button class="secondary se-btn-sm" onclick="loadOptionFlow(true)">Try again</button></p></div>`;
+  const s = d.suggestion || {};
+  let html = '';
+  // ---- suggestion ----
+  if (s.none) {
+    html += `<div class="sd-section"><h3>Suggested strike</h3><p class="im-sub" style="margin:0">${StockChart.esc(s.reason)}</p></div>`;
+  } else {
+    const lot = s.lot_size ? ` · lot ${s.lot_size} · ₹${_ofNum(s.cost_per_lot)} per lot · risk ≈ ₹${_ofNum(s.risk_per_lot)} per lot` : '';
+    html += `<div class="sd-section of-sugg ${s.type === 'PE' ? 'pe' : ''} ${s.conflict ? 'conflict' : ''}">
+      <h3>Suggested strike to buy <small>${s.conflict ? '<b style="color:#b45309">Conflict</b> · ' : ''}from ${StockChart.esc(s.side_from)}</small></h3>
+      <div style="display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap">
+        <div><div class="of-contract">${d.symbol} ${s.strike} ${s.type}</div>
+          <div class="of-why">${s.moneyness} · expiry ${d.expiry} · ${StockChart.esc(s.tradingsymbol)}</div></div>
+        <div class="of-why" style="margin-left:auto;text-align:right">Vol ${_ofQty(s.volume)} · OI ${_ofQty(s.oi)}${s.buildup ? ' · ' + OF_BU[s.buildup][0] : ''}<br>
+          Bid ${StockChart.fmt(s.bid)} / Ask ${StockChart.fmt(s.ask)}${s.spread_pct != null ? ` (${s.spread_pct}% spread)` : ''} · IV ${s.iv ?? '—'}% · Δ ${s.delta}</div>
+      </div>
+      <div class="sd-plan" style="grid-template-columns:repeat(4,1fr);margin-top:10px">
+        <div class="se-kpi entry"><div class="k">Buy near (LTP)</div><div class="v">${StockChart.fmt(s.ltp)}</div></div>
+        <div class="se-kpi stop"><div class="k">Premium stop</div><div class="v">${StockChart.fmt(s.stop)}</div></div>
+        <div class="se-kpi tgt"><div class="k">Target 1</div><div class="v">${StockChart.fmt(s.t1)}</div></div>
+        <div class="se-kpi tgt"><div class="k">Target 2</div><div class="v">${StockChart.fmt(s.t2)}</div></div>
+      </div>
+      <p class="of-why" style="margin:8px 0 0">Levels: ${StockChart.esc(s.basis)}${s.underlying ? ` (stock stop ${StockChart.fmt(s.underlying.stop)}, T1 ${StockChart.fmt(s.underlying.t1)}${s.underlying.t2 ? ', T2 ' + StockChart.fmt(s.underlying.t2) : ''})` : ''}${lot}</p>
+      ${(s.warnings || []).length ? `<ul class="of-warn">${s.warnings.map(w => `<li>${StockChart.esc(w)}</li>`).join('')}</ul>` : ''}
+    </div>`;
+  }
+  // ---- summary ----
+  const fb = d.flow_bias === 'bullish' ? '<span class="pos">Bullish</span>' : (d.flow_bias === 'bearish' ? '<span class="neg">Bearish</span>' : 'Neutral');
+  html += `<div class="sd-section"><h3>Option chain summary <small>spot ${StockChart.fmt(d.spot)} ${_ofPct(d.spot_chg_pct)} · updated ${d.updated}${f.loading ? ' · refreshing…' : ''}</small>
+      <button class="secondary se-btn-sm" style="margin-left:auto" onclick="loadOptionFlow(true)" title="Refresh (auto every minute while this tab is open)">↻</button></h3>
+    <div class="of-kpis">
+      <div class="se-kpi"><div class="k">Support (put wall)</div><div class="v">${d.support_wall ?? '—'}</div></div>
+      <div class="se-kpi"><div class="k">Resistance (call wall)</div><div class="v">${d.resistance_wall ?? '—'}</div></div>
+      <div class="se-kpi"><div class="k">PCR OI / volume</div><div class="v">${d.pcr_oi ?? '—'} / ${d.pcr_vol ?? '—'}</div></div>
+      <div class="se-kpi"><div class="k">Max pain</div><div class="v">${d.max_pain ?? '—'}</div></div>
+      <div class="se-kpi"><div class="k">Most active call</div><div class="v">${d.hot_call} CE</div></div>
+      <div class="se-kpi"><div class="k">Most active put</div><div class="v">${d.hot_put} PE</div></div>
+      <div class="se-kpi"><div class="k">Flow near ATM</div><div class="v">${fb} <span class="im-sub">${d.flow_score > 0 ? '+' : ''}${d.flow_score}</span></div></div>
+      <div class="se-kpi"><div class="k">Lot / expiry</div><div class="v" style="font-size:13px">${d.lot_size ?? '—'} · ${d.expiry}</div></div>
+    </div></div>`;
+  // ---- chain ----
+  const all = d.strikes || [];
+  const ai = all.findIndex(x => x.strike === d.atm);
+  const n = d.near_strikes || 5;
+  const rows = _stockPanel.flowAll ? all : all.slice(Math.max(0, ai - n), ai + n + 1);
+  const side = (L, typ, k) => {
+    const itm = typ === 'ce' ? k < d.spot : k > d.spot;
+    const hot = (typ === 'ce' ? d.hot_call : d.hot_put) === k;
+    const pick = !s.none && s.strike === k && s.type.toLowerCase() === typ;
+    const cls = `${itm ? 'itm' : ''} ${hot ? 'hot ' + typ : ''} ${pick ? 'pick' : ''}`;
+    const bu = L.buildup ? `<span class="of-bu ${L.buildup}" title="${OF_BU[L.buildup][0]}">${OF_BU[L.buildup][1]}</span>` : '';
+    const rv = L.recent_vol != null ? `<small title="Traded in the last ${L.recent_min} min">+${_ofQty(L.recent_vol)} / ${L.recent_min}m</small>` : '<small>&nbsp;</small>';
+    const oi = `${_ofQty(L.oi)}<small title="${L.oi_since === 'prev_close' ? 'vs previous session' : 'vs first look today'}">${L.oi_chg != null ? (L.oi_chg >= 0 ? '+' : '') + _ofQty(L.oi_chg) : ''} ${L.oi_chg_pct != null ? '(' + (L.oi_chg_pct >= 0 ? '+' : '') + L.oi_chg_pct.toFixed(1) + '%)' : ''}${L.oi_since === 'prev_close' ? '' : '*'}</small>`;
+    const vol = `${_ofQty(L.volume)}${rv}`;
+    const ltp = `${StockChart.fmt(L.ltp)}<small>${_ofPct(L.chg_pct)}</small>`;
+    const voi = `${L.vol_oi ?? '—'}<small>${bu}</small>`;
+    const cells = typ === 'ce' ? [voi, oi, vol, ltp] : [ltp, vol, oi, voi];
+    return cells.map(c => `<td class="${cls}">${c}</td>`).join('');
+  };
+  html += `<div class="sd-section"><h3>Option chain <small>${_stockPanel.flowAll ? 'all strikes' : `±${n} strikes around ATM`}</small>
+      <button class="secondary se-btn-sm" style="margin-left:auto" onclick="toggleOfAll()">${_stockPanel.flowAll ? 'Near ATM only' : 'All strikes'}</button></h3>
+    <div class="of-wrap"><table class="of-chain"><thead>
+      <tr><th class="side" colspan="4">Calls</th><th></th><th class="side" colspan="4">Puts</th></tr>
+      <tr><th>Vol/OI</th><th>OI · chg</th><th>Volume · recent</th><th>LTP</th><th style="text-align:center">Strike</th><th>LTP</th><th>Volume · recent</th><th>OI · chg</th><th>Vol/OI</th></tr>
+    </thead><tbody>${rows.map(x => `<tr class="${x.strike === d.atm ? 'atm' : ''}">${side(x.ce || {}, 'ce', x.strike)}<td class="k">${x.strike}</td>${side(x.pe || {}, 'pe', x.strike)}</tr>`).join('')}</tbody></table></div>
+    <div class="of-legend"><span><span class="of-bu long_buildup">LB</span> long buildup (premium ↑ OI ↑)</span><span><span class="of-bu short_covering">SC</span> short covering (↑ ↓)</span>
+      <span><span class="of-bu writing">W</span> writing (↓ ↑)</span><span><span class="of-bu unwinding">UW</span> unwinding (↓ ↓)</span><span>Outlined = most traded · highlighted = suggested · * OI change since first look today</span></div>
+    <p class="im-sub" style="margin:8px 0 0">"Recent" volume appears once this tab has been open a few minutes (Kite gives only day totals, so the app compares snapshots). A trading aid from live option data, not investment advice.</p></div>`;
+  return html;
+}
+
+function stockPanelOverview() {
+  const r = _stockPanel.radar, d = _stockPanel.daily, st = d && d.stats;
+  let html = '';
+  if (r) {
+    // Trade plan: the GBB engine's trade (1.2 ATR stop, 1R/2R/3R); else the latest GBB signal's plan; else the MTF smart-money plan.
+    const g = r.gbb_trade || (r.gbb_signals || []).slice(-1)[0];
+    if (g) {
+      const status = r.gbb_trade ? (g.open ? (g.status === 'open' ? 'open' : g.status + ' hit, still open') : g.status) : (g.bars_ago < 6 ? 'fresh signal' : 'signal');
+      html += `<div class="sd-section"><h3>Trade plan <span class="im-tag ${g.dir === 'long' ? 'long' : 'short'}">${g.dir === 'long' ? '▲' : '▼'} GBB ${GBB_NAMES[g.setup] || g.setup} · ${g.time}</span><small>${status}</small></h3>
+        <div class="sd-plan">
+          <div class="se-kpi entry"><div class="k">Entry</div><div class="v">${_num(g.entry)}</div></div>
+          <div class="se-kpi stop"><div class="k">Stop (1.2 ATR)</div><div class="v">${_num(g.stop)}</div></div>
+          <div class="se-kpi tgt"><div class="k">1R</div><div class="v">${_num(g.t1)}</div></div>
+          <div class="se-kpi tgt"><div class="k">2R</div><div class="v">${_num(g.t2)}</div></div>
+          <div class="se-kpi tgt"><div class="k">3R</div><div class="v">${_num(g.t3)}</div></div>
+        </div>
+        ${r.strong_trend && r.smart_entry != null ? `<p class="im-sub" style="margin:8px 0 0">MTF plan: Entry ${r.smart_entry} · SL ${r.smart_stop} · Target ${r.smart_target}</p>` : ''}</div>`;
+    } else if (r.strong_trend && r.smart_entry != null) {
+      html += `<div class="sd-section"><h3>Trade plan <small>MTF strong trend</small></h3><div class="sd-plan" style="grid-template-columns:repeat(3,1fr)">
+        <div class="se-kpi entry"><div class="k">Entry</div><div class="v">${_num(r.smart_entry)}</div></div>
+        <div class="se-kpi stop"><div class="k">Stop</div><div class="v">${_num(r.smart_stop)}</div></div>
+        <div class="se-kpi tgt"><div class="k">Target</div><div class="v">${_num(r.smart_target)}</div></div></div></div>`;
+    } else {
+      html += '<div class="sd-section"><h3>Trade plan</h3><p class="im-sub" style="margin:0">No GBB signal today and no MTF strong-trend plan for this stock.</p></div>';
+    }
+    const opt = r.option_suggestion;
+    if (opt) html += `<div class="sd-section"><h3>Option <small>${opt.expiry || ''}</small></h3><div class="sd-grid">
+      ${_kv('Contract', `<span style="color:var(--primary-deep)">${opt.contract || opt.tradingsymbol}</span>`)}${_kv('Strike / type', `${opt.strike} ${opt.type}`)}
+      ${_kv('LTP', opt.ltp != null ? _num(opt.ltp) : '—')}${_kv('Lot size', opt.lot_size ?? '—')}</div></div>`;
+    const c = r.im_components || {};
+    const x = r.ema_cross ? `${r.ema_cross === 'bullish' ? '9 ↗ 21' : '9 ↘ 21'} ${r.ema_cross_time || ''}` : '—';
+    html += `<div class="sd-section"><h3>Intraday · VWAP / EMA ${radarScoreBadge(r)}</h3><div class="sd-grid">
+      ${_kv('VWAP', r.vwap != null ? `${_num(r.vwap)} <span class="im-sub">(${r.vwap_dist_pct > 0 ? '+' : ''}${r.vwap_dist_pct}%, ${r.vwap_side || '—'})</span>` : '—')}
+      ${_kv('EMA 9 / 21 / 50', `${_num(r.ema9)} / ${_num(r.ema21)} / ${_num(r.ema50)}`)}
+      ${_kv('EMA trend', r.ema_stack === 'bullish' ? '<span class="pos">21 > 50 rising</span>' : (r.ema_stack === 'bearish' ? '<span class="neg">21 < 50 falling</span>' : 'mixed'))}
+      ${_kv('Last 9/21 cross', x)}
+      ${_kv('Last bar volume', r.im_vol_ratio != null ? r.im_vol_ratio + '× SMA20' : '—')}
+      ${_kv('Score parts', `GBB ${c.gbb_setups ?? 0} · VWAP ${c.vwap ?? 0} · EMA ${c.ema_trend ?? 0} · cross ${c.crossover ?? 0} · vol ${c.volume ?? 0}`)}
+    </div></div>`;
+    const orb = r.orb || {};
+    html += `<div class="sd-section"><h3>Opening range breakout <small>PDH ${_num(r.pdh)} · PDL ${_num(r.pdl)}</small></h3><div class="sd-orb">${['5', '15', '30', '45', '60'].map(w => {
+      const o = orb[w] || {};
+      const v = o.status === 'breakout' ? `<span class="${o.direction === 'up' ? 'pos' : 'neg'}">${o.direction === 'up' ? '▲' : '▼'} ${o.breakout_time || ''}</span>`
+        : `<span class="im-sub">${o.status === 'inside_range' ? 'inside' : (o.status === 'not_yet' ? 'not yet' : 'no data')}</span>`;
+      return `<div class="se-kpi"><div class="k">ORB ${w}m</div><div class="v">${v}</div></div>`;
+    }).join('')}</div>
+      <p class="im-sub" style="margin:8px 0 0">${fmtPdhPdl(r) === '—' ? 'No PDH/PDL breach today' : 'Breach: ' + fmtPdhPdl(r).replace('<br>', ' · ')}</p></div>`;
+    html += `<div class="sd-section"><h3>Trend, strength &amp; relative strength</h3><div class="sd-grid">
+      ${_kv('MTF trend 15m / 30m / 1h', `${_trendTxt(r.trend_15m)} · ${_trendTxt(r.trend_30m)} · ${_trendTxt(r.trend_60m)}`)}
+      ${_kv('Strong trend', r.strong_trend ? `<span class="${r.trend_direction === 'bullish' ? 'pos' : 'neg'}">${r.trend_direction}</span>` : 'no')}
+      ${_kv('Strength', r.strength != null ? `${r.strength > 0 ? '+' : ''}${r.strength}` : '—')}
+      ${_kv('Confidence', r.confidence_pct != null ? r.confidence_pct + '%' : '—')}
+      ${_kv('Structure', r.structure_buy ? '<span class="pos">BOS/CHoCH buy</span>' : (r.structure_sell ? '<span class="neg">BOS/CHoCH sell</span>' : '—'))}
+      ${_kv('RS quadrant', r.quadrant_name ? `<span class="quadrant-badge ${r.quadrant}">${r.quadrant_badge || ''} ${r.quadrant_name}</span>` : '—')}
+      ${_kv('vs Nifty today', r.rs_vs_nifty_pct != null ? fmtPct(r.rs_vs_nifty_pct) : '—')}
+      ${_kv('RS rank', r.rs_rank != null ? '#' + r.rs_rank : '—')}
+      ${_kv('RVOL / OVS', `${r.rvol != null ? r.rvol.toFixed(2) + '×' : '—'} / ${r.ovs != null ? r.ovs.toFixed(2) + '×' : '—'}`)}
+      ${_kv('RS momentum', r.rs_momentum_pct != null ? fmtPct(r.rs_momentum_pct) : '—')}
+    </div></div>`;
+  }
+  if (st) {
+    html += `<div class="sd-section"><h3>Daily overview <small>as of ${StockChart.fmtDate(st.time)}</small></h3><div class="se-kpis">
+      <div class="se-kpi"><div class="k">52W high</div><div class="v">${_num(st.hi52)}</div><div class="im-sub">${fmtPct(st.fromHighPct)} away</div></div>
+      <div class="se-kpi"><div class="k">52W low</div><div class="v">${_num(st.lo52)}</div><div class="im-sub">${fmtPct(st.fromLowPct)} above</div></div>
+      <div class="se-kpi"><div class="k">RSI 14</div><div class="v">${_num(st.rsi, 1)}</div></div>
+      <div class="se-kpi"><div class="k">Volume vs 20D</div><div class="v">${st.volRatio != null ? _num(st.volRatio, 2) + '×' : '—'}</div><div class="im-sub">${StockChart.fmtVol(st.vol)}</div></div>
+      <div class="se-kpi"><div class="k">1M / 3M</div><div class="v" style="font-size:14px">${st.ret1m != null ? fmtPct(st.ret1m) : '—'} / ${st.ret3m != null ? fmtPct(st.ret3m) : '—'}</div></div>
+      <div class="se-kpi"><div class="k">1Y return</div><div class="v">${st.ret1y != null ? fmtPct(st.ret1y) : '—'}</div></div>
+    </div><div class="sd-grid" style="margin-top:10px">
+      ${_kv('EMA 9 / 21', `${_num(st.ema9)} / ${_num(st.ema21)}`)}${_kv('EMA 50 / 100', `${_num(st.ema50)} / ${_num(st.ema100)}`)}
+      ${_kv('EMA 200', _num(st.ema200))}${_kv('Close vs EMA 200', st.ema200 ? fmtPct((st.close / st.ema200 - 1) * 100) : '—')}
+    </div><p class="im-sub" style="margin:8px 0 0">Data source: ${d.source || '—'}</p></div>`;
+  } else {
+    html += '<div class="sd-section"><p class="im-sub" style="margin:0">Loading daily overview…</p></div>';
+  }
+  return html;
+}
+
+function stockPanelPatterns() {
+  const r = _stockPanel.radar, d = _stockPanel.daily;
+  const ic = { bull: '▲', bear: '▼', neutral: '◆' };
+  let html = '';
+  if (r) {
+    const sigs = [...(r.gbb_signals || [])].reverse();
+    const forming = Object.entries(r.gbb_states || {}).filter(([, s]) => s === 'forming');
+    html += `<div class="sd-section"><h3>Intraday setups today <small>GBB · 5-min</small></h3>`;
+    if (!sigs.length && !forming.length) html += '<p class="im-sub" style="margin:0">No GBB setup fired or forming today.</p>';
+    html += sigs.map(s => `<div class="pat"><span class="ic ${s.dir === 'long' ? 'bull' : 'bear'}">${s.dir === 'long' ? '▲' : '▼'}</span>
+      <div><b>${GBB_NAMES[s.setup] || s.setup} · ${s.dir}</b><small>Close ${_num(s.close)} · plan E ${_num(s.entry)} · SL ${_num(s.stop)} · T ${_num(s.t1)}/${_num(s.t2)}/${_num(s.t3)}${s.bars_ago < 6 ? ' · fresh' : ''}</small></div>
+      <span class="t">${s.time}</span></div>`).join('');
+    html += forming.map(([sid]) => `<div class="pat"><span class="ic neutral">…</span><div><b>${GBB_NAMES[sid] || sid}</b><small>Forming — conditions building, not fired yet</small></div><span class="t">now</span></div>`).join('');
+    html += '</div>';
+  }
+  html += '<div class="sd-section"><h3>Daily chart patterns <small>detected from the daily candles</small></h3>';
+  if (!d) html += '<p class="im-sub" style="margin:0">Loading…</p>';
+  else if (!d.patterns.length) html += '<p class="im-sub" style="margin:0">No notable daily pattern right now.</p>';
+  else html += d.patterns.map(p => `<div class="pat"><span class="ic ${p.tone}">${ic[p.tone]}</span><div><b>${p.name}</b><small>${p.detail}</small></div><span class="t">${StockChart.fmtDate(p.time)}</span></div>`).join('');
+  html += '</div><p class="im-sub">Patterns are rule-based reads of price data, not recommendations.</p>';
+  return html;
+}
+
+// Any link to the in-app chart page (/chart/SYM - what every "Chart" link
+// and the old TradingView links now point to) opens the stock drawer here
+// instead of a new tab. Ctrl/Cmd/Shift/middle-click still opens the page.
+document.addEventListener('click', (ev) => {
+  if (ev.defaultPrevented || ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
+  const a = ev.target.closest && ev.target.closest('a[href]');
+  if (!a) return;
+  let u;
+  try { u = new URL(a.getAttribute('href'), location.href); } catch (e) { return; }
+  let sym = '';
+  if (u.origin === location.origin && u.pathname.startsWith('/chart/')) sym = decodeURIComponent(u.pathname.slice(7)).trim();
+  else if (/(^|\.)tradingview\.com$/i.test(u.hostname)) {
+    // Old TradingView links still present in cached scan results.
+    const m = u.pathname.match(/symbols\/[A-Z]+-([^/]+)/i) || (u.searchParams.get('symbol') || '').match(/:(.+)$/);
+    sym = m ? decodeURIComponent(m[1]).trim() : '';
+  }
+  if (!sym) return;
+  ev.preventDefault();
+  const row = radarData && (radarData.results || []).find(r => r.symbol === sym.toUpperCase());
+  openStockPanel(sym, row || null);
+});
+
+document.addEventListener('keydown', (ev) => {
+  const tag = (ev.target.tagName || '').toLowerCase();
+  const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || ev.target.isContentEditable;
+  if (ev.key === 'Escape') {
+    if (_stockPanel.open) { closeStockPanel(); ev.preventDefault(); return; }
+    document.querySelectorAll('.se-popover').forEach(x => { x.hidden = true; });
+  }
+  if (typing || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  if (ev.key === '/') { const s = document.getElementById('stockSearch'); if (s) { s.focus(); s.select(); ev.preventDefault(); } return; }
+  if (!_stockPanel.open) return;
+  if (ev.key === 'ArrowRight' || ev.key === 'j') { stepStockPanel(1); ev.preventDefault(); }
+  else if (ev.key === 'ArrowLeft' || ev.key === 'k') { stepStockPanel(-1); ev.preventDefault(); }
+});
 
 // Saved filter presets (max 3), local to this browser only - matches the
 // reference screener's "Saved Filters 0/3". Stored in localStorage since
@@ -1247,10 +2032,12 @@ function applyRadarSavedFilter(i) {
   radarFilters = { ...f.filters };
   const searchEl = document.getElementById('radarSearch');
   if (searchEl) searchEl.value = radarFilters.search || '';
-  document.querySelectorAll('#radarSentimentTabs .sub-tab').forEach(el => el.classList.toggle('active', el.dataset.sentiment === radarFilters.sentiment));
+  document.querySelectorAll('#radarSentimentTabs .sub-tab[data-sentiment]').forEach(el => el.classList.toggle('active', el.dataset.sentiment === radarFilters.sentiment));
   document.querySelectorAll('#radarQuadrantTabs .sub-tab').forEach(el => el.classList.toggle('active', el.dataset.quadrant === radarFilters.quadrant));
   document.querySelectorAll('#radarMtfTabs .sub-tab').forEach(el => el.classList.toggle('active', el.dataset.mtf === (radarFilters.mtf || 'all')));
+  document.querySelectorAll('#radarImTabs .sub-tab').forEach(el => el.classList.toggle('active', el.dataset.im === (radarFilters.intraday || 'all')));
   document.querySelectorAll('#radarOrbTabs .sub-tab').forEach(el => el.classList.toggle('active', el.dataset.orb === radarFilters.orbWindow));
+  const tpb = document.getElementById('radarTopPicksBtn'); if (tpb) tpb.classList.toggle('active', !!radarFilters.topPicksOnly);
   radarPage = 1;
   renderRadarTable();
 }
@@ -1274,16 +2061,16 @@ async function runTrendingScan(refresh = true) {
   try {
     const url = refresh ? '/api/scan_trending?refresh=1' : '/api/scan_trending';
     const data = await fetchJson(url);
-    const stamp = new Date(data.generated_at).toLocaleTimeString();
+    const stamp = scanStamp(data.generated_at);
     const src = data.cached ? 'startup cache' : 'fresh scan';
     document.getElementById('trendingMeta').textContent =
-      `${data.num_sectors} sector(s) · ranked by today (1D) · ${src} · ${stamp} · click Run Scan to refresh`;
+      `${data.num_sectors} sector(s) · ranked by today (1D) · ${src} · ${stamp} · auto-refreshes in the background`;
     updateMarketStatus(data.market_open);
     renderTrendingCards(data.sectors);
   } catch (e) {
     document.getElementById('trendingCardsWrap').innerHTML = '<div class="empty">Scan failed: ' + (e.message || e) + '</div>';
   }
-  btn.disabled = false; btn.textContent = 'Run Scan';
+  btn.disabled = false; btn.textContent = '↻ Refresh';
 }
 
 function renderTrendingCards(sectors) {
@@ -1352,7 +2139,7 @@ async function runStockForDay(refresh = true, mode = null) {
   mode = mode || currentStockdayUniverse;
   const btn = document.getElementById('stockdayBtn');
   btn.disabled = true; btn.textContent = refresh ? 'Scanning...' : 'Loading...';
-  if (refresh || !stockdayDataByMode[mode]) {
+  if (!stockdayDataByMode[mode]) {   // a refresh keeps the current list on screen
     document.getElementById('stockdayTableWrap').innerHTML =
       '<div class="loading">Scanning selected index with Smart Money structure — usually under a minute with warm cache…</div>';
   }
@@ -1372,12 +2159,12 @@ async function runStockForDay(refresh = true, mode = null) {
       document.getElementById('stockdayTableWrap').innerHTML = '<div class="empty">Scan failed: ' + (e.message || e) + '</div>';
     }
   }
-  btn.disabled = false; btn.textContent = 'Run Scan';
+  btn.disabled = false; btn.textContent = '↻ Refresh';
 }
 
 function renderStockdayMeta() {
   if (!stockdayData) return;
-  const stamp = new Date(stockdayData.generated_at).toLocaleTimeString();
+  const stamp = scanStamp(stockdayData.generated_at);
   const src = stockdayData.cached ? 'cached' : 'fresh scan';
   const label = stockdayData.universe_label || stockdayData.universe_mode || currentStockdayUniverse;
   document.getElementById('stockdayMeta').textContent =
@@ -1561,9 +2348,9 @@ async function runEpisodicPivot(refresh = true, mode = null) {
   mode = mode || currentEpisodicPivotUniverse;
   const btn = document.getElementById('episodicPivotBtn');
   btn.disabled = true; btn.textContent = refresh ? 'Scanning...' : 'Loading...';
-  if (refresh || !episodicPivotDataByMode[mode]) {
+  if (!episodicPivotDataByMode[mode]) {   // a refresh keeps the current list on screen
     document.getElementById('episodicPivotTableWrap').innerHTML =
-      '<div class="loading">' + (refresh ? 'Scanning for neglected-stock reactions + tight-range pullbacks…' : 'Loading startup cache…') + '</div>';
+      '<div class="loading">' + (refresh ? 'Scanning for neglected-stock reactions + tight-range pullbacks…' : 'Loading the last scan…') + '</div>';
   }
   try {
     let url = '/api/episodic_pivot?universe=' + encodeURIComponent(mode);
@@ -1581,16 +2368,16 @@ async function runEpisodicPivot(refresh = true, mode = null) {
       document.getElementById('episodicPivotTableWrap').innerHTML = '<div class="empty">Scan failed: ' + (e.message || e) + '</div>';
     }
   }
-  btn.disabled = false; btn.textContent = 'Run Scan';
+  btn.disabled = false; btn.textContent = '↻ Refresh';
 }
 
 function renderEpisodicPivotMeta() {
   if (!episodicPivotData) return;
-  const stamp = new Date(episodicPivotData.generated_at).toLocaleTimeString();
+  const stamp = scanStamp(episodicPivotData.generated_at);
   const src = episodicPivotData.cached ? 'startup cache' : 'fresh scan';
   const label = episodicPivotData.universe_label || currentEpisodicPivotUniverse;
   document.getElementById('episodicPivotMeta').textContent =
-    `${episodicPivotData.num_results} setup(s) · ${label} · scanned ${episodicPivotData.scanned}/${episodicPivotData.universe_size} · ${src} · ${stamp} · click Run Scan to refresh`;
+    `${episodicPivotData.num_results} setup(s) · ${label} · scanned ${episodicPivotData.scanned}/${episodicPivotData.universe_size} · ${src} · ${stamp} · auto-refreshes in the background`;
 }
 
 function setEpisodicPivotSort(key) {
@@ -1613,7 +2400,7 @@ function kellSignalBadges(row) {
     html += '<span class="pill" style="background:var(--green-bg);color:var(--green);margin-right:4px;" title="10 EMA > 20 EMA > 50 SMA at the pivot candle">TREND</span>';
   }
   if (row.is_add_on) {
-    html += '<span class="pill" style="background:rgba(240,189,100,.12);color:#f0bd64;margin-right:4px;" title="A later base since this day-0 already broke out once — Kell-style position-building add, not a brand-new idea">ADD</span>';
+    html += '<span class="pill" style="background:var(--warning-soft);color:var(--warning);margin-right:4px;" title="A later base since this day-0 already broke out once — Kell-style position-building add, not a brand-new idea">ADD</span>';
   }
   if (row.is_blowoff) {
     html += '<span class="pill" style="background:var(--red-bg);color:var(--red);" title="Extended far from the 10 EMA on a volume spike — Kell’s cue to take profit / reduce, not a buy or sell signal by itself">BLOW-OFF</span>';
@@ -1667,13 +2454,24 @@ function renderEpisodicPivotTable() {
   enhanceTableVisuals(document.getElementById('episodicPivotTableWrap'));
 }
 
+// "as of 2:45 PM" for today's scan, "as of 9 Dec, 3:10 PM" for an older one.
+function scanStamp(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d)) return '';
+  const t = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  return 'as of ' + (d.toDateString() === new Date().toDateString() ? t : d.toLocaleDateString([], { day: 'numeric', month: 'short' }) + ', ' + t);
+}
+window.scanStamp = scanStamp;
+
 // ---------------- Stage 2 (Yahoo Finance) ----------------
 let stage2Data = null;
 async function runStage2(refresh) {
   const btn = document.getElementById('stage2Btn');
   const mode = document.getElementById('stage2Universe').value;
-  btn.disabled = true; btn.textContent = 'Scanning…';
-  document.getElementById('stage2TableWrap').innerHTML = '<div class="loading">Downloading Yahoo data and scanning… this takes about a minute.</div>';
+  btn.disabled = true; btn.textContent = refresh ? 'Scanning…' : 'Loading…';
+  // Keep the last list on screen during a refresh; only an empty tab shows a loader.
+  if (!stage2Data || !refresh) document.getElementById('stage2TableWrap').innerHTML = '<div class="loading">' + (refresh ? 'Scanning… about a minute.' : 'Loading the last scan…') + '</div>';
   try {
     const res = await fetch('/api/stage2?universe=' + encodeURIComponent(mode) + (refresh ? '&refresh=1' : ''));
     const data = await res.json();
@@ -1683,7 +2481,7 @@ async function runStage2(refresh) {
   } catch (e) {
     document.getElementById('stage2TableWrap').innerHTML = '<div class="empty">Scan failed: ' + (e.message || e) + '</div>';
   } finally {
-    btn.disabled = false; btn.textContent = 'Run Scan';
+    btn.disabled = false; btn.textContent = '↻ Refresh';
   }
 }
 window.runStage2 = runStage2;
@@ -1712,11 +2510,11 @@ function renderStage2() {
   const d = stage2Data;
   if (!d) return;
   document.getElementById('stage2Meta').textContent =
-    `${d.num_results} pass Stage 2 · ${d.num_setups} setup(s) · ${d.num_watch} watch · ${d.universe_label} ex-Nifty 50 · scanned ${d.scanned}/${d.universe_size} · ${d.source} · ${new Date(d.generated_at).toLocaleTimeString()}`;
+    `${d.num_results} pass Stage 2 · ${d.num_setups} setup(s) · ${d.num_watch} watch · ${d.universe_label} ex-Nifty 50 · scanned ${d.scanned}/${d.universe_size} · ${d.source} · ${scanStamp(d.generated_at)}`;
   const setups = d.results.filter(r => r.setup);
   const watch = d.results.filter(r => !r.setup && r.status.startsWith('WATCH'));
   const rest = d.results.filter(r => !r.setup && !r.status.startsWith('WATCH'));
-  let html = `<h3 style="margin:0 0 8px;font-size:14px;color:#5fe0bc">🎯 Setup — inside bar / doji after pullback (${setups.length})</h3>`;
+  let html = `<h3 style="margin:0 0 8px;font-size:14px;color:var(--primary-deep)">🎯 Setup — inside bar / doji after pullback (${setups.length})</h3>`;
   html += setups.length ? stage2RowsHtml(setups, true) : '<div class="empty">No inside-bar/doji setups today.</div>';
   html += `<h3 style="margin:18px 0 8px;font-size:14px">👀 Watchlist — thrust done, waiting for pattern (${watch.length})</h3>`;
   html += watch.length ? stage2RowsHtml(watch, false) : '<div class="empty">None.</div>';
@@ -1738,7 +2536,7 @@ async function s2Precheck(btn, sym, entry, sl) {
   if (next && next.classList.contains('s2-detail')) { next.remove(); return; }
   const [cap, risk] = s2Cap();
   const row = document.createElement('tr'); row.className = 's2-detail';
-  row.innerHTML = '<td colspan="20" style="white-space:normal;padding:10px 12px;background:rgba(128,128,128,.08)">Checking…</td>';
+  row.innerHTML = '<td colspan="20" style="white-space:normal;padding:10px 12px;background:var(--surface-elevated)">Checking…</td>';
   tr.after(row);
   try {
     const d = await (await fetch(`/api/s2precheck/${encodeURIComponent(sym)}?entry=${entry}&sl=${sl}&capital=${cap}&risk=${risk}`)).json();
@@ -1750,7 +2548,7 @@ async function s2Precheck(btn, sym, entry, sl) {
     h += '<div><b>Results:</b> ' + (r.next ? `next ${r.next}` + (r.days_to_next != null ? ` (${r.days_to_next}d)` : '') : (r.note || '—')) + (r.last ? ` · last ${r.last}` : '') + '</div>';
     h += '<div><b>Insiders (90d):</b> ' + (i.filings != null ? `${i.filings} filing(s) · buy ₹${i.buy_value_cr} cr · sell ₹${i.sell_value_cr} cr` + (i.note ? ' · ' + i.note : '') : (i.note || '—')) + '</div>';
     h += '<div><b>Bulk/block (latest file):</b> ' + ((dl.deals || []).length ? dl.deals.map(x => `${x.kind} ${x.side || ''} ${x.qty || ''} @ ${x.price || ''} (${x.client || ''})`).join('; ') : (dl.note || '—')) + '</div>';
-    if ((d.flags || []).length) h += '<div style="margin-top:6px;color:#fa7c76"><b>⚠ ' + d.flags.join(' · ') + '</b></div>';
+    if ((d.flags || []).length) h += '<div style="margin-top:6px;color:var(--negative)"><b>⚠ ' + d.flags.join(' · ') + '</b></div>';
     row.firstChild.innerHTML = h;
   } catch (e) { row.firstChild.textContent = 'Pre-entry check failed: ' + (e.message || e); }
 }
@@ -1770,8 +2568,8 @@ let darvaxSortKey = 'quality', darvaxSortDir = -1;
 
 function switchDarvaxUniverse(mode) {
   currentDarvaxUniverse = mode;
-  document.querySelectorAll('#darvaxUniverseTabs .sub-tab').forEach(el =>
-    el.classList.toggle('active', el.dataset.universe === mode));
+  const sel = document.getElementById('darvaxUniverse');
+  if (sel && sel.value !== mode) sel.value = mode;
   const timeframe = document.getElementById('darvaxTimeframe').value;
   const key = mode + '|' + timeframe;
   if (darvaxDataByMode[key]) {
@@ -1789,9 +2587,9 @@ async function runDarvax(refresh = true, mode = null) {
   const timeframe = document.getElementById('darvaxTimeframe').value;
   const key = mode + '|' + timeframe;
   btn.disabled = true; btn.textContent = refresh ? 'Scanning...' : 'Loading...';
-  if (refresh || !darvaxDataByMode[key]) {
+  if (!darvaxDataByMode[key]) {   // a refresh keeps the current list on screen
     document.getElementById('darvaxTableWrap').innerHTML =
-      '<div class="loading">' + (refresh ? `Scanning ${timeframe} Darvas boxes + volume spikes…` : 'Loading startup cache…') + '</div>';
+      '<div class="loading">' + (refresh ? `Scanning ${timeframe} Darvas boxes + volume spikes…` : 'Loading the last scan…') + '</div>';
   }
   try {
     let url = '/api/darvax?universe=' + encodeURIComponent(mode) + '&timeframe=' + encodeURIComponent(timeframe);
@@ -1809,20 +2607,21 @@ async function runDarvax(refresh = true, mode = null) {
       document.getElementById('darvaxTableWrap').innerHTML = '<div class="empty">Scan failed: ' + (e.message || e) + '</div>';
     }
   }
-  btn.disabled = false; btn.textContent = 'Run Scan';
+  btn.disabled = false; btn.textContent = '↻ Refresh';
 }
 
 function renderDarvaxMeta() {
   if (!darvaxData) return;
-  const stamp = new Date(darvaxData.generated_at).toLocaleTimeString();
-  const src = darvaxData.cached ? 'startup cache' : 'fresh scan';
+  const d = new Date(darvaxData.generated_at);
+  const t = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  document.getElementById('darvaxAsOf').textContent = isNaN(d) ? 'No saved scan yet'
+    : 'As of ' + d.toLocaleDateString([], { day: 'numeric', month: 'short' }) + ', ' + t;
   const label = darvaxData.universe_label || currentDarvaxUniverse;
-  const timeframe = document.getElementById('darvaxTimeframe').value;
   document.getElementById('darvaxMeta').textContent =
-    `${darvaxData.num_results} setup(s) · ${label} · ${timeframe} · scanned ${darvaxData.scanned}/${darvaxData.universe_size} · ${src} · ${stamp} · click Run Scan to refresh`;
+    `${label} · ${darvaxData.timeframe || 'daily'} boxes · scanned ${darvaxData.scanned}/${darvaxData.universe_size} stocks · updates in the background every 15 min during market hours · research only, not investment advice`;
 }
 
-document.getElementById('darvaxTimeframe').addEventListener('change', () => runDarvax(true));
+document.getElementById('darvaxTimeframe').addEventListener('change', () => runDarvax(false));
 
 function setDarvaxSort(key) {
   if (darvaxSortKey === key) { darvaxSortDir *= -1; } else { darvaxSortKey = key; darvaxSortDir = -1; }
@@ -1831,9 +2630,11 @@ function setDarvaxSort(key) {
 window.setDarvaxSort = setDarvaxSort;
 
 function darvaxStatusPill(row) {
-  if (row.status === 'INVALIDATED') return '<span class="pill" style="background:rgba(250,124,118,.12);color:#fa7c76">INVALIDATED</span>';
+  if (row.status === 'NEAR_TOP') return '<span class="pill" style="background:#fdf3dc;color:#8a5a00">NEAR TOP</span>';
+  if (row.status === 'IN_BOX') return '<span class="pill" style="background:var(--surface-2);color:var(--text-muted)">IN BOX</span>';
+  if (row.status === 'INVALIDATED') return '<span class="pill" style="background:var(--negative-soft);color:var(--negative)">INVALIDATED</span>';
   if (row.status === 'TRIGGERED') return '<span class="pill target_hit">TRIGGERED</span>';
-  return '<span class="pill" style="background:rgba(86,223,186,.11);color:#5fe0bc">BREAKOUT</span>';
+  return '<span class="pill" style="background:var(--positive-soft);color:var(--primary-deep)">BREAKOUT</span>';
 }
 
 function darvaxChartHref(symbol) {
@@ -1867,7 +2668,7 @@ function darvaxTableHtml(rows, sortable) {
       <td class="num neg">₹${Number(s.box_bottom).toFixed(2)}</td>
       <td class="num">${Number(s.box_height_pct).toFixed(2)}%</td>
       <td>${s.breakout_date || '—'}</td>
-      <td class="num">₹${Number(s.breakout_close).toFixed(2)}</td>
+      <td class="num">${s.breakout_close != null ? '₹' + Number(s.breakout_close).toFixed(2) : '—'}</td>
       <td class="num pos">₹${Number(s.current_close).toFixed(2)}</td>
       <td class="num">${s.extension_from_breakout_pct != null ? s.extension_from_breakout_pct + '%' : '—'}</td>
       <td class="num">${s.volume_ratio != null ? volBreakoutBadge(s.volume_ratio) : '—'}</td>
@@ -1882,31 +2683,96 @@ function darvaxTableHtml(rows, sortable) {
   return html;
 }
 
+let darvaxQuick = 'all';
+let darvaxView = localStorage.getItem('darvaxView') || 'cards';
+function setDarvaxQuick(q) {
+  darvaxQuick = q;
+  document.querySelectorAll('#darvaxQuick button').forEach(b => b.classList.toggle('active', b.dataset.q === q));
+  renderDarvaxTable();
+}
+function setDarvaxView(v) {
+  darvaxView = v; localStorage.setItem('darvaxView', v);
+  document.querySelectorAll('.dv-view button').forEach(b => b.classList.toggle('active', b.dataset.v === v));
+  renderDarvaxTable();
+}
+window.setDarvaxQuick = setDarvaxQuick; window.setDarvaxView = setDarvaxView;
+
+const _dvNum = (x, n = 2) => (x == null || isNaN(Number(x))) ? '—' : Number(x).toLocaleString('en-IN', { minimumFractionDigits: n, maximumFractionDigits: n });
+function _dvAgo(dateStr) {
+  if (!dateStr) return null;
+  const days = Math.round((new Date().setHours(0,0,0,0) - new Date(String(dateStr).slice(0, 10)).setHours(0,0,0,0)) / 86400000);
+  return days <= 0 ? 'today' : days === 1 ? '1d ago' : days + 'd ago';
+}
+
+function darvaxCardHtml(s) {
+  const href = darvaxChartHref(s.symbol);
+  const above = Number(s.current_close) >= Number(s.box_top);
+  const broke = s.status === 'INVALIDATED';
+  const inBox = s.status === 'IN_BOX' || s.status === 'NEAR_TOP';
+  const stateChip = broke ? '<span class="dv-chip red">↓ Below box bottom</span>'
+    : above ? '<span class="dv-chip solid">↑ Above box top</span>' : '<span class="dv-chip">Inside box</span>';
+  const statusChip = s.status === 'BREAKOUT' ? '<span class="dv-chip green">Fresh breakout</span>'
+    : s.status === 'TRIGGERED' ? '<span class="dv-chip green">Holding above box</span>'
+    : s.status === 'NEAR_TOP' ? `<span class="dv-chip solid" style="background:#b7791f">Near top · ${_dvNum(s.dist_to_top_pct, 1)}% away</span>`
+    : s.status === 'IN_BOX' ? `<span class="dv-chip">${_dvNum(s.dist_to_top_pct, 1)}% below top</span>`
+    : '<span class="dv-chip red">Broke the box</span>';
+  const obs = [];
+  if (broke) obs.push('Closed back below the box bottom (pattern failed)');
+  else if (inBox) {
+    obs.push(s.status === 'NEAR_TOP' ? 'Trading near the box top, a breakout watch' : 'Consolidating inside the box');
+    obs.push(`Breakout trigger: a close above ₹${_dvNum(s.box_top)}`);
+    if (s.base_volume_ratio != null) obs.push(`Recent volume ${_dvNum(s.base_volume_ratio, 1)}× average` + (s.base_volume_ratio < 0.8 ? ' (drying up)' : ''));
+  }
+  else obs.push('Close above Darvas box top registered' + (s.breakout_date ? ` (${_dvAgo(s.breakout_date)})` : ''));
+  if (s.volume_ratio != null) obs.push(`Breakout volume ${_dvNum(s.volume_ratio, 1)}× its average`);
+  if (s.dist_from_ath_pct != null) obs.push(Math.abs(Number(s.dist_from_ath_pct)) < 0.05 ? 'At its 52-week high' : `${_dvNum(Math.abs(s.dist_from_ath_pct), 1)}% from its 52-week high`);
+  if (!broke && !inBox && s.extension_from_breakout_pct != null) obs.push(`${_dvNum(s.extension_from_breakout_pct, 1)}% above the breakout close`);
+  const track = trackBtnHtml('darvax', s.symbol, inBox ? s.box_top : s.current_close, s.box_bottom, null, href);
+  return `<div class="dv-card${broke ? ' broke' : ''}">
+    <div class="dv-top"><div><a class="dv-sym" href="${href}" target="_blank" rel="noopener">${s.symbol}</a>
+      <div class="dv-price">₹${_dvNum(s.current_close)}</div></div>
+      <div class="dv-score">Score ${_dvNum(s.quality, 0)}</div></div>
+    <div class="dv-chips">${stateChip}${statusChip}
+      <span class="dv-chip">${_dvNum(s.box_height_pct, 1)}% box</span>
+      ${s.box_formed_bars != null ? `<span class="dv-chip">${s.box_formed_bars}${(s.timeframe || 'daily') === 'weekly' ? 'w' : 'd'} in box</span>` : ''}
+      ${s.box_touch_count ? `<span class="dv-chip">${s.box_touch_count} touches</span>` : ''}</div>
+    <div class="dv-obs"><h4>Scan observations</h4><ul>${obs.map(o => `<li>${o}</li>`).join('')}</ul></div>
+    <div class="dv-stats"><div><span>Box top</span><b>₹${_dvNum(s.box_top)}</b></div>
+      <div><span>Box bottom (SL)</span><b>₹${_dvNum(s.box_bottom)}</b></div>
+      ${inBox ? `<div><span>To box top</span><b>${_dvNum(s.dist_to_top_pct, 1)}%</b></div>` : `<div><span>Volume × avg</span><b>${_dvNum(s.volume_ratio, 1)}×</b></div>`}</div>
+    <div class="dv-actions"><a class="dv-analyze" href="${href}" target="_blank" rel="noopener">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>Analyze</a>${track}</div>
+  </div>`;
+}
+
 function renderDarvaxTable() {
+  const wrap = document.getElementById('darvaxTableWrap');
+  const showing = document.getElementById('darvaxShowing');
+  document.querySelectorAll('.dv-view button').forEach(b => b.classList.toggle('active', b.dataset.v === darvaxView));
   if (!darvaxData || !darvaxData.results || !darvaxData.results.length) {
-    document.getElementById('darvaxTableWrap').innerHTML =
-      '<div class="empty">No stocks currently show a Darvas box breakout right now.</div>';
+    showing.textContent = '';
+    wrap.innerHTML = '<div class="card"><div class="empty">No Darvas boxes in the latest scan.</div></div>';
     return;
   }
-  // Split into two clearly separate groups instead of one flat sorted list:
-  // still-following-the-pattern (fresh breakout or active/not-extended) vs
-  // just-broke-the-pattern (closed back below box bottom) - so a recent
-  // breakdown doesn't get buried at the bottom of a quality-sorted table.
-  const active = darvaxData.results.filter(r => r.status !== 'INVALIDATED');
-  const invalidated = darvaxData.results.filter(r => r.status === 'INVALIDATED');
-  const activeSorted = genericSort(active, darvaxSortKey, darvaxSortDir);
-  const invalidatedSorted = [...invalidated].sort((a, b) => (b.quality || 0) - (a.quality || 0));
-
-  let html = `<h3 style="margin:0 0 8px;font-size:14px;color:#5fe0bc">✅ Following the pattern (${activeSorted.length})</h3>`;
-  html += activeSorted.length
-    ? darvaxTableHtml(activeSorted, true)
-    : '<div class="empty">Nothing currently active.</div>';
-  html += `<h3 style="margin:20px 0 8px;font-size:14px;color:#fa7c76">⚠️ Just broke the pattern (${invalidatedSorted.length})</h3>`;
-  html += invalidatedSorted.length
-    ? darvaxTableHtml(invalidatedSorted, false)
-    : '<div class="empty">None recently invalidated.</div>';
-  document.getElementById('darvaxTableWrap').innerHTML = html;
-  enhanceTableVisuals(document.getElementById('darvaxTableWrap'));
+  const q = (document.getElementById('darvaxSearch').value || '').trim().toUpperCase();
+  let rows = darvaxData.results.filter(r => (!q || String(r.symbol).toUpperCase().includes(q))
+    && (darvaxQuick === 'all' || r.status === darvaxQuick));
+  rows = genericSort(rows, darvaxSortKey, darvaxSortDir);
+  showing.textContent = `Showing ${rows.length} of ${darvaxData.results.length}`;
+  if (!rows.length) { wrap.innerHTML = '<div class="card"><div class="empty">No stocks match these filters.</div></div>'; return; }
+  // Stocks that broke the box go last, in their own group.
+  const active = rows.filter(r => r.status !== 'INVALIDATED');
+  const broken = rows.filter(r => r.status === 'INVALIDATED');
+  if (darvaxView === 'table') {
+    let html = active.length ? '<div class="card">' + darvaxTableHtml(active, true) + '</div>' : '';
+    if (broken.length) html += `<div class="dv-section">Broke the box (${broken.length})</div><div class="card">` + darvaxTableHtml(broken, false) + '</div>';
+    wrap.innerHTML = html;
+    enhanceTableVisuals(wrap);
+    return;
+  }
+  let html = active.length ? '<div class="dv-grid">' + active.map(darvaxCardHtml).join('') + '</div>' : '';
+  if (broken.length) html += `<div class="dv-section">Broke the box (${broken.length})</div><div class="dv-grid">` + broken.map(darvaxCardHtml).join('') + '</div>';
+  wrap.innerHTML = html;
 }
 
 // ---------------- My Trades (shared "Track" button, all screeners) ----------------
@@ -1995,7 +2861,7 @@ function renderMyTradesTable() {
     const chartHref = t.chart_url || '#';
     const originBadge = t.origin === 'auto'
       ? '<span class="pill" style="background:var(--surface-2);color:var(--text-secondary)">auto</span>'
-      : '<span class="pill" style="background:rgba(86,223,186,.11);color:#5fe0bc">manual</span>';
+      : '<span class="pill" style="background:var(--positive-soft);color:var(--primary-deep)">manual</span>';
     html += `<tr>
       <td style="font-weight:600">${t.symbol}</td>
       <td style="color:var(--text-secondary)">${t.source}</td>
@@ -2292,6 +3158,248 @@ function renderDarvaxBacktest() {
   document.getElementById('darvaxBtWrap').innerHTML = html;
 }
 
+// ---------------- Wick Sequence Breakout (WSB) ----------------
+let wsbData = null;
+let wsbDataByMode = {};
+let currentWsbUniverse = '{{ wsb_universe or "fno" }}';
+let wsbSortKey = 'status', wsbSortDir = -1;
+let wsbBtData = null;
+let wsbBtSortKey = 'breakout_date', wsbBtSortDir = -1;
+let wsbMode = 'live';
+
+function switchWsbUniverse(mode) {
+  document.querySelectorAll('#wsbUniverseTabs .sub-tab').forEach(el =>
+    el.classList.toggle('active', el.dataset.universe === mode));
+  currentWsbUniverse = mode;
+  if (wsbDataByMode[mode]) {
+    wsbData = wsbDataByMode[mode];
+    renderWsbTable();
+  } else {
+    runWsb(false);
+  }
+}
+
+function switchWsbMode(mode) {
+  wsbMode = mode;
+  document.getElementById('wsbModeLiveBtn').classList.toggle('active', mode === 'live');
+  document.getElementById('wsbModeBtBtn').classList.toggle('active', mode === 'backtest');
+  document.getElementById('wsbLivePane').style.display = mode === 'live' ? '' : 'none';
+  document.getElementById('wsbBtPane').style.display = mode === 'backtest' ? '' : 'none';
+  if (mode === 'backtest' && !wsbBtData) runWsbBacktest(false);
+}
+
+async function runWsb(refresh = false) {
+  const btn = document.getElementById('wsbBtn');
+  btn.disabled = true; btn.textContent = refresh ? 'Scanning…' : 'Loading...';
+  const mode = currentWsbUniverse;
+  if (refresh || !wsbDataByMode[mode]) {
+    if (!wsbDataByMode[mode]) document.getElementById('wsbTableWrap').innerHTML = '<div class="loading">Loading the last scan…</div>';
+    try {
+      const url = '/api/wick-sequence?universe=' + encodeURIComponent(mode) + (refresh ? '&refresh=1' : '');
+      const data = await fetchJson(url);
+      wsbDataByMode[mode] = data;
+      if (mode === currentWsbUniverse) { wsbData = data; renderWsbTable(); }
+      document.getElementById('wsbCached').style.display = refresh ? 'none' : 'inline-block';
+      const brkCount = (data.results || []).filter(r => r.status === 'BREAKOUT').length;
+      const buyCount = (data.results || []).filter(r => r.status === 'BREAKOUT' && r.direction === 'BUY').length;
+      const sellCount = brkCount - buyCount;
+      document.getElementById('wsbMeta').textContent =
+        `${brkCount} confirmed breakout(s) (${buyCount} BUY / ${sellCount} SELL) · ${data.universe_label || mode} · ${data.cached ? 'cached' : 'fresh scan'} · ${data.generated_at ? scanStamp(data.generated_at) : ''} · auto-refreshes in the background`;
+    } catch (e) {
+      document.getElementById('wsbTableWrap').innerHTML = '<div class="empty">Scan failed: ' + (e.message || e) + '</div>';
+    }
+  } else {
+    wsbData = wsbDataByMode[mode];
+    renderWsbTable();
+  }
+  btn.disabled = false; btn.textContent = '↻ Refresh';
+}
+
+function setWsbSort(key) {
+  wsbSortDir = (wsbSortKey === key) ? -wsbSortDir : -1;
+  wsbSortKey = key;
+  renderWsbTable();
+}
+
+function wsbStatusPill(row) {
+  if (row.status === 'BREAKOUT') {
+    const cls = row.direction === 'BUY' ? 'pos' : 'neg';
+    return `<span class="pill ${cls}">${row.direction} BREAKOUT</span>`;
+  }
+  return `<span class="pill">WATCHING (${row.bars_waiting ?? '?'}b)</span>`;
+}
+
+function wsbTrendPill(row) {
+  if (row.trend_aligned === true) return '<span class="pill pos">Aligned</span>';
+  if (row.trend_aligned === false) return '<span class="pill neg">Counter-trend</span>';
+  return '<span class="pill">—</span>';
+}
+
+function renderWsbTable() {
+  const breakouts = (wsbData && wsbData.results)
+    ? wsbData.results.filter(r => r.status === 'BREAKOUT')
+    : [];
+  if (!breakouts.length) {
+    document.getElementById('wsbTableWrap').innerHTML =
+      '<div class="empty">No confirmed BUY or SELL breakouts right now.</div>';
+    return;
+  }
+  const rows = genericSort(breakouts, wsbSortKey, wsbSortDir);
+  const cols = [
+    ['direction', 'Dir'], ['box_top', 'Box top'], ['box_bottom', 'Box bottom'],
+    ['box_height_pct', 'Box height %'], ['bull_volume_pct', 'Bull vol %'],
+    ['entry_price', 'Entry ₹'], ['stop_loss', 'Stop ₹'], ['target1', 'TP1 ₹'],
+    ['target2', 'TP2 ₹'], ['target3', 'TP3 ₹'], ['mixed_formation', 'Mixed?'],
+  ];
+  const numCols = new Set(['box_top', 'box_bottom', 'box_height_pct', 'bull_volume_pct',
+    'entry_price', 'stop_loss', 'target1', 'target2', 'target3']);
+  let html = '<table><thead><tr><th></th>' + cols.map(([key, label]) =>
+    `<th class="${numCols.has(key) ? 'num' : ''}" onclick="setWsbSort('${key}')" style="cursor:pointer">${label}${sortIndicator(wsbSortKey, key, wsbSortDir)}</th>`
+  ).join('') + '<th>Trend</th><th></th></tr></thead><tbody>';
+  for (const s of rows) {
+    const href = s.chart_url || '#';
+    const dirCls = s.direction === 'BUY' ? 'pos' : 'neg';
+    html += `<tr>
+      <td><a href="${href}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600">${s.symbol}</a></td>
+      <td class="${dirCls}" style="font-weight:600">${s.direction || '—'}</td>
+      <td class="num">₹${Number(s.box_top).toFixed(2)}</td>
+      <td class="num">₹${Number(s.box_bottom).toFixed(2)}</td>
+      <td class="num">${s.box_height_pct != null ? Number(s.box_height_pct).toFixed(2) + '%' : '—'}</td>
+      <td class="num">${s.bull_volume_pct != null ? Number(s.bull_volume_pct).toFixed(1) + '%' : '—'}</td>
+      <td class="num">${s.entry_price != null ? '₹' + Number(s.entry_price).toFixed(2) : '—'}</td>
+      <td class="num">${s.stop_loss != null ? '₹' + Number(s.stop_loss).toFixed(2) : '—'}</td>
+      <td class="num">${s.target1 != null ? '₹' + Number(s.target1).toFixed(2) : '—'}</td>
+      <td class="num">${s.target2 != null ? '₹' + Number(s.target2).toFixed(2) : '—'}</td>
+      <td class="num">${s.target3 != null ? '₹' + Number(s.target3).toFixed(2) : '—'}</td>
+      <td>${s.mixed_formation ? 'Yes' : 'No'}</td>
+      <td>${wsbTrendPill(s)}</td>
+      <td>${trackBtnHtml('wsb', s.symbol, s.entry_price, s.stop_loss, s.target3, href)}</td>
+    </tr>`;
+  }
+  html += '</tbody></table>';
+  document.getElementById('wsbTableWrap').innerHTML = html;
+  enhanceTableVisuals(document.getElementById('wsbTableWrap'));
+}
+
+async function runWsbBacktest(refresh = false) {
+  const btn = document.getElementById('wsbBtBtn');
+  btn.disabled = true; btn.textContent = refresh ? 'Running (can take a while on first run)…' : 'Loading...';
+  document.getElementById('wsbBtWrap').innerHTML =
+    '<div class="loading">' + (refresh ? 'Re-running the full 3-month backtest — first run fetches months of 15-min history per symbol…' : 'Loading last backtest result…') + '</div>';
+  try {
+    const res = await fetch('/api/wick-sequence/backtest' + (refresh ? '?refresh=1' : ''));
+    wsbBtData = await res.json();
+    renderWsbBacktest();
+  } catch (e) {
+    document.getElementById('wsbBtWrap').innerHTML = '<div class="empty">Failed: ' + (e.message || e) + '</div>';
+  }
+  btn.disabled = false; btn.textContent = 'Run Backtest';
+}
+
+function setWsbBtSort(key) {
+  wsbBtSortDir = (wsbBtSortKey === key) ? -wsbBtSortDir : -1;
+  wsbBtSortKey = key;
+  renderWsbBacktest();
+}
+
+function renderWsbBacktest() {
+  const data = wsbBtData;
+  if (!data || !data.trades) {
+    document.getElementById('wsbBtWrap').innerHTML = '<div class="empty">No trades found — click Run Backtest, or none qualified in the last 3 months.</div>';
+    return;
+  }
+  const v = data.overall;
+
+  const kpis = [
+    ['Trades', v.trades, null],
+    ['Win rate', v.win_rate_pct + '%', (v.breakeven_win_rate_pct == null || v.win_rate_pct >= v.breakeven_win_rate_pct) ? 'pos' : 'neg'],
+    ['Breakeven WR needed', v.breakeven_win_rate_pct != null ? v.breakeven_win_rate_pct + '%' : '—', null],
+    ['Avg win / loss', fmtPct(v.avg_win_pct) + ' / ' + fmtPct(v.avg_loss_pct), null],
+    ['Win/loss ratio', v.win_loss_ratio ?? '—', null],
+    ['Avg R-multiple', v.avg_r_multiple + 'R', v.avg_r_multiple >= 0 ? 'pos' : 'neg'],
+    ['Total return (1% risk/trade)', fmtPct(v.total_return_pct), v.total_return_pct >= 0 ? 'pos' : 'neg'],
+    ['Max drawdown', v.max_drawdown_pts + ' pts', 'neg'],
+  ];
+  let html = '<p class="meta" style="margin-bottom:0.8rem;">' +
+    `${data.trades} trades · ${data.unique_symbols || 0} symbols · ${data.entry_date_min || '—'} to ${data.entry_date_max || '—'} · exit target: ${(data.exit_target || '').toUpperCase()} · generated ${data.generated_at ? new Date(data.generated_at).toLocaleString() : ''}</p>`;
+  html += '<div class="kpis">' + kpis.map(([lbl, value, cls]) =>
+    `<div class="kpi"><p class="label">${lbl}</p><p class="value ${cls || ''}">${value}</p></div>`
+  ).join('') + '</div>';
+
+  const exitCounts = Object.entries(v.exit_reason_counts || {}).map(([k, c]) => `${k}: ${c}`).join(' · ');
+  html += `<p class="meta" style="margin-bottom:1.1rem;">Exits — ${exitCounts} · up to ${data.max_concurrent_positions ?? '—'} concurrent positions</p>`;
+
+  if (data.by_direction && Object.keys(data.by_direction).length) {
+    html += '<p class="section-title">BUY vs SELL</p>';
+    html += '<table><thead><tr><th>Direction</th><th class="num">Trades</th><th class="num">Win rate</th><th class="num">Avg P&L</th><th class="num">Avg R</th></tr></thead><tbody>';
+    for (const [dir, s] of Object.entries(data.by_direction)) {
+      html += `<tr><td>${dir}</td><td class="num">${s.trades}</td><td class="num">${s.win_rate_pct}%</td>
+        <td class="num ${s.avg_win_pct + s.avg_loss_pct >= 0 ? 'pos' : 'neg'}">${fmtPct(s.avg_win_pct)} / ${fmtPct(s.avg_loss_pct)}</td>
+        <td class="num ${s.avg_r_multiple >= 0 ? 'pos' : 'neg'}">${s.avg_r_multiple}R</td></tr>`;
+    }
+    html += '</tbody></table>';
+  }
+
+  if (data.monthly && data.monthly.length) {
+    html += '<p class="section-title">Monthly breakdown</p>';
+    html += '<table><thead><tr><th>Month</th><th class="num">Trades</th><th class="num">Win rate</th><th class="num">Avg P&L</th><th class="num">Total P&L</th></tr></thead><tbody>';
+    for (const m of data.monthly) {
+      html += `<tr><td>${m.month}</td><td class="num">${m.trades}</td><td class="num">${m.win_rate_pct}%</td>
+        <td class="num ${m.avg_pnl_pct >= 0 ? 'pos' : 'neg'}">${fmtPct(m.avg_pnl_pct)}</td>
+        <td class="num ${m.total_pnl_pct >= 0 ? 'pos' : 'neg'}">${fmtPct(m.total_pnl_pct)}</td></tr>`;
+    }
+    html += '</tbody></table>';
+  }
+
+  const stockTable = (rows, title) => {
+    let h = `<p class="section-title">${title}</p><table><thead><tr><th>Symbol</th><th class="num">Trades</th><th class="num">Win rate</th><th class="num">Avg P&L</th><th class="num">Total P&L</th></tr></thead><tbody>`;
+    for (const s of rows) {
+      h += `<tr><td>${symbolWithChart(s)}</td><td class="num">${s.trades}</td><td class="num">${s.win_rate_pct}%</td>
+        <td class="num ${s.avg_pnl_pct >= 0 ? 'pos' : 'neg'}">${fmtPct(s.avg_pnl_pct)}</td>
+        <td class="num ${s.total_pnl_pct >= 0 ? 'pos' : 'neg'}">${fmtPct(s.total_pnl_pct)}</td></tr>`;
+    }
+    return h + '</tbody></table>';
+  };
+  if (data.best_stocks && data.best_stocks.length) {
+    html += '<div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">'
+      + '<div>' + stockTable(data.best_stocks, 'Best performing stocks') + '</div>'
+      + '<div>' + stockTable(data.worst_stocks, 'Worst performing stocks') + '</div>'
+      + '</div>';
+  }
+
+  html += '<p class="section-title">Full trade log</p>';
+  const cols = [
+    ['symbol', 'Symbol'], ['direction', 'Dir'], ['breakout_date', 'Breakout'],
+    ['box_height_pct', 'Box height %'], ['bull_volume_pct', 'Bull vol %'], ['mixed_formation', 'Mixed?'],
+    ['entry_price', 'Entry ₹'], ['stop_loss', 'Stop ₹'], ['stop_pct', 'Risk %'],
+    ['risk_reward', 'Planned R:R'], ['exit_date', 'Exit date'], ['exit_price', 'Exit ₹'],
+    ['exit_reason', 'Outcome'], ['pnl_pct', 'P&L %'],
+  ];
+  const numCols2 = new Set(['box_height_pct', 'bull_volume_pct', 'entry_price', 'stop_loss',
+    'stop_pct', 'risk_reward', 'exit_price', 'pnl_pct']);
+  const rows2 = genericSort(data.trades_detail || [], wsbBtSortKey, wsbBtSortDir);
+
+  html += '<table><thead><tr>' + cols.map(([key, lbl]) =>
+    `<th class="${numCols2.has(key) ? 'num' : ''}" onclick="setWsbBtSort('${key}')" style="cursor:pointer">${lbl}${sortIndicator(wsbBtSortKey, key, wsbBtSortDir)}</th>`
+  ).join('') + '</tr></thead><tbody>';
+
+  const reasonCls = { TARGET: 'target_hit', STOP: 'stop_loss', TIME_STOP: 'time_stop', END_OF_DATA: 'time_stop' };
+  for (const t of rows2) {
+    html += `<tr>
+      <td>${symbolWithChart(t)}</td><td>${t.direction}</td><td>${t.breakout_date}</td>
+      <td class="num">${t.box_height_pct}%</td><td class="num">${t.bull_volume_pct}%</td>
+      <td>${t.mixed_formation ? 'Yes' : 'No'}</td>
+      <td class="num">${Number(t.entry_price).toFixed(2)}</td><td class="num">${Number(t.stop_loss).toFixed(2)}</td>
+      <td class="num">${t.stop_pct}%</td><td class="num">${t.risk_reward}</td>
+      <td>${t.exit_date}</td><td class="num">${Number(t.exit_price).toFixed(2)}</td>
+      <td><span class="pill ${reasonCls[t.exit_reason] || ''}">${t.exit_reason}</span></td>
+      <td class="num ${t.pnl_pct >= 0 ? 'pos' : 'neg'}">${fmtPct(t.pnl_pct)}</td>
+    </tr>`;
+  }
+  html += '</tbody></table>';
+  document.getElementById('wsbBtWrap').innerHTML = html;
+}
+
 // Initial load: only fetch the tab that's actually visible (Sector
 // Analysis, the default). Every other tab used to be fetched here too,
 // unconditionally, on every single page load - meaning the very first
@@ -2303,6 +3411,53 @@ runSectorScan(false);
 // Sector Analysis is the default active tab on load — start its live poll
 // immediately (other tabs' polling starts when you switch to them).
 startLivePolling('sector');
+</script>
+
+<!-- Stock panel: right-side drawer (Breakout Radar rows + header search) -->
+<div class="se-drawer-backdrop" id="stockDrawerBackdrop" onclick="closeStockPanel()"></div>
+<aside class="se-drawer" id="stockDrawer" aria-label="Stock details">
+  <div class="se-drawer-head" id="sdHead"></div>
+  <div class="se-drawer-body" id="sdBody">
+    <div class="sd-section"><div id="sdChart"></div></div>
+    <div class="se-tabs sd-tabs" id="sdTabs">
+      <button data-t="overview" class="active" onclick="setStockPanelTab('overview')">Overview</button>
+      <button data-t="patterns" onclick="setStockPanelTab('patterns')">Patterns</button>
+      <button data-t="flow" onclick="setStockPanelTab('flow')">Option flow</button>
+    </div>
+    <div id="sdTab"></div>
+  </div>
+</aside>
+<script>
+// ---- header nav: dropdown groups, active group, search, link to the Signals app ----
+(function () {
+  const groups = document.querySelectorAll('.se-nav-group');
+  groups.forEach(g => g.querySelector('.se-nav-btn').addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    const open = !g.classList.contains('open');
+    groups.forEach(x => x.classList.remove('open'));
+    g.classList.toggle('open', open);
+  }));
+  document.addEventListener('click', () => groups.forEach(x => x.classList.remove('open')));
+  document.querySelectorAll('.se-nav .nav-item').forEach(el => el.addEventListener('click', () => {
+    groups.forEach(x => x.classList.remove('open'));
+    document.getElementById('seHeader').classList.remove('nav-open');
+  }));
+  window.paintNavGroups = (tab) => groups.forEach(g => g.classList.toggle('active', g.dataset.tabs.split(' ').includes(tab)));
+  paintNavGroups(activeTab);
+  const sig = document.getElementById('signalsAppLink');
+  if (sig) sig.href = location.hostname.startsWith('scanner.')
+    ? location.protocol + '//' + location.hostname.replace(/^scanner\./, 'signals.') + '/'
+    : location.protocol + '//' + location.hostname + ':8000/';
+  const box = document.getElementById('stockSearch');
+  if (box) box.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Enter') return;
+    const sym = box.value.trim().toUpperCase().replace(/^NSE:/, '');
+    if (!sym) return;
+    const row = (typeof radarData !== 'undefined' && radarData && radarData.results || []).find(r => r.symbol === sym);
+    openStockPanel(sym, row || null);
+    box.blur();
+  });
+})();
 </script>
 </body>
 </html>

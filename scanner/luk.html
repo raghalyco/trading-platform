@@ -1,8 +1,8 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="/static/jobfetch.js"></script>
 <title>Martin Luk Scanner</title>
+<link rel="stylesheet" href="/static/swingedge.css">
 <style>
-:root{--bg:#0f1218;--card:#171c25;--text:#e6e9ef;--muted:#8a93a3;--accent:#6aa8ff;--pos:#5fe0bc;--neg:#fa7c76}
-@media (prefers-color-scheme: light){:root{--bg:#f4f6fa;--card:#fff;--text:#1b2230;--muted:#5d6676;--accent:#1f5fd1;--pos:#0d8a63;--neg:#c23b34}}
 body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui,Segoe UI,sans-serif;padding:16px}
 h1{margin:0 0 4px;font-size:20px}.meta,.help-text{color:var(--muted);margin:4px 0;font-size:12px}
 .topbar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
@@ -12,16 +12,35 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;text-align:left;
 button,select{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid rgba(128,128,128,.4);background:var(--card);color:var(--text)}
 button.primary{background:var(--accent);color:#fff;border:0}
 </style>
+<style>
+/* swingedge theme overrides (tokens from /static/swingedge.css) */
+:root{--card:var(--surface);--muted:var(--text-muted);--accent:var(--primary-deep);--pos:var(--positive);--neg:var(--negative)}
+body{font-family:var(--font-ui);font-size:14px;padding:16px 20px;background:var(--bg);color:var(--text)}
+h1{font-size:22px;font-weight:750;letter-spacing:-.02em}
+.meta,.help-text{font-size:12.5px}
+.topbar{background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--primary);border-radius:10px;padding:14px 18px;align-items:center;margin-bottom:14px}
+.card{border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-sm);padding:14px 16px}
+th{background:var(--surface-elevated);color:var(--text-muted);font-weight:600;font-size:12px;border-bottom:1px solid var(--border)}
+td{border-bottom:1px solid var(--border-light)}
+tbody tr:hover{background:var(--surface-hover)}
+button,select,input{font:500 13.5px var(--font-ui);border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);padding:7px 12px}
+button:hover:not(:disabled){border-color:var(--primary-border);color:var(--primary-deep)}
+button.primary{background:var(--primary-deep);border:1px solid var(--primary-deep);color:#fff;font-weight:600}
+button.primary:hover:not(:disabled){background:#055a40;color:#fff}
+a{color:var(--primary-deep)}
+html.embedded body{padding:0 0 20px}
+</style>
+<script>if (window.top !== window.self) document.documentElement.classList.add('embedded');</script>
 </head><body>
 <div class="topbar"><div><h1>Martin Luk Swing Scanner (Yahoo Finance)</h1>
-<p class="meta" id="meta">Click Run Scan</p>
+<p class="meta" id="meta">Loading the last scan…</p>
 <p id="mkt" class="meta"></p>
 <p class="help-text">Leaders only: ADR &ge; 3.5%, 3m+6m relative-strength rank &ge; 70th pctl, liquid. Trend: close &gt; EMA9 &gt; EMA21 &gt; EMA50 (EMA21 rising). Setups: <b>PULLBACK</b> first dip &ge;1 ADR into EMA21 / swing-high AVWAP that holds &middot; <b>INSIDE</b> inside day near highs, EMAs converged &middot; <b>BREAKOUT</b> close above a tight 8-day base with range expansion + volume &middot; <b>EP</b> gap &ge;4% on &ge;3&times; volume. Buy-stop above the signal-bar high, SL = signal-bar low, risk 0.5%/trade, position &le; 35%, trim 10&ndash;15% at 3R, trail EMA9. His intraday (1m/5m) entry refinement is not possible on daily data.</p>
 <p class="help-text" id="navlinks"><a href="/" style="color:var(--accent)">&larr; Stage 2</a> &nbsp; <a href="/avwap" style="color:var(--accent)">AVWAP scanner</a></p></div>
 <div><input id="cap" type="number" value="500000" step="50000" title="Capital (&#8377;)" style="width:100px"> <input id="rk" type="number" value="0.5" step="0.25" title="Risk per trade (%)" style="width:60px">%
-<select id="uni"><option value="nifty200">Nifty 200</option><option value="nifty500" selected>Nifty 500</option><option value="fno">F&amp;O stocks</option></select>
-<button class="primary" id="btn" onclick="run()">Run Scan</button></div></div>
-<div class="card"><div id="wrap"><div class="empty">Click Run Scan (about a minute).</div></div></div>
+<select id="uni" onchange="run(false)"><option value="nifty200">Nifty 200</option><option value="nifty500" selected>Nifty 500</option><option value="fno">F&amp;O stocks</option></select>
+<label class="help-text" title="Re-download prices instead of reusing data fetched in the last few minutes (or since today's close)"><input type="checkbox" id="fresh"> Fresh data</label> <button class="primary" id="btn" onclick="run(true)" title="Rescan now (it also refreshes in the background during market hours)">↻ Refresh</button></div></div>
+<div class="card"><div id="wrap"><div class="loading">Loading the last scan…</div></div></div>
 <script>
 // Inside the main dashboard (iframe tab) its own sidebar is the navigation.
 if (window.self !== window.top) document.getElementById('navlinks').style.display = 'none';
@@ -39,19 +58,21 @@ function render(){
       <td>${s.setup}</td><td>${s.status}</td><td class="num">₹${f(s.close)}</td><td class="num pos">₹${f(s.entry)}</td><td class="num neg">₹${f(s.sl)}</td><td class="num">${f(s.risk_pct,1)}%</td><td class="num">${f(s.risk_adr,1)}</td><td class="num">${q}${capped?'*':''}</td><td class="num">₹${(q*s.entry).toLocaleString('en-IN',{maximumFractionDigits:0})}</td><td class="num">₹${f(s.target_3r)}</td><td class="num">₹${f(s.trail_ema9)}</td><td class="num">${f(s.adr_pct,1)}</td><td class="num">${s.rs_pctl}</td><td class="num">${f(s.ret3m,0)}</td><td class="num">${f(s.vol_x,1)}</td><td>${note(s)}</td></tr>`; }
     return h+'</tbody></table><div class="help-text">* qty capped at 35% of capital</div>'; };
   const t=DATA.results.filter(r=>r.status==='TRIGGER'||r.status==='EP-HELD'), w=DATA.results.filter(r=>r.status==='SETUP');
-  document.getElementById('wrap').innerHTML='<h3 style="margin:0 0 8px;font-size:14px;color:#5fe0bc">🎯 Triggered / EP ('+t.length+')</h3>'+tbl(t)+'<h3 style="margin:18px 0 8px;font-size:14px">👀 Setups — buy-stop for next session ('+w.length+')</h3>'+tbl(w);
+  document.getElementById('wrap').innerHTML='<h3 style="margin:0 0 8px;font-size:14px;color:var(--positive)">🎯 Triggered / EP ('+t.length+')</h3>'+tbl(t)+'<h3 style="margin:18px 0 8px;font-size:14px">👀 Setups — buy-stop for next session ('+w.length+')</h3>'+tbl(w);
 }
-async function run(){
-  const b=document.getElementById('btn'); b.disabled=true; b.textContent='Scanning…';
-  document.getElementById('wrap').innerHTML='<div class="loading">Downloading Yahoo data and scanning…</div>';
+async function run(refresh){
+  const b=document.getElementById('btn'); b.disabled=true; b.textContent=refresh?'Scanning…':'Loading…';
+  const w=document.getElementById('wrap'); if(!refresh||!w.querySelector('table')) w.innerHTML='<div class="loading">'+(refresh?'Scanning (prices are reused from the cache when fresh)…':'Loading the last scan…')+'</div>';
   try{
-    const d=await (await fetch('/api/luk?refresh=1&universe='+document.getElementById('uni').value)).json();
+    const d=await (await fetch('/api/luk?'+(refresh?'refresh=1&':'')+'universe='+document.getElementById('uni').value+(refresh&&document.getElementById('fresh').checked?'&fresh=1':''))).json();
     if(d.error) throw new Error(d.error); DATA=d;
-    document.getElementById('meta').textContent=`${d.num_triggers} trigger(s) · ${d.num_results} setup(s) · ${d.passed_filters} leaders passed filters · ${d.universe_label} · scanned ${d.scanned}/${d.universe_size} · ${new Date(d.generated_at).toLocaleTimeString()}`;
+    document.getElementById('meta').textContent=`${d.num_triggers} trigger(s) · ${d.num_results} setup(s) · ${d.passed_filters} leaders passed filters · ${d.universe_label} · scanned ${d.scanned}/${d.universe_size} · ${(()=>{const x=new Date(d.generated_at),t=x.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});return 'as of '+(x.toDateString()===new Date().toDateString()?t:x.toLocaleDateString([],{day:'numeric',month:'short'})+', '+t);})()}`+(d.data_cache?` · ${d.data_cache.downloaded?d.data_cache.downloaded+' downloaded, ':''}${d.data_cache.from_cache} from cache`:'');
     const m=d.market||{}; document.getElementById('mkt').innerHTML= m.ok==null?'Market filter: unavailable':(m.ok?`<span class="pos">Market healthy</span>`:`<span class="neg">Market weak — Luk reduces size / activity</span>`)+` · Nifty ${m.nifty} vs EMA50 ${m.ema50} (${m.pct_vs_ema50}%)`;
     render();
   }catch(e){ document.getElementById('wrap').innerHTML='<div class="empty">Scan failed: '+(e.message||e)+'</div>'; }
-  finally{ b.disabled=false; b.textContent='Run Scan'; }
+  finally{ b.disabled=false; b.textContent='↻ Refresh'; }
 }
 ['cap','rk'].forEach(i=>document.getElementById(i).addEventListener('input',render));
+// List the last saved scan as soon as the page opens (no Scan click needed).
+run(false);
 </script></body></html>

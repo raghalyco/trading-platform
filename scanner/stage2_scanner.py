@@ -28,8 +28,10 @@ Also served at /api/stage2 and the "Stage 2" menu in app.py.
 import argparse
 import io
 import json
+import os
+import threading
 import time
-from datetime import datetime
+from datetime import datetime, timedelta, time as dtime
 from pathlib import Path
 
 import numpy as np
@@ -212,14 +214,141 @@ def _fetch_daily_yahoo(symbols, period, batch):
     return out
 
 
-def fetch_daily(symbols, period="2y", batch=40, scanner="stage2", source=None, client=None):
+# ---- shared per-symbol data cache -------------------------------------------
+# Every scanner that uses fetch_daily (Stage 2, AVWAP, Martin Luk, the chart
+# pages, scheduled_scan.py) shares one cache keyed by (source, period, SYMBOL),
+# not by universe. So after a Nifty 500 scan, a Nifty 100 / 200 scan, an F&O
+# scan (for the overlapping names) or another scanner downloads nothing new
+# while the data is still fresh. Kept in memory and on disk
+# (cache/scan_daily_<source>_<period>_<SYMBOL>.parquet), so the dashboard and
+# the scheduled Telegram run share it too.
+#
+# "Fresh" means:
+#   - during market hours (weekdays 09:15-15:45 IST): fetched within the last
+#     SCAN_DATA_TTL_MINUTES (scanner/.env, default 5)
+#   - otherwise: fetched after the last session settled (15:45 on the most
+#     recent weekday), so after-hours / overnight / weekend scans reuse it.
+# Pass fresh_data=True (UI "Fresh data" box, ?fresh=1, --fresh-data) to
+# re-download anyway.
+DATA_TTL_MINUTES = float(os.environ.get("SCAN_DATA_TTL_MINUTES", "5") or 5)
+_SESSION_OPEN = dtime(9, 15)
+_SESSION_SETTLED = dtime(15, 45)   # daily candle is final a little after the 15:30 close
+_mem = {}                          # (source, period, SYMBOL) -> (fetched_ts, DataFrame)
+_fetch_lock = threading.RLock()    # one download at a time; a 2nd scan then hits the cache
+_tls = threading.local()
+
+
+def _last_settle(now):
+    d = now.date()
+    if not (now.weekday() < 5 and now.time() >= _SESSION_SETTLED):
+        d -= timedelta(days=1)
+        while d.weekday() >= 5:
+            d -= timedelta(days=1)
+    return datetime.combine(d, _SESSION_SETTLED)
+
+
+def _is_fresh(fetched_ts, now=None):
+    now = now or datetime.now()
+    if now.weekday() < 5 and _SESSION_OPEN <= now.time() < _SESSION_SETTLED:
+        return (now.timestamp() - fetched_ts) < DATA_TTL_MINUTES * 60
+    return fetched_ts >= _last_settle(now).timestamp()
+
+
+def _cache_file(source, period, sym):
+    safe = "".join(c for c in sym if c.isalnum() or c in "-&_")
+    return CACHE_DIR / f"scan_daily_{source}_{period}_{safe}.parquet"
+
+
+def _cache_get(source, period, sym, now):
+    """Fresh cached frame for sym covering `period`, or None. A longer cached
+    period (2y) also serves a shorter request (1y), trimmed to that window."""
+    want = _PERIOD_DAYS[period]
+    for p, days in sorted(_PERIOD_DAYS.items(), key=lambda kv: kv[1]):
+        if days < want:
+            continue
+        key = (source, p, sym)
+        hit = _mem.get(key)
+        if hit is None:
+            f = _cache_file(source, p, sym)
+            try:
+                if f.exists():
+                    d = pd.read_parquet(f).set_index("date")
+                    d.index = pd.to_datetime(d.index)
+                    hit = (f.stat().st_mtime, d)
+                    _mem[key] = hit
+            except Exception:
+                hit = None
+        if hit is None or not _is_fresh(hit[0], now):
+            continue
+        d = hit[1]
+        if days > want:
+            cut = pd.Timestamp(now.date() - timedelta(days=want))
+            if d.index.tz is not None:
+                cut = cut.tz_localize(d.index.tz)
+            d = d[d.index >= cut]
+        return d.copy()
+    return None
+
+
+def _cache_put(source, period, sym, d):
+    ts = time.time()
+    d = d.copy()
+    d.index.name = "date"
+    _mem[(source, period, sym)] = (ts, d)
+    f = _cache_file(source, period, sym)
+    tmp = f.with_name(f.name + f".tmp{os.getpid()}.{threading.get_ident()}")
+    try:
+        CACHE_DIR.mkdir(exist_ok=True)
+        d.reset_index().to_parquet(tmp)
+        os.replace(tmp, f)
+    except Exception as e:
+        print(f"[data] could not write {f.name}: {e}")
+        try:
+            tmp.unlink()
+        except Exception:
+            pass
+
+
+def last_fetch_stats():
+    """{'from_cache', 'downloaded', 'fresh_data'} for this thread's last fetch_daily()."""
+    return dict(getattr(_tls, "stats", {}) or {})
+
+
+def fetch_daily(symbols, period="2y", batch=40, scanner="stage2", source=None, client=None,
+                fresh_data=False):
     """Daily OHLCV for each NSE symbol -> {symbol: DataFrame indexed by date}.
-    `source` is auto|kite|yahoo (None = per-scanner / DATA_SOURCE setting)."""
+    `source` is auto|kite|yahoo (None = per-scanner / DATA_SOURCE setting).
+    Uses the shared per-symbol cache above; only stale/missing symbols are
+    downloaded (all of them when fresh_data=True)."""
     if client is None or source not in ("kite", "yahoo"):
         client, source = data_client(scanner, source)
-    if source == "kite":
-        return _fetch_daily_kite(client, symbols, period)
-    return _fetch_daily_yahoo(symbols, period, batch)
+    symbols = list(dict.fromkeys(symbols))
+    use_cache = period in _PERIOD_DAYS
+    with _fetch_lock:
+        now = datetime.now()
+        out = {}
+        if use_cache and not fresh_data:
+            for s in symbols:
+                d = _cache_get(source, period, s, now)
+                if d is not None:
+                    out[s] = d
+        missing = [s for s in symbols if s not in out]
+        if missing:
+            print(f"[data] {len(symbols) - len(missing)} from cache, downloading {len(missing)} "
+                  f"({source}, {period})")
+            if source == "kite":
+                got = _fetch_daily_kite(client, missing, period)
+            else:
+                got = _fetch_daily_yahoo(missing, period, batch)
+            for s, d in got.items():
+                if use_cache:
+                    _cache_put(source, period, s, d)
+                out[s] = d
+        else:
+            print(f"[data] all {len(symbols)} symbols from cache ({source}, {period})")
+        _tls.stats = {"from_cache": len(symbols) - len(missing), "downloaded": len(missing),
+                      "fresh_data": bool(fresh_data)}
+    return {s: out[s] for s in symbols if s in out}
 
 
 def fetch_symbol_daily(symbol, period="1y", scanner="stage2", source=None):
@@ -336,11 +465,12 @@ def analyze(sym, d):
     }
 
 
-def scan_stage2(universe_mode="nifty200", source=None):
+def scan_stage2(universe_mode="nifty200", source=None, fresh_data=False):
     from data_source import source_label
     symbols, excluded, label = build_universe(universe_mode)
     client, used = data_client("stage2", source)
-    data = fetch_daily(symbols, scanner="stage2", source=used, client=client)
+    data = fetch_daily(symbols, scanner="stage2", source=used, client=client, fresh_data=fresh_data)
+    data_cache = last_fetch_stats()
     rows = []
     for s, d in data.items():
         try:
@@ -362,6 +492,7 @@ def scan_stage2(universe_mode="nifty200", source=None):
         "num_results": len(rows),
         "num_setups": sum(1 for r in rows if r["setup"]),
         "num_watch": sum(1 for r in rows if r["status"].startswith("WATCH")),
+        "data_cache": data_cache,
         "results": rows,
     }
 
@@ -371,6 +502,8 @@ def main():
     ap.add_argument("--universe", default="nifty200", choices=list(INDEX_URLS))
     from data_source import add_source_argument
     add_source_argument(ap)
+    ap.add_argument("--fresh-data", action="store_true",
+                    help="re-download prices instead of using the shared cache")
     ap.add_argument("--refresh-fno", action="store_true",
                     help="re-download the NSE F&O stock list into data/fno_stocks.csv and exit")
     args = ap.parse_args()
@@ -378,7 +511,7 @@ def main():
         syms = refresh_fno_static()
         print(f"Saved {len(syms)} F&O stocks to {FNO_STATIC_FILE}")
         return
-    p = scan_stage2(args.universe, args.source)
+    p = scan_stage2(args.universe, args.source, fresh_data=args.fresh_data)
     RESULTS_DIR.mkdir(exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d_%H%M")
     (RESULTS_DIR / f"stage2_{stamp}.json").write_text(json.dumps(p, indent=2))
