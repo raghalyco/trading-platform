@@ -771,3 +771,433 @@ INFO:     127.0.0.1:56016 - "GET /health HTTP/1.1" 401 Unauthorized
 INFO:     127.0.0.1:56107 - "GET /health HTTP/1.1" 401 Unauthorized
 INFO:     127.0.0.1:62804 - "GET /health HTTP/1.1" 401 Unauthorized
 INFO:     127.0.0.1:57978 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50374 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50287 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:63306 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:63311 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50665 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:57680 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:54769 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56528 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:54474 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:54508 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:49256 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:55727 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58515 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58546 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:57121 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:64572 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:55496 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59090 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:49795 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:49829 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:60279 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:52928 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:55497 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:52135 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:62800 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:63606 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:61140 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50984 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:52758 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:55555 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:52171 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:57259 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:64649 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:55969 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56569 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:49688 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:57143 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:64767 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:62957 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:55650 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53023 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:62514 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:64244 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:61383 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:52018 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58949 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:60466 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:54783 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:60188 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:52137 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:65416 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58960 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:54018 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:55629 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:55253 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:55285 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56290 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:57451 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50516 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:60415 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56670 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:54482 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:57331 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:63043 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:60395 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:64532 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50131 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:62932 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:64827 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50111 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:49688 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51125 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51879 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58594 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:65176 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50085 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58962 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:61271 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:54243 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:65460 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:64774 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53095 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:55955 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50815 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:64794 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:64856 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:54189 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:52953 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59393 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:57687 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53647 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:49691 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53593 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53682 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:64186 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59546 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51390 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59672 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:60324 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:57825 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51236 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51298 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:55420 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:63792 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:49700 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59939 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53396 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:60287 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58991 - "GET /health HTTP/1.1" 401 Unauthorized
+==== Sat 12/12/2026  7:41:50.69 - START ==== 
+C:\Users\LENOVO\code\trading-platform\signal_engine\app\api\main.py:205: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+INFO:     Started server process [23136]
+INFO:     Waiting for application startup.
+[info] No shared Kite auth available (Cached Zerodha access token is stale (not from today). Run `python -m shared.kite_auth` from the trading-platform root, complete the browser login, and paste th).
+[info] Market data source: yahoo
+[background] loop thread started (every 15s, active during market hours once today's Kite login is done)
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:64265 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59887 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59919 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:49677 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:49708 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51603 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51635 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:64726 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53549 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53583 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56264 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56296 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56328 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56361 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56393 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56426 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:65287 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:57249 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:64202 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:64234 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:64268 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53095 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:49179 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51125 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51157 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51189 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51221 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50980 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51012 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51044 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51076 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51112 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51145 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51177 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51211 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:49768 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:49802 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:49834 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:49868 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:52198 - "GET /health HTTP/1.1" 401 Unauthorized
+==== Sat 12/12/2026 11:27:30.36 - START ==== 
+C:\Users\LENOVO\code\trading-platform\signal_engine\app\api\main.py:205: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+INFO:     Started server process [13604]
+INFO:     Waiting for application startup.
+[info] No shared Kite auth available (Cached Zerodha access token is stale (not from today). Run `python -m shared.kite_auth` from the trading-platform root, complete the browser login, and paste th).
+[info] Market data source: yahoo
+[background] loop thread started (every 15s, active during market hours once today's Kite login is done)
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:50407 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50579 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59063 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:62591 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59948 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53920 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:52903 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:65510 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59221 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:54044 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:54108 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56965 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:62621 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:62653 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56222 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58272 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:52931 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:60015 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:63603 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:63155 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:49677 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59247 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:54149 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53067 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59637 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:52258 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59094 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:64577 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:52204 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:57091 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:60517 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51458 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:54163 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:54195 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:62937 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:62969 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:57990 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58023 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58060 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51980 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:63287 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53776 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53807 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53839 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:64687 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:64719 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:64751 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:64783 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59414 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59446 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50692 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50724 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56144 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56176 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56207 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:62597 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53971 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:54003 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53616 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53648 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53275 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53330 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:55781 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56342 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51603 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51635 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51666 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51698 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58439 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58472 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:57415 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:57447 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:63245 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:63277 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:63309 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:63341 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59324 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59356 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59390 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59422 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56219 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56255 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56287 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56320 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:55590 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:55623 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50914 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50947 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58486 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58518 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:60704 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:64819 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:55611 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:55644 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:63818 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:63850 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56204 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56236 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51711 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51743 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50149 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59035 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:55905 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:55937 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53397 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53429 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53461 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53493 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50790 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50822 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56915 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56951 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:49779 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:49811 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58328 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58360 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:63402 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:63876 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:63911 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:63943 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58773 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:64935 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58249 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:52390 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51776 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51808 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:54320 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:54352 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53090 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:55646 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:57127 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:60777 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53120 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:57843 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51123 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53403 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:49697 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:57659 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:57691 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:60807 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53555 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53788 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:54028 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:54272 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:63460 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:63795 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:63827 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:60234 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53442 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56404 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56436 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56468 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59234 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59271 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59303 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59335 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:63052 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:63085 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53321 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53353 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53844 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53876 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:60353 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:60387 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:57053 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59165 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59202 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59234 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51363 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51395 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56287 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56322 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:62447 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:49700 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:49732 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:49764 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59812 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59844 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59895 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59927 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:60237 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:60269 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:63150 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58977 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59009 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59044 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59076 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:49672 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:49704 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:49735 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:49767 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50209 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:49685 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:52326 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:57195 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51955 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51987 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:63390 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:55551 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53333 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:55873 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:62665 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:54427 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:62195 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51964 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51996 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:52028 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:52487 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:49964 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50003 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50898 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:61543 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:52253 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:64090 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:64125 - "GET /health HTTP/1.1" 401 Unauthorized
+==== Sat 12/12/2026 16:50:16.61 - STOPPED ==== 
+==== Sat 12/12/2026 16:50:18.44 - START ==== 
+C:\Users\LENOVO\code\trading-platform\signal_engine\app\api\main.py:205: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+INFO:     Started server process [27340]
+INFO:     Waiting for application startup.
+[info] No shared Kite auth available (Cached Zerodha access token is stale (not from today). Run `python -m shared.kite_auth` from the trading-platform root, complete the browser login, and paste th).
+[info] Market data source: yahoo
+[background] loop thread started (every 15s, active during market hours once today's Kite login is done)
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:58642 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:57764 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:54396 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:65152 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53661 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:54767 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:54799 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56180 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56232 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:54911 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:61784 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:61817 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:65160 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:54135 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:64472 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:54901 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:54939 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58992 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:53792 - "GET /health HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:63038 - "GET /health HTTP/1.1" 401 Unauthorized

@@ -284,12 +284,11 @@
     <button class="se-icon-btn se-menu-toggle" type="button" aria-label="Menu" onclick="document.getElementById('seHeader').classList.toggle('nav-open')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     <a class="se-brand" href="/"><span class="se-logo">K</span><span class="se-name">Kite<b>Scanner</b></span></a>
     <nav class="se-nav" id="seNav">
-    <div class="se-nav-group" data-tabs="sector trending custombaskets">
+    <div class="se-nav-group" data-tabs="sector trending">
       <button class="se-nav-btn" type="button">Market Overview<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
       <div class="se-menu">
         <div class="nav-item active" data-tab="sector"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg><span>Sector Analysis</span></div>
         <div class="nav-item" data-tab="trending"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/></svg><span>Trending Stocks by Sector</span></div>
-        <div class="nav-item" data-tab="custombaskets"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg><span>Sector Breakouts (Custom)</span></div>
       </div>
     </div>
     <div class="se-nav-group" data-tabs="radar stockday stockday-bt stage2 darvax darvaxbacktest wsb luk avwap">
@@ -362,21 +361,6 @@
     </div>
     <div id="trendingCardsWrap" class="trending-grid">
       <div class="loading">Loading trending stocks…</div>
-    </div>
-  </div>
-
-  <!-- ============ TAB: Sector Breakouts (Custom Baskets) ============ -->
-  <div class="tab-page" id="page-custombaskets">
-    <div class="topbar">
-      <div>
-        <h1>Sector Breakouts (Custom) <span class="live-pill" id="live-custombaskets">LIVE</span></h1>
-        <p class="meta" id="customBasketsMeta">Hand-curated micro-theme baskets, checked for a fresh N-day breakout · loading…</p>
-        <p class="help-text">Custom stock baskets (e.g. "AI IT Services", "Plastic Pipes & Packaging") with no official NSE index — a synthetic basket value (equal-weighted average of member closes) is tracked and flagged when it breaks to a fresh 20-day high, same logic as Sector Analysis but for themes with no real tradeable index. Add/edit baskets in config.CUSTOM_SECTOR_BASKETS. Rechecked in the background every 15 min during market hours, with a Telegram alert on a fresh breakout.</p>
-      </div>
-      <button class="primary" id="customBasketsBtn" onclick="runCustomBaskets(true)">↻ Refresh</button>
-    </div>
-    <div class="card">
-      <div id="customBasketsWrap"><div class="loading">Loading custom baskets…</div></div>
     </div>
   </div>
 
@@ -963,14 +947,13 @@ function updateMarketStatus(marketOpen) {
 
 // ---------------- Tab switching ----------------
 let activeTab = 'sector';
-let customBasketsLoaded = false;
 // Lazy-load guards for the rest of the tabs: each of these used to fire
 // its API call unconditionally the instant the page loaded (see the
 // bottom of this script), regardless of whether that tab was ever opened
 // - 7 scans racing the very first paint just to populate 6 tabs the user
 // might never visit this session. Now each one loads once, the first time
 // its tab is actually switched to, same pattern already used above for
-// Index Movers / Option Chain / Custom Baskets.
+// Index Movers / Option Chain.
 let trendingLoaded = false;
 let stockdayLoaded = false;
 let darvaxLoaded = false;
@@ -1003,7 +986,6 @@ function switchTab(tab) {
   if (tab === 'darvax' && !darvaxLoaded) { darvaxLoaded = true; runDarvax(false); }
   if (tab === 'radar') { startLivePolling('radar'); } else { stopLivePolling('radar'); }
   if (tab === 'radar' && !radarLoaded) { radarLoaded = true; runBreakoutRadar(false); }
-  if (tab === 'custombaskets' && !customBasketsLoaded) { customBasketsLoaded = true; runCustomBaskets(false); }
   if (tab === 'episodicpivot' && !episodicPivotData) { runEpisodicPivot(false); }
   if (tab === 'epbacktest' && !epBtData) { runEpBacktest(false); }
   if (tab === 'darvaxbacktest' && !darvaxBtData) { runDarvaxBacktest(false); }
@@ -1100,40 +1082,6 @@ document.querySelectorAll('.nav-item').forEach(el => {
 document.querySelectorAll('.mobile-nav-item').forEach(el => {
   el.addEventListener('click', () => switchTab(el.dataset.tab));
 });
-
-// ---------------- Sector Breakouts (Custom Baskets) ----------------
-async function runCustomBaskets(forceRefresh) {
-  const btn = document.getElementById('customBasketsBtn');
-  const wrap = document.getElementById('customBasketsWrap');
-  const meta = document.getElementById('customBasketsMeta');
-  if (btn) { btn.disabled = true; btn.textContent = forceRefresh ? 'Scanning…' : 'Loading…'; }
-  try {
-    const url = forceRefresh ? '/api/custom_baskets?refresh=1' : '/api/custom_baskets';
-    const d = await fetchJson(url);
-    meta.textContent = `${d.num_baskets} basket(s) · ${d.cached ? 'cached' : 'fresh scan'} · ${d.generated_at ? scanStamp(d.generated_at) : ''}`;
-    updateMarketStatus(d.market_open);
-    const rows = (d.results || []).map(r => {
-      const sign = (r.pct_change_1d ?? 0) >= 0 ? '+' : '';
-      const cls = (r.pct_change_1d ?? 0) >= 0 ? 'pos' : 'neg';
-      const breakoutBadge = r.breakout_20d
-        ? '<span class="pill" style="background:var(--positive-soft);color:var(--primary-deep)">🎯 BREAKOUT</span>'
-        : '<span class="pill" style="background:var(--surface-2);color:var(--text-muted)">—</span>';
-      return `<tr>
-        <td><strong>${r.name}</strong></td>
-        <td>${r.type || 'Custom'}</td>
-        <td class="num">₹${r.value}</td>
-        <td class="num ${cls}">${sign}${r.pct_change_1d}%</td>
-        <td>${breakoutBadge}</td>
-        <td style="font-size:12px;color:var(--text-muted)">${(r.symbols || []).join(', ')}</td>
-      </tr>`;
-    }).join('');
-    wrap.innerHTML = `<table><thead><tr><th>Theme</th><th>Type</th><th class="num">Value</th><th class="num">1D %</th><th>Status</th><th>Stocks</th></tr></thead>
-      <tbody>${rows || '<tr><td colspan="6" class="empty">No baskets configured — add some in config.CUSTOM_SECTOR_BASKETS</td></tr>'}</tbody></table>`;
-  } catch (e) {
-    wrap.innerHTML = '<div class="empty">Failed: ' + (e.message || e) + '</div>';
-  }
-  if (btn) { btn.disabled = false; btn.textContent = '↻ Refresh'; }
-}
 
 // ---------------- Sector Analysis ----------------
 let sectorData = null;

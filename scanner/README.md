@@ -311,8 +311,6 @@ Sidebar order (top to bottom):
   `trending_scanner.py` / `/api/scan_trending`). If a card is empty, look
   for a `[warn] couldn't fetch constituents...` line and fix the URL in
   `config.SECTOR_CONSTITUENT_URLS`.
-- **Sector Breakouts (Custom)**: your own theme baskets from
-  `config.CUSTOM_SECTOR_BASKETS` (`custom_baskets.py` / `/api/custom_baskets`).
 - **Breakout Radar**: RS quadrant, PDH/PDL breach, multi-timeframe ORB and
   money flow (`breakout_radar.py` / `/api/scan_breakout_radar`).
 

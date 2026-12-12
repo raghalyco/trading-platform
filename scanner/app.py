@@ -38,7 +38,6 @@ import darvax
 import breakout_radar
 import trade_tracker
 import alert_dedup
-import custom_baskets
 import episodic_pivot
 import ep_backtest_report
 import darvax_backtest_report
@@ -139,7 +138,6 @@ _ema10_cache = {"generated_at": None, "payload": None}
 _nday_cache = {}  # lookback -> {generated_at, payload}
 _sector_cache = {"generated_at": None, "results": []}
 _trending_cache = {"generated_at": None, "sectors": {}}
-_custom_basket_cache = {"generated_at": None, "results": []}
 # Per-universe cache: mode -> {generated_at, payload}
 # Pattern caches are saved to cache/scan_results/ and reloaded on start, so
 # a pattern tab lists its stocks at once from the last scan (see scan_store).
@@ -223,43 +221,6 @@ def _refresh_sector_cache():
     _sector_cache["results"] = results
     print(f"Sector Analysis ready: {len(results)} sector(s).")
     return _sector_cache
-
-
-def _format_custom_basket_alert(row: dict) -> str:
-    sign = "+" if (row.get("pct_change_1d") or 0) >= 0 else ""
-    return "\n".join([
-        "🧩 SECTOR BREAKOUT FOUND",
-        f"{row['name']} ({row.get('type', 'Custom')})",
-        f"₹{row['value']} ({sign}{row.get('pct_change_1d')}%)",
-        f"Stocks: {', '.join(row.get('symbols') or [])}",
-    ])
-
-
-def _refresh_custom_basket_cache():
-    print("Warming Custom Sector Baskets cache...")
-    results = custom_baskets.scan_custom_baskets(_client)
-    _custom_basket_cache["generated_at"] = datetime.now().isoformat()
-    _custom_basket_cache["results"] = results
-    print(f"Custom Sector Baskets ready: {len(results)} basket(s).")
-
-    # Alert only on a FRESH breakout (dedup keyed by basket+date, persisted
-    # across restarts - same alert_dedup pattern as smart_money)
-    # so a basket that's still above its breakout level doesn't re-alert on
-    # every 15-30s poll, only the day it actually breaks out.
-    if config.CUSTOM_BASKET_SEND_TELEGRAM and market_hours.is_market_open():
-        for row in results:
-            if not row.get("breakout_20d"):
-                continue
-            key = f"custom_basket:{row['name']}|{row.get('date')}"
-            if alert_dedup.already_alerted(key):
-                continue
-            alert_dedup.mark_alerted(key)
-            try:
-                telegram_alerts.send_telegram_message(_format_custom_basket_alert(row))
-            except Exception as e:
-                print(f"  [warn] custom basket telegram alert failed for {row['name']}: {e}")
-
-    return _custom_basket_cache
 
 
 def _refresh_trending_cache():
@@ -499,8 +460,7 @@ def _refresh_episodic_pivot_cache(mode=None):
     )
 
     # Alert + auto-track only on a FRESH trigger (dedup keyed by symbol +
-    # pivot date, same pattern as custom_baskets), and only
-    # during market hours.
+    # pivot date), and only during market hours.
     if config.EP_SEND_TELEGRAM and market_hours.is_market_open():
         for row in payload.get("results") or []:
             if row.get("status") != "TRIGGERED":
@@ -600,7 +560,7 @@ def _warm_all_caches():
        then shows the last close). Defaults first, other universes after.
        Saved results that exist are left alone; the auto-refresh loop
        below rescans them when they are stale during the scan window.
-    2. Live tabs (sector, trending, custom baskets) warm only in the window."""
+    2. Live tabs (sector, trending) warm only in the window."""
     import time as _time
     try:
         jobs = _pattern_fill_jobs()
@@ -631,7 +591,6 @@ def _warm_all_caches():
     try:
         _refresh_sector_cache()
         _refresh_trending_cache()
-        _refresh_custom_basket_cache()
         print("[startup] background cache warm-up finished for all tabs.", flush=True)
     except Exception as e:
         print(f"[startup] background cache warm-up error: {e}", flush=True)
@@ -641,8 +600,7 @@ def _trending_alert_loop():
     """Server-side background loop (independent of anyone having the
     dashboard open - same reasoning as signal_engine's background loop):
     every 15 minutes DURING market hours, rechecks Trending Stocks by
-    Sector (alerts only if the trending set changed) and Custom Sector
-    Baskets (alerts only on a fresh breakout). Sleeps (does nothing)
+    Sector (alerts only if the trending set changed). Sleeps (does nothing)
     outside market hours and resumes automatically the next session
     simply because _is_market_open() starts returning True again."""
     import time as _time
@@ -663,9 +621,6 @@ def _trending_alert_loop():
                 _trending_cache["sectors"] = sectors
                 sent = trending_alerts.check_and_alert(sectors)
                 print(f"[background-alerts] trending: {'alert sent' if sent else 'no change'}", flush=True)
-
-                print("[background-alerts] rechecking custom sector baskets...", flush=True)
-                _refresh_custom_basket_cache()
         except Exception as e:
             print(f"[background-alerts] loop error: {e}", flush=True)
         _time.sleep(poll_seconds)
@@ -1033,20 +988,6 @@ def api_scan_sector():
         "market_open": _is_market_open(),
         "num_sectors": len(_sector_cache["results"]),
         "results": _sector_cache["results"],
-        "cached": not refresh,
-    })
-
-
-@app.route("/api/custom_baskets", methods=["POST", "GET"])
-def api_custom_baskets():
-    refresh = _want_refresh()
-    if _should_refresh(refresh, _custom_basket_cache["generated_at"]):
-        _refresh_custom_basket_cache()
-    return jsonify({
-        "generated_at": _custom_basket_cache["generated_at"],
-        "market_open": _is_market_open(),
-        "num_baskets": len(_custom_basket_cache["results"]),
-        "results": _custom_basket_cache["results"],
         "cached": not refresh,
     })
 

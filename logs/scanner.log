@@ -132677,3 +132677,628 @@ $BAGMANE.NS: No data found, symbol may be delisted
 127.0.0.1 - - [11/Dec/2026 23:37:36] "GET /api/scan_sector HTTP/1.1" 200 -
 127.0.0.1 - - [11/Dec/2026 23:38:36] "GET /api/scan_sector HTTP/1.1" 200 -
 127.0.0.1 - - [11/Dec/2026 23:39:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:40:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:41:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:42:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:43:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:44:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:45:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:46:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:47:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:48:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:49:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:50:16] "GET /api/scan_breakout_radar?universe=fno&refresh=1 HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:50:36] "GET /api/stock_for_day?universe=nifty100 HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:50:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:50:40] "GET /api/stock_for_day?universe=fno HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:50:47] "GET /support-chart/BPCL HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:50:47] "GET /static/jobfetch.js HTTP/1.1" 304 -
+127.0.0.1 - - [11/Dec/2026 23:50:48] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [11/Dec/2026 23:50:48] "GET /static/swingedge.css HTTP/1.1" 304 -
+127.0.0.1 - - [11/Dec/2026 23:50:48] "GET /api/support_bounce/chart/BPCL HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:51:09] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:51:15] "GET /support-chart/INDIGO HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:51:15] "GET /static/jobfetch.js HTTP/1.1" 304 -
+127.0.0.1 - - [11/Dec/2026 23:51:15] "GET /static/swingedge.css HTTP/1.1" 304 -
+127.0.0.1 - - [11/Dec/2026 23:51:15] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [11/Dec/2026 23:51:15] "GET /api/support_bounce/chart/INDIGO HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:51:42] "GET /support-chart/INDIGO HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:51:42] "GET /static/jobfetch.js HTTP/1.1" 304 -
+127.0.0.1 - - [11/Dec/2026 23:51:42] "GET /static/swingedge.css HTTP/1.1" 304 -
+127.0.0.1 - - [11/Dec/2026 23:51:42] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [11/Dec/2026 23:51:42] "GET /api/support_bounce/chart/INDIGO HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:51:56] "GET /support-chart/TVSMOTOR HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:51:56] "GET /static/jobfetch.js HTTP/1.1" 304 -
+127.0.0.1 - - [11/Dec/2026 23:51:56] "GET /static/swingedge.css HTTP/1.1" 304 -
+127.0.0.1 - - [11/Dec/2026 23:51:56] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [11/Dec/2026 23:51:56] "GET /api/support_bounce/chart/TVSMOTOR HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:52:12] "GET /support-chart/ZYDUSLIFE HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:52:12] "GET /static/jobfetch.js HTTP/1.1" 304 -
+127.0.0.1 - - [11/Dec/2026 23:52:12] "GET /static/swingedge.css HTTP/1.1" 304 -
+127.0.0.1 - - [11/Dec/2026 23:52:12] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [11/Dec/2026 23:52:12] "GET /api/support_bounce/chart/ZYDUSLIFE HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:52:22] "GET /support-chart/PIDILITIND HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:52:22] "GET /static/jobfetch.js HTTP/1.1" 304 -
+127.0.0.1 - - [11/Dec/2026 23:52:22] "GET /static/swingedge.css HTTP/1.1" 304 -
+127.0.0.1 - - [11/Dec/2026 23:52:22] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [11/Dec/2026 23:52:22] "GET /api/support_bounce/chart/PIDILITIND HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:52:36] "GET /api/scan_sector HTTP/1.1" 200 -
+Universe: F&O list -> 210 matched to tradeable Kite instruments (of 216 F&O underlyings)
+Stock for day backtest: F&O, 2026-09-11 -> 2026-12-11 (3m)...
+SM backtest (F&O, 3m):   0%|          | 0/210 [00:00<?, ?it/s]127.0.0.1 - - [11/Dec/2026 23:52:48] "GET /api/stage2?universe=nifty200 HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:52:56] "GET /api/darvax?universe=nifty200&timeframe=daily HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:53:06] "GET /darvax-chart/INDIGO HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:53:06] "GET /static/swingedge.css HTTP/1.1" 304 -
+127.0.0.1 - - [11/Dec/2026 23:53:06] "GET /static/jobfetch.js HTTP/1.1" 304 -
+127.0.0.1 - - [11/Dec/2026 23:53:06] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [11/Dec/2026 23:53:06] "GET /api/darvax/chart/INDIGO?tf=daily HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:53:07] "GET /api/stock_for_day/backtest?universe=fno HTTP/1.1" 202 -
+127.0.0.1 - - [11/Dec/2026 23:53:09] "GET /api/scan_sector HTTP/1.1" 200 -
+SM backtest (F&O, 3m):   0%|          | 1/210 [00:47<2:44:09, 47.13s/it]127.0.0.1 - - [11/Dec/2026 23:53:29] "GET /darvax-chart/INDIGO?tf=weekly HTTP/1.1" 200 -
+SM backtest (F&O, 3m):   1%|          | 2/210 [00:47<1:07:31, 19.48s/it]127.0.0.1 - - [11/Dec/2026 23:53:29] "GET /static/swingedge.css HTTP/1.1" 304 -
+127.0.0.1 - - [11/Dec/2026 23:53:29] "GET /static/jobfetch.js HTTP/1.1" 304 -
+127.0.0.1 - - [11/Dec/2026 23:53:29] "GET /static/velakit.js HTTP/1.1" 304 -
+SM backtest (F&O, 3m):   1%|▏         | 3/210 [00:47<36:41, 10.64s/it]  SM backtest (F&O, 3m):   2%|▏         | 4/210 [00:47<22:16,  6.49s/it]SM backtest (F&O, 3m):   2%|▏         | 5/210 [00:47<14:18,  4.19s/it]SM backtest (F&O, 3m):   3%|▎         | 6/210 [00:47<09:31,  2.80s/it]SM backtest (F&O, 3m):   3%|▎         | 7/210 [00:47<06:30,  1.92s/it]SM backtest (F&O, 3m):   4%|▍         | 8/210 [00:48<04:36,  1.37s/it]SM backtest (F&O, 3m):   4%|▍         | 9/210 [00:48<03:24,  1.02s/it]127.0.0.1 - - [11/Dec/2026 23:53:30] "GET /api/darvax/chart/INDIGO?tf=weekly HTTP/1.1" 200 -
+SM backtest (F&O, 3m):   5%|▍         | 10/210 [00:48<02:27,  1.35it/s]SM backtest (F&O, 3m):   5%|▌         | 11/210 [00:48<01:50,  1.80it/s]SM backtest (F&O, 3m):   6%|▌         | 12/210 [00:48<01:27,  2.27it/s]SM backtest (F&O, 3m):   6%|▌         | 13/210 [00:48<01:11,  2.74it/s]SM backtest (F&O, 3m):   7%|▋         | 14/210 [00:49<01:01,  3.20it/s]SM backtest (F&O, 3m):   7%|▋         | 15/210 [00:49<00:51,  3.80it/s]SM backtest (F&O, 3m):   8%|▊         | 16/210 [00:49<00:43,  4.46it/s]SM backtest (F&O, 3m):   8%|▊         | 17/210 [00:49<00:37,  5.18it/s]SM backtest (F&O, 3m):   9%|▊         | 18/210 [00:49<00:32,  5.97it/s]SM backtest (F&O, 3m):   9%|▉         | 19/210 [00:49<00:28,  6.75it/s]SM backtest (F&O, 3m):  10%|▉         | 20/210 [00:49<00:25,  7.37it/s]SM backtest (F&O, 3m):  10%|█         | 21/210 [00:49<00:23,  7.95it/s]127.0.0.1 - - [11/Dec/2026 23:53:32] "GET /api/job/961752564f40 HTTP/1.1" 202 -
+SM backtest (F&O, 3m):  10%|█         | 22/210 [00:49<00:22,  8.33it/s]SM backtest (F&O, 3m):  11%|█         | 23/210 [00:50<00:21,  8.76it/s]SM backtest (F&O, 3m):  11%|█▏        | 24/210 [00:50<00:21,  8.70it/s]SM backtest (F&O, 3m):  12%|█▏        | 25/210 [00:50<00:21,  8.70it/s]SM backtest (F&O, 3m):  12%|█▏        | 26/210 [00:50<00:20,  8.91it/s]SM backtest (F&O, 3m):  13%|█▎        | 27/210 [00:50<00:20,  8.75it/s]SM backtest (F&O, 3m):  13%|█▎        | 28/210 [00:50<00:21,  8.57it/s]SM backtest (F&O, 3m):  14%|█▍        | 29/210 [00:50<00:21,  8.52it/s]SM backtest (F&O, 3m):  14%|█▍        | 30/210 [00:50<00:21,  8.48it/s]SM backtest (F&O, 3m):  15%|█▍        | 31/210 [00:51<00:21,  8.14it/s]SM backtest (F&O, 3m):  15%|█▌        | 32/210 [00:51<00:21,  8.24it/s]SM backtest (F&O, 3m):  16%|█▌        | 33/210 [00:51<00:22,  8.02it/s]SM backtest (F&O, 3m):  16%|█▌        | 34/210 [00:51<00:20,  8.39it/s]SM backtest (F&O, 3m):  17%|█▋        | 35/210 [00:51<00:21,  8.29it/s]SM backtest (F&O, 3m):  17%|█▋        | 36/210 [00:51<00:20,  8.37it/s]SM backtest (F&O, 3m):  18%|█▊        | 37/210 [00:51<00:20,  8.45it/s]SM backtest (F&O, 3m):  18%|█▊        | 38/210 [00:51<00:19,  8.71it/s]SM backtest (F&O, 3m):  19%|█▊        | 39/210 [00:51<00:19,  8.71it/s]SM backtest (F&O, 3m):  19%|█▉        | 40/210 [00:52<00:19,  8.94it/s]SM backtest (F&O, 3m):  20%|█▉        | 41/210 [00:52<00:18,  8.97it/s]SM backtest (F&O, 3m):  20%|██        | 43/210 [00:52<00:18,  9.23it/s]SM backtest (F&O, 3m):  21%|██        | 44/210 [00:52<00:17,  9.26it/s]SM backtest (F&O, 3m):  21%|██▏       | 45/210 [00:52<00:17,  9.33it/s]SM backtest (F&O, 3m):  22%|██▏       | 46/210 [00:52<00:17,  9.14it/s]SM backtest (F&O, 3m):  22%|██▏       | 47/210 [00:52<00:18,  8.82it/s]SM backtest (F&O, 3m):  23%|██▎       | 48/210 [00:52<00:18,  8.72it/s]SM backtest (F&O, 3m):  23%|██▎       | 49/210 [00:53<00:18,  8.76it/s]SM backtest (F&O, 3m):  24%|██▍       | 50/210 [00:53<00:18,  8.69it/s]SM backtest (F&O, 3m):  24%|██▍       | 51/210 [00:53<00:18,  8.58it/s]SM backtest (F&O, 3m):  25%|██▍       | 52/210 [00:53<00:18,  8.50it/s]SM backtest (F&O, 3m):  25%|██▌       | 53/210 [00:53<00:18,  8.66it/s]SM backtest (F&O, 3m):  26%|██▌       | 54/210 [00:53<00:20,  7.72it/s]SM backtest (F&O, 3m):  26%|██▌       | 55/210 [00:53<00:19,  7.97it/s]SM backtest (F&O, 3m):  27%|██▋       | 56/210 [00:53<00:18,  8.42it/s]SM backtest (F&O, 3m):  27%|██▋       | 57/210 [00:54<00:17,  8.57it/s]SM backtest (F&O, 3m):  28%|██▊       | 58/210 [00:54<00:17,  8.87it/s]SM backtest (F&O, 3m):  28%|██▊       | 59/210 [00:54<00:16,  9.05it/s]SM backtest (F&O, 3m):  29%|██▊       | 60/210 [00:54<00:16,  9.27it/s]SM backtest (F&O, 3m):  29%|██▉       | 61/210 [00:54<00:16,  9.27it/s]SM backtest (F&O, 3m):  30%|██▉       | 62/210 [00:54<00:15,  9.28it/s]SM backtest (F&O, 3m):  30%|███       | 63/210 [00:54<00:15,  9.34it/s]SM backtest (F&O, 3m):  30%|███       | 64/210 [00:54<00:15,  9.41it/s]SM backtest (F&O, 3m):  31%|███       | 65/210 [00:54<00:16,  8.87it/s]SM backtest (F&O, 3m):  31%|███▏      | 66/210 [00:55<00:16,  8.58it/s]SM backtest (F&O, 3m):  32%|███▏      | 67/210 [00:55<00:16,  8.43it/s]SM backtest (F&O, 3m):  32%|███▏      | 68/210 [00:55<00:16,  8.43it/s]SM backtest (F&O, 3m):  33%|███▎      | 69/210 [00:55<00:16,  8.51it/s]SM backtest (F&O, 3m):  33%|███▎      | 70/210 [00:55<00:16,  8.59it/s]SM backtest (F&O, 3m):  34%|███▍      | 71/210 [00:55<00:16,  8.41it/s]SM backtest (F&O, 3m):  34%|███▍      | 72/210 [00:55<00:16,  8.35it/s]SM backtest (F&O, 3m):  35%|███▍      | 73/210 [00:55<00:16,  8.24it/s]SM backtest (F&O, 3m):  35%|███▌      | 74/210 [00:56<00:16,  8.29it/s]SM backtest (F&O, 3m):  36%|███▌      | 75/210 [00:56<00:15,  8.53it/s]SM backtest (F&O, 3m):  36%|███▌      | 76/210 [00:56<00:15,  8.63it/s]SM backtest (F&O, 3m):  37%|███▋      | 77/210 [00:56<00:15,  8.79it/s]SM backtest (F&O, 3m):  37%|███▋      | 78/210 [00:56<00:14,  8.96it/s]SM backtest (F&O, 3m):  38%|███▊      | 79/210 [00:56<00:14,  9.13it/s]SM backtest (F&O, 3m):  38%|███▊      | 80/210 [00:56<00:14,  9.20it/s]SM backtest (F&O, 3m):  39%|███▊      | 81/210 [00:56<00:13,  9.26it/s]SM backtest (F&O, 3m):  39%|███▉      | 82/210 [00:56<00:13,  9.17it/s]SM backtest (F&O, 3m):  40%|███▉      | 83/210 [00:56<00:13,  9.13it/s]SM backtest (F&O, 3m):  40%|████      | 84/210 [00:57<00:13,  9.01it/s]SM backtest (F&O, 3m):  40%|████      | 85/210 [00:57<00:14,  8.84it/s]SM backtest (F&O, 3m):  41%|████      | 86/210 [00:57<00:14,  8.53it/s]SM backtest (F&O, 3m):  41%|████▏     | 87/210 [00:57<00:14,  8.45it/s]SM backtest (F&O, 3m):  42%|████▏     | 88/210 [00:57<00:14,  8.46it/s]SM backtest (F&O, 3m):  42%|████▏     | 89/210 [00:57<00:14,  8.35it/s]SM backtest (F&O, 3m):  43%|████▎     | 90/210 [00:57<00:14,  8.50it/s]SM backtest (F&O, 3m):  43%|████▎     | 91/210 [00:57<00:14,  8.38it/s]SM backtest (F&O, 3m):  44%|████▍     | 92/210 [00:58<00:14,  8.35it/s]SM backtest (F&O, 3m):  44%|████▍     | 93/210 [00:58<00:13,  8.62it/s]SM backtest (F&O, 3m):  45%|████▍     | 94/210 [00:58<00:13,  8.91it/s]SM backtest (F&O, 3m):  45%|████▌     | 95/210 [00:58<00:12,  8.99it/s]SM backtest (F&O, 3m):  46%|████▌     | 96/210 [00:58<00:12,  9.14it/s]SM backtest (F&O, 3m):  46%|████▌     | 97/210 [00:58<00:12,  9.34it/s]SM backtest (F&O, 3m):  47%|████▋     | 98/210 [00:58<00:11,  9.42it/s]SM backtest (F&O, 3m):  47%|████▋     | 99/210 [00:58<00:12,  9.24it/s]SM backtest (F&O, 3m):  48%|████▊     | 100/210 [00:58<00:12,  9.04it/s]SM backtest (F&O, 3m):  48%|████▊     | 101/210 [00:59<00:11,  9.16it/s]SM backtest (F&O, 3m):  49%|████▊     | 102/210 [00:59<00:12,  8.76it/s]SM backtest (F&O, 3m):  49%|████▉     | 103/210 [00:59<00:12,  8.65it/s]SM backtest (F&O, 3m):  50%|████▉     | 104/210 [00:59<00:12,  8.78it/s]SM backtest (F&O, 3m):  50%|█████     | 105/210 [00:59<00:12,  8.72it/s]SM backtest (F&O, 3m):  50%|█████     | 106/210 [00:59<00:12,  8.50it/s]SM backtest (F&O, 3m):  51%|█████     | 107/210 [00:59<00:12,  8.41it/s]SM backtest (F&O, 3m):  51%|█████▏    | 108/210 [00:59<00:12,  8.42it/s]SM backtest (F&O, 3m):  52%|█████▏    | 109/210 [00:59<00:12,  8.34it/s]SM backtest (F&O, 3m):  52%|█████▏    | 110/210 [01:00<00:12,  7.95it/s]SM backtest (F&O, 3m):  53%|█████▎    | 111/210 [01:00<00:12,  8.13it/s]SM backtest (F&O, 3m):  53%|█████▎    | 112/210 [01:00<00:11,  8.58it/s]SM backtest (F&O, 3m):  54%|█████▍    | 113/210 [01:00<00:10,  8.89it/s]SM backtest (F&O, 3m):  54%|█████▍    | 114/210 [01:00<00:10,  8.93it/s]SM backtest (F&O, 3m):  55%|█████▍    | 115/210 [01:00<00:10,  8.84it/s]SM backtest (F&O, 3m):  55%|█████▌    | 116/210 [01:00<00:10,  8.88it/s]SM backtest (F&O, 3m):  56%|█████▌    | 117/210 [01:00<00:10,  8.97it/s]SM backtest (F&O, 3m):  56%|█████▌    | 118/210 [01:00<00:10,  9.12it/s]SM backtest (F&O, 3m):  57%|█████▋    | 119/210 [01:01<00:09,  9.32it/s]SM backtest (F&O, 3m):  57%|█████▋    | 120/210 [01:01<00:09,  9.05it/s]SM backtest (F&O, 3m):  58%|█████▊    | 121/210 [01:01<00:10,  8.86it/s]SM backtest (F&O, 3m):  58%|█████▊    | 122/210 [01:01<00:10,  8.72it/s]SM backtest (F&O, 3m):  59%|█████▊    | 123/210 [01:01<00:10,  8.62it/s]SM backtest (F&O, 3m):  59%|█████▉    | 124/210 [01:01<00:10,  8.53it/s]SM backtest (F&O, 3m):  60%|█████▉    | 125/210 [01:01<00:10,  8.32it/s]SM backtest (F&O, 3m):  60%|██████    | 126/210 [01:01<00:10,  8.31it/s]SM backtest (F&O, 3m):  60%|██████    | 127/210 [01:02<00:10,  8.21it/s]SM backtest (F&O, 3m):  61%|██████    | 128/210 [01:02<00:10,  8.06it/s]SM backtest (F&O, 3m):  61%|██████▏   | 129/210 [01:02<00:09,  8.42it/s]SM backtest (F&O, 3m):  62%|██████▏   | 130/210 [01:02<00:09,  8.80it/s]SM backtest (F&O, 3m):  62%|██████▏   | 131/210 [01:02<00:08,  9.10it/s]SM backtest (F&O, 3m):  63%|██████▎   | 132/210 [01:02<00:08,  9.11it/s]SM backtest (F&O, 3m):  63%|██████▎   | 133/210 [01:02<00:08,  8.96it/s]SM backtest (F&O, 3m):  64%|██████▍   | 134/210 [01:02<00:08,  9.20it/s]SM backtest (F&O, 3m):  64%|██████▍   | 135/210 [01:02<00:07,  9.42it/s]SM backtest (F&O, 3m):  65%|██████▍   | 136/210 [01:03<00:08,  8.81it/s]SM backtest (F&O, 3m):  65%|██████▌   | 137/210 [01:03<00:08,  8.34it/s]SM backtest (F&O, 3m):  66%|██████▌   | 138/210 [01:03<00:08,  8.14it/s]SM backtest (F&O, 3m):  66%|██████▌   | 139/210 [01:03<00:09,  7.59it/s]SM backtest (F&O, 3m):  67%|██████▋   | 140/210 [01:03<00:09,  7.71it/s]SM backtest (F&O, 3m):  67%|██████▋   | 141/210 [01:03<00:09,  7.50it/s]SM backtest (F&O, 3m):  68%|██████▊   | 142/210 [01:03<00:08,  7.59it/s]SM backtest (F&O, 3m):  68%|██████▊   | 143/210 [01:03<00:08,  7.74it/s]SM backtest (F&O, 3m):  69%|██████▊   | 144/210 [01:04<00:08,  7.98it/s]SM backtest (F&O, 3m):  69%|██████▉   | 145/210 [01:04<00:07,  8.16it/s]SM backtest (F&O, 3m):  70%|██████▉   | 146/210 [01:04<00:07,  8.30it/s]SM backtest (F&O, 3m):  70%|███████   | 147/210 [01:04<00:07,  8.19it/s]SM backtest (F&O, 3m):  70%|███████   | 148/210 [01:04<00:07,  8.56it/s]SM backtest (F&O, 3m):  71%|███████   | 149/210 [01:04<00:07,  8.59it/s]SM backtest (F&O, 3m):  72%|███████▏  | 151/210 [01:04<00:06,  9.21it/s]SM backtest (F&O, 3m):  72%|███████▏  | 152/210 [01:05<00:06,  9.10it/s]SM backtest (F&O, 3m):  73%|███████▎  | 153/210 [01:05<00:06,  9.11it/s]SM backtest (F&O, 3m):  73%|███████▎  | 154/210 [01:05<00:06,  9.17it/s]SM backtest (F&O, 3m):  74%|███████▍  | 155/210 [01:05<00:05,  9.31it/s]SM backtest (F&O, 3m):  74%|███████▍  | 156/210 [01:05<00:05,  9.43it/s]SM backtest (F&O, 3m):  75%|███████▍  | 157/210 [01:05<00:05,  9.43it/s]SM backtest (F&O, 3m):  75%|███████▌  | 158/210 [01:05<00:05,  8.89it/s]SM backtest (F&O, 3m):  76%|███████▌  | 159/210 [01:05<00:05,  8.82it/s]SM backtest (F&O, 3m):  76%|███████▌  | 160/210 [01:05<00:05,  8.68it/s]SM backtest (F&O, 3m):  77%|███████▋  | 161/210 [01:06<00:05,  8.52it/s]SM backtest (F&O, 3m):  77%|███████▋  | 162/210 [01:06<00:05,  8.67it/s]SM backtest (F&O, 3m):  78%|███████▊  | 163/210 [01:06<00:05,  8.54it/s]SM backtest (F&O, 3m):  78%|███████▊  | 164/210 [01:06<00:05,  8.42it/s]SM backtest (F&O, 3m):  79%|███████▊  | 165/210 [01:06<00:05,  8.27it/s]SM backtest (F&O, 3m):  79%|███████▉  | 166/210 [01:06<00:05,  8.51it/s]SM backtest (F&O, 3m):  80%|███████▉  | 167/210 [01:06<00:04,  8.77it/s]SM backtest (F&O, 3m):  80%|████████  | 168/210 [01:06<00:04,  8.98it/s]SM backtest (F&O, 3m):  80%|████████  | 169/210 [01:06<00:04,  8.67it/s]SM backtest (F&O, 3m):  81%|████████  | 170/210 [01:07<00:04,  8.78it/s]SM backtest (F&O, 3m):  81%|████████▏ | 171/210 [01:07<00:04,  8.96it/s]SM backtest (F&O, 3m):  82%|████████▏ | 172/210 [01:07<00:04,  9.16it/s]SM backtest (F&O, 3m):  82%|████████▏ | 173/210 [01:07<00:03,  9.33it/s]SM backtest (F&O, 3m):  83%|████████▎ | 175/210 [01:07<00:03,  9.74it/s]SM backtest (F&O, 3m):  84%|████████▍ | 176/210 [01:07<00:03,  9.61it/s]SM backtest (F&O, 3m):  85%|████████▍ | 178/210 [01:07<00:03, 10.02it/s]SM backtest (F&O, 3m):  85%|████████▌ | 179/210 [01:07<00:03,  9.72it/s]SM backtest (F&O, 3m):  86%|████████▌ | 180/210 [01:08<00:03,  9.59it/s]SM backtest (F&O, 3m):  86%|████████▌ | 181/210 [01:08<00:03,  9.33it/s]SM backtest (F&O, 3m):  87%|████████▋ | 182/210 [01:08<00:03,  9.06it/s]SM backtest (F&O, 3m):  87%|████████▋ | 183/210 [01:08<00:03,  8.96it/s]SM backtest (F&O, 3m):  88%|████████▊ | 184/210 [01:08<00:03,  8.57it/s]SM backtest (F&O, 3m):  88%|████████▊ | 185/210 [01:08<00:02,  8.56it/s]SM backtest (F&O, 3m):  89%|████████▊ | 186/210 [01:08<00:02,  8.87it/s]SM backtest (F&O, 3m):  89%|████████▉ | 187/210 [01:08<00:02,  9.06it/s]SM backtest (F&O, 3m):  90%|████████▉ | 188/210 [01:08<00:02,  9.01it/s]SM backtest (F&O, 3m):  90%|█████████ | 189/210 [01:09<00:02,  9.21it/s]SM backtest (F&O, 3m):  90%|█████████ | 190/210 [01:09<00:02,  9.42it/s]SM backtest (F&O, 3m):  91%|█████████ | 191/210 [01:09<00:02,  9.40it/s]SM backtest (F&O, 3m):  91%|█████████▏| 192/210 [01:09<00:01,  9.46it/s]SM backtest (F&O, 3m):  92%|█████████▏| 193/210 [01:09<00:01,  9.61it/s]SM backtest (F&O, 3m):  92%|█████████▏| 194/210 [01:09<00:01,  9.39it/s]SM backtest (F&O, 3m):  93%|█████████▎| 195/210 [01:09<00:01,  9.14it/s]SM backtest (F&O, 3m):  93%|█████████▎| 196/210 [01:09<00:01,  8.92it/s]SM backtest (F&O, 3m):  94%|█████████▍| 197/210 [01:09<00:01,  9.01it/s]SM backtest (F&O, 3m):  94%|█████████▍| 198/210 [01:10<00:01,  8.84it/s]SM backtest (F&O, 3m):  95%|█████████▍| 199/210 [01:10<00:01,  8.82it/s]SM backtest (F&O, 3m):  95%|█████████▌| 200/210 [01:10<00:01,  8.83it/s]SM backtest (F&O, 3m):  96%|█████████▌| 201/210 [01:10<00:01,  8.69it/s]SM backtest (F&O, 3m):  96%|█████████▌| 202/210 [01:10<00:00,  8.61it/s]SM backtest (F&O, 3m):  97%|█████████▋| 203/210 [01:10<00:00,  8.65it/s]SM backtest (F&O, 3m):  97%|█████████▋| 204/210 [01:10<00:00,  8.65it/s]SM backtest (F&O, 3m):  98%|█████████▊| 205/210 [01:10<00:00,  8.98it/s]SM backtest (F&O, 3m):  98%|█████████▊| 206/210 [01:10<00:00,  9.26it/s]SM backtest (F&O, 3m):  99%|█████████▊| 207/210 [01:11<00:00,  9.41it/s]SM backtest (F&O, 3m):  99%|█████████▉| 208/210 [01:11<00:00,  9.36it/s]SM backtest (F&O, 3m): 100%|█████████▉| 209/210 [01:11<00:00,  9.50it/s]SM backtest (F&O, 3m): 100%|██████████| 210/210 [01:11<00:00,  9.59it/s]SM backtest (F&O, 3m): 100%|██████████| 210/210 [01:11<00:00,  2.94it/s]
+[job] /api/stock_for_day/backtest finished in 72s (background)
+127.0.0.1 - - [11/Dec/2026 23:53:53] "GET /api/job/961752564f40 HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:54:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:55:09] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:56:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:57:09] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:58:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:59:04] "GET /darvax-chart/BEL HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:59:04] "GET /static/jobfetch.js HTTP/1.1" 304 -
+127.0.0.1 - - [11/Dec/2026 23:59:04] "GET /static/swingedge.css HTTP/1.1" 304 -
+127.0.0.1 - - [11/Dec/2026 23:59:04] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [11/Dec/2026 23:59:04] "GET /api/darvax/chart/BEL?tf=daily HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:59:09] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:59:40] "GET /darvax-chart/ITC HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 23:59:40] "GET /static/jobfetch.js HTTP/1.1" 304 -
+127.0.0.1 - - [11/Dec/2026 23:59:40] "GET /static/swingedge.css HTTP/1.1" 304 -
+127.0.0.1 - - [11/Dec/2026 23:59:40] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [11/Dec/2026 23:59:40] "GET /api/darvax/chart/ITC?tf=daily HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:00:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:01:00] "GET /darvax-chart/ABCAPITAL HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:01:00] "GET /static/swingedge.css HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 00:01:00] "GET /static/jobfetch.js HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 00:01:00] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 00:01:00] "GET /api/darvax/chart/ABCAPITAL?tf=daily HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:01:09] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:01:33] "GET /darvax-chart/IDFCFIRSTB HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:01:33] "GET /static/jobfetch.js HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 00:01:33] "GET /static/swingedge.css HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 00:01:33] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 00:01:33] "GET /api/darvax/chart/IDFCFIRSTB?tf=daily HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:01:39] "GET /darvax-chart/IDFCFIRSTB?tf=weekly HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:01:39] "GET /static/jobfetch.js HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 00:01:39] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 00:01:39] "GET /static/swingedge.css HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 00:01:40] "GET /api/darvax/chart/IDFCFIRSTB?tf=weekly HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:01:45] "GET /darvax-chart/IDFCFIRSTB HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:01:45] "GET /static/jobfetch.js HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 00:01:45] "GET /static/swingedge.css HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 00:01:45] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 00:01:45] "GET /api/darvax/chart/IDFCFIRSTB?tf=daily HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:02:23] "GET /darvax-chart/PRESTIGE HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:02:23] "GET /static/jobfetch.js HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 00:02:23] "GET /static/swingedge.css HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 00:02:23] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 00:02:23] "GET /api/darvax/chart/PRESTIGE?tf=daily HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:02:31] "GET /darvax-chart/BAJFINANCE HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:02:31] "GET /static/jobfetch.js HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 00:02:31] "GET /static/swingedge.css HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 00:02:31] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 00:02:31] "GET /api/darvax/chart/BAJFINANCE?tf=daily HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:02:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:02:48] "GET /darvax-chart/INDIANB HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:02:48] "GET /static/jobfetch.js HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 00:02:48] "GET /static/swingedge.css HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 00:02:48] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 00:02:48] "GET /api/darvax/chart/INDIANB?tf=daily HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:03:09] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:04:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:05:09] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:06:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:07:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:08:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:09:36] "GET /api/scan_sector HTTP/1.1" 200 -
+ * Detected change in 'C:\\Users\\LENOVO\\code\\trading-platform\\scanner\\telegram_alerts.py', reloading
+ * Restarting with stat
+Connecting market data (requested: yahoo)...
+[info] Using Yahoo Finance for market data (free; quotes may be delayed, no live option prices).
+Market data source: yahoo.
+Building universe (mode=nifty500)...
+Universe: Nifty 500 list -> 492 matched to tradeable Kite instruments (of 500 listed)
+Universe ready: 492 symbols.
+[background-alerts] loop started (every 15m during market hours)
+[background-alerts] episodic-pivot loop started (every 15m during market hours)
+[background-alerts] WSB loop started (every 15m during market hours, universe=nifty50)
+[background-alerts] breakout-radar loop started (every 5m during market hours)
+[job] 24 scan route(s) run as background jobs.
+[startup] Scans paused until 9:15 AM Mon - live tabs keep their last data.
+ * Debugger is active!
+ * Debugger PIN: 439-096-475
+ * Detected change in 'C:\\Users\\LENOVO\\code\\trading-platform\\scanner\\darvax.py', reloading
+ * Restarting with stat
+Connecting market data (requested: yahoo)...
+[info] Using Yahoo Finance for market data (free; quotes may be delayed, no live option prices).
+Market data source: yahoo.
+Building universe (mode=nifty500)...
+Universe: Nifty 500 list -> 492 matched to tradeable Kite instruments (of 500 listed)
+Universe ready: 492 symbols.
+[background-alerts] loop started (every 15m during market hours)
+[background-alerts] episodic-pivot loop started (every 15m during market hours)
+[background-alerts] WSB loop started (every 15m during market hours, universe=nifty50)
+[background-alerts] breakout-radar loop started (every 5m during market hours)
+[job] 24 scan route(s) run as background jobs.
+[startup] Scans paused until 9:15 AM Mon - live tabs keep their last data.
+ * Debugger is active!
+ * Debugger PIN: 439-096-475
+ * Detected change in 'C:\\Users\\LENOVO\\code\\trading-platform\\scanner\\app.py', reloading
+ * Restarting with stat
+Connecting market data (requested: yahoo)...
+[info] Using Yahoo Finance for market data (free; quotes may be delayed, no live option prices).
+Market data source: yahoo.
+Building universe (mode=nifty500)...
+Universe: Nifty 500 list -> 492 matched to tradeable Kite instruments (of 500 listed)
+Universe ready: 492 symbols.
+[background-alerts] loop started (every 15m during market hours)
+[background-alerts] episodic-pivot loop started (every 15m during market hours)
+[background-alerts] WSB loop started (every 15m during market hours, universe=nifty50)
+[background-alerts] breakout-radar loop started (every 5m during market hours)
+[job] 24 scan route(s) run as background jobs.
+[startup] Scans paused until 9:15 AM Mon - live tabs keep their last data.
+ * Debugger is active!
+ * Debugger PIN: 439-096-475
+ * Detected change in 'C:\\Users\\LENOVO\\code\\trading-platform\\scanner\\scheduled_scan.py', reloading
+ * Restarting with stat
+Connecting market data (requested: yahoo)...
+[info] Using Yahoo Finance for market data (free; quotes may be delayed, no live option prices).
+Market data source: yahoo.
+Building universe (mode=nifty500)...
+Universe: Nifty 500 list -> 492 matched to tradeable Kite instruments (of 500 listed)
+Universe ready: 492 symbols.
+[background-alerts] loop started (every 15m during market hours)
+[background-alerts] episodic-pivot loop started (every 15m during market hours)
+[background-alerts] WSB loop started (every 15m during market hours, universe=nifty50)
+[background-alerts] breakout-radar loop started (every 5m during market hours)
+[job] 24 scan route(s) run as background jobs.
+[startup] Scans paused until 9:15 AM Mon - live tabs keep their last data.
+ * Debugger is active!
+ * Debugger PIN: 439-096-475
+ * Detected change in 'C:\\Users\\LENOVO\\code\\trading-platform\\scanner\\scheduled_scan.py', reloading
+ * Restarting with stat
+Connecting market data (requested: yahoo)...
+[info] Using Yahoo Finance for market data (free; quotes may be delayed, no live option prices).
+Market data source: yahoo.
+Building universe (mode=nifty500)...
+Universe: Nifty 500 list -> 492 matched to tradeable Kite instruments (of 500 listed)
+Universe ready: 492 symbols.
+[background-alerts] loop started (every 15m during market hours)
+[background-alerts] episodic-pivot loop started (every 15m during market hours)
+[background-alerts] WSB loop started (every 15m during market hours, universe=nifty50)
+[background-alerts] breakout-radar loop started (every 5m during market hours)
+[job] 24 scan route(s) run as background jobs.
+[startup] Scans paused until 9:15 AM Mon - live tabs keep their last data.
+ * Debugger is active!
+ * Debugger PIN: 439-096-475
+ * Detected change in 'C:\\Users\\LENOVO\\code\\trading-platform\\scanner\\test_darvax_telegram_alerts.py', reloading
+Warming Sector Analysis cache...
+  [warn] no Kite index instrument matched for sector 'NIFTY PVT BANK' — skipping. Check config.SECTOR_INDEX_NAMES against your Kite instrument dump if this sector matters to you.
+  [warn] no Kite index instrument matched for sector 'NIFTY MEDIA' — skipping. Check config.SECTOR_INDEX_NAMES against your Kite instrument dump if this sector matters to you.
+  [warn] no Kite index instrument matched for sector 'NIFTY HEALTHCARE' — skipping. Check config.SECTOR_INDEX_NAMES against your Kite instrument dump if this sector matters to you.
+  [warn] no Kite index instrument matched for sector 'NIFTY CONSUMER DURABLES' — skipping. Check config.SECTOR_INDEX_NAMES against your Kite instrument dump if this sector matters to you.
+  [warn] no Kite index instrument matched for sector 'NIFTY OIL AND GAS' — skipping. Check config.SECTOR_INDEX_NAMES against your Kite instrument dump if this sector matters to you.
+ * Restarting with stat
+Connecting market data (requested: yahoo)...
+[info] Using Yahoo Finance for market data (free; quotes may be delayed, no live option prices).
+Market data source: yahoo.
+Building universe (mode=nifty500)...
+Universe: Nifty 500 list -> 492 matched to tradeable Kite instruments (of 500 listed)
+Universe ready: 492 symbols.
+[background-alerts] loop started (every 15m during market hours)
+[background-alerts] episodic-pivot loop started (every 15m during market hours)
+[background-alerts] WSB loop started (every 15m during market hours, universe=nifty50)
+[background-alerts] breakout-radar loop started (every 5m during market hours)
+[job] 24 scan route(s) run as background jobs.
+[startup] Scans paused until 9:15 AM Mon - live tabs keep their last data.
+ * Debugger is active!
+ * Debugger PIN: 439-096-475
+ * Detected change in 'C:\\Users\\LENOVO\\code\\trading-platform\\scanner\\darvax.py', reloading
+ * Restarting with stat
+Connecting market data (requested: yahoo)...
+[info] Using Yahoo Finance for market data (free; quotes may be delayed, no live option prices).
+Market data source: yahoo.
+Building universe (mode=nifty500)...
+Universe: Nifty 500 list -> 492 matched to tradeable Kite instruments (of 500 listed)
+Universe ready: 492 symbols.
+[background-alerts] loop started (every 15m during market hours)
+[background-alerts] episodic-pivot loop started (every 15m during market hours)
+[background-alerts] WSB loop started (every 15m during market hours, universe=nifty50)
+[background-alerts] breakout-radar loop started (every 5m during market hours)
+[job] 24 scan route(s) run as background jobs.
+[startup] Scans paused until 9:15 AM Mon - live tabs keep their last data.
+ * Debugger is active!
+ * Debugger PIN: 439-096-475
+ * Detected change in 'C:\\Users\\LENOVO\\code\\trading-platform\\scanner\\test_darvax_telegram_alerts.py', reloading
+ * Restarting with stat
+Connecting market data (requested: yahoo)...
+[info] Using Yahoo Finance for market data (free; quotes may be delayed, no live option prices).
+Market data source: yahoo.
+Building universe (mode=nifty500)...
+Universe: Nifty 500 list -> 492 matched to tradeable Kite instruments (of 500 listed)
+Universe ready: 492 symbols.
+[background-alerts] loop started (every 15m during market hours)
+[background-alerts] episodic-pivot loop started (every 15m during market hours)
+[background-alerts] WSB loop started (every 15m during market hours, universe=nifty50)
+[background-alerts] breakout-radar loop started (every 5m during market hours)
+[job] 24 scan route(s) run as background jobs.
+[startup] Scans paused until 9:15 AM Mon - live tabs keep their last data.
+ * Debugger is active!
+ * Debugger PIN: 439-096-475
+127.0.0.1 - - [12/Dec/2026 00:12:04] "GET /api/scan_sector HTTP/1.1" 202 -
+127.0.0.1 - - [12/Dec/2026 00:12:29] "GET /api/job/1144a6f884a3 HTTP/1.1" 202 -
+Warming Sector Analysis cache...
+  [warn] no Kite index instrument matched for sector 'NIFTY PVT BANK' — skipping. Check config.SECTOR_INDEX_NAMES against your Kite instrument dump if this sector matters to you.
+  [warn] no Kite index instrument matched for sector 'NIFTY MEDIA' — skipping. Check config.SECTOR_INDEX_NAMES against your Kite instrument dump if this sector matters to you.
+  [warn] no Kite index instrument matched for sector 'NIFTY HEALTHCARE' — skipping. Check config.SECTOR_INDEX_NAMES against your Kite instrument dump if this sector matters to you.
+  [warn] no Kite index instrument matched for sector 'NIFTY CONSUMER DURABLES' — skipping. Check config.SECTOR_INDEX_NAMES against your Kite instrument dump if this sector matters to you.
+  [warn] no Kite index instrument matched for sector 'NIFTY OIL AND GAS' — skipping. Check config.SECTOR_INDEX_NAMES against your Kite instrument dump if this sector matters to you.
+Sector Analysis ready: 10 sector(s).
+[job] /api/scan_sector finished in 53s (background)
+127.0.0.1 - - [12/Dec/2026 00:12:32] "GET /api/job/1144a6f884a3 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:12:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:13:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:14:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:15:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:16:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:17:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:18:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:19:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:19:51] "GET /api/stockchart/SWIGGY HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:20:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:21:09] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:22:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:23:09] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:24:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:25:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:26:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:27:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:28:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:29:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:30:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:31:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:32:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:33:09] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:33:37] "GET /api/stockchart/BHEL HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 00:33:41] "GET /api/stockchart/JSWENERGY HTTP/1.1" 200 -
+==== Sat 12/12/2026  7:41:50.69 - START ==== 
+Connecting market data (requested: yahoo)...
+[info] Using Yahoo Finance for market data (free; quotes may be delayed, no live option prices).
+Market data source: yahoo.
+Building universe (mode=nifty500)...
+Universe: Nifty 500 list -> 492 matched to tradeable Kite instruments (of 500 listed)
+Universe ready: 492 symbols.
+[background-alerts] loop started (every 15m during market hours)
+[background-alerts] episodic-pivot loop started (every 15m during market hours)
+[background-alerts] WSB loop started (every 15m during market hours, universe=nifty50)
+[background-alerts] breakout-radar loop started (every 5m during market hours)
+[job] 24 scan route(s) run as background jobs.
+ * Serving Flask app 'app'
+ * Debug mode: off
+[startup] Scans paused until 9:15 AM Mon - live tabs keep their last data.
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://10.83.108.133:5000
+Press CTRL+C to quit
+^C==== Sat 12/12/2026 11:27:30.38 - START ==== 
+Connecting market data (requested: yahoo)...
+[info] Using Yahoo Finance for market data (free; quotes may be delayed, no live option prices).
+Market data source: yahoo.
+Building universe (mode=nifty500)...
+Universe: Nifty 500 list -> 492 matched to tradeable Kite instruments (of 500 listed)
+Universe ready: 492 symbols.
+[background-alerts] loop started (every 15m during market hours)
+[background-alerts] episodic-pivot loop started (every 15m during market hours)
+[background-alerts] WSB loop started (every 15m during market hours, universe=nifty50)
+[background-alerts] breakout-radar loop started (every 5m during market hours)
+[job] 24 scan route(s) run as background jobs.
+ * Serving Flask app 'app'
+ * Debug mode: off
+[startup] Scans paused until 9:15 AM Mon - live tabs keep their last data.
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://10.83.108.133:5000
+Press CTRL+C to quit
+127.0.0.1 - - [12/Dec/2026 11:33:23] "GET / HTTP/1.1" 401 -
+127.0.0.1 - - [12/Dec/2026 11:33:25] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 11:33:25] "GET /static/jobfetch.js HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 11:33:25] "GET /static/swingedge.css HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 11:33:25] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 11:33:25] "GET /static/stockchart.js HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 11:33:26] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [12/Dec/2026 11:33:50] "GET /api/scan_sector HTTP/1.1" 202 -
+Warming Sector Analysis cache...
+  [warn] no Kite index instrument matched for sector 'NIFTY PVT BANK' � skipping. Check config.SECTOR_INDEX_NAMES against your Kite instrument dump if this sector matters to you.
+  [warn] no Kite index instrument matched for sector 'NIFTY MEDIA' � skipping. Check config.SECTOR_INDEX_NAMES against your Kite instrument dump if this sector matters to you.
+  [warn] no Kite index instrument matched for sector 'NIFTY HEALTHCARE' � skipping. Check config.SECTOR_INDEX_NAMES against your Kite instrument dump if this sector matters to you.
+  [warn] no Kite index instrument matched for sector 'NIFTY CONSUMER DURABLES' � skipping. Check config.SECTOR_INDEX_NAMES against your Kite instrument dump if this sector matters to you.
+  [warn] no Kite index instrument matched for sector 'NIFTY OIL AND GAS' � skipping. Check config.SECTOR_INDEX_NAMES against your Kite instrument dump if this sector matters to you.
+Warming Sector Analysis cache...
+  [warn] no Kite index instrument matched for sector 'NIFTY PVT BANK' � skipping. Check config.SECTOR_INDEX_NAMES against your Kite instrument dump if this sector matters to you.
+  [warn] no Kite index instrument matched for sector 'NIFTY MEDIA' � skipping. Check config.SECTOR_INDEX_NAMES against your Kite instrument dump if this sector matters to you.
+  [warn] no Kite index instrument matched for sector 'NIFTY HEALTHCARE' � skipping. Check config.SECTOR_INDEX_NAMES against your Kite instrument dump if this sector matters to you.
+  [warn] no Kite index instrument matched for sector 'NIFTY CONSUMER DURABLES' � skipping. Check config.SECTOR_INDEX_NAMES against your Kite instrument dump if this sector matters to you.
+  [warn] no Kite index instrument matched for sector 'NIFTY OIL AND GAS' � skipping. Check config.SECTOR_INDEX_NAMES against your Kite instrument dump if this sector matters to you.
+Sector Analysis ready: 10 sector(s).
+Sector Analysis ready: 10 sector(s).
+[job] /api/scan_sector finished in 47s (background)
+127.0.0.1 - - [12/Dec/2026 11:34:12] "GET /api/scan_sector?refresh=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 11:34:12] "GET /api/job/2c1d9b864bca HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 11:35:25] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 11:37:25] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 11:39:25] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 11:41:25] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 11:43:25] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 11:45:25] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 11:47:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 11:49:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 11:50:34] "GET /api/scan_trending HTTP/1.1" 202 -
+127.0.0.1 - - [12/Dec/2026 11:50:59] "GET /api/job/583cd8bce40f HTTP/1.1" 202 -
+127.0.0.1 - - [12/Dec/2026 11:51:25] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 11:51:25] "GET /api/job/583cd8bce40f HTTP/1.1" 202 -
+Warming Trending Stocks by Sector cache...
+  [warn] no Kite index instrument matched for sector 'NIFTY PVT BANK' � skipping. Check config.SECTOR_INDEX_NAMES against your Kite instrument dump if this sector matters to you.
+  [warn] no Kite index instrument matched for sector 'NIFTY MEDIA' � skipping. Check config.SECTOR_INDEX_NAMES against your Kite instrument dump if this sector matters to you.
+  [warn] no Kite index instrument matched for sector 'NIFTY HEALTHCARE' � skipping. Check config.SECTOR_INDEX_NAMES against your Kite instrument dump if this sector matters to you.
+  [warn] no Kite index instrument matched for sector 'NIFTY CONSUMER DURABLES' � skipping. Check config.SECTOR_INDEX_NAMES against your Kite instrument dump if this sector matters to you.
+  [warn] no Kite index instrument matched for sector 'NIFTY OIL AND GAS' � skipping. Check config.SECTOR_INDEX_NAMES against your Kite instrument dump if this sector matters to you.
+Trending Stocks ready: 15 sector(s).
+[job] /api/scan_trending finished in 80s (background)
+127.0.0.1 - - [12/Dec/2026 11:51:29] "GET /api/job/583cd8bce40f HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 11:53:25] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 11:55:25] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 11:56:36] "GET /api/custom_baskets HTTP/1.1" 202 -
+127.0.0.1 - - [12/Dec/2026 11:57:01] "GET /api/job/cc405011622d HTTP/1.1" 202 -
+Warming Custom Sector Baskets cache...
+  [warn] custom_baskets: symbol 'STLTECH' not found in Kite NSE instruments
+  [warn] custom_baskets: symbol 'HFCL' not found in Kite NSE instruments
+  [warn] custom_baskets: symbol 'SIFY' not found in Kite NSE instruments
+Custom Sector Baskets ready: 6 basket(s).
+[job] /api/custom_baskets finished in 55s (background)
+127.0.0.1 - - [12/Dec/2026 11:57:06] "GET /api/job/cc405011622d HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 11:57:25] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 11:59:25] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 11:59:28] "GET /api/episodic_pivot?universe=nifty50 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 11:59:35] "GET /api/episodic_pivot?universe=nifty100 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 11:59:40] "GET /api/stockchart/ENRIN HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 11:59:49] "GET /s2chart/ENRIN HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 11:59:49] "GET /static/jobfetch.js HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 11:59:49] "GET /static/swingedge.css HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 11:59:49] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 11:59:50] "GET /api/s2chart/ENRIN HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:00:30] "GET /api/stockchart/BAJAJHLDNG HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:00:34] "GET /s2chart/BAJAJHLDNG HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:00:34] "GET /static/jobfetch.js HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 12:00:34] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 12:00:34] "GET /static/swingedge.css HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 12:00:35] "GET /api/s2chart/BAJAJHLDNG HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:01:25] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:03:23] "GET /api/stockchart/POWERINDIA HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:03:25] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:03:26] "GET /s2chart/POWERINDIA HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:03:26] "GET /static/jobfetch.js HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 12:03:26] "GET /static/swingedge.css HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 12:03:26] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 12:03:26] "GET /api/s2chart/POWERINDIA HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:05:25] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:05:26] "GET /api/episodic_pivot?universe=fno HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:05:27] "GET /api/episodic_pivot?universe=nifty500 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:05:29] "GET /api/episodic_pivot?universe=nifty200 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:07:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:09:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:11:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:13:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:15:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:17:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:19:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:21:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:23:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:25:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:27:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:29:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:31:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:33:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:35:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:37:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:39:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:41:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:43:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:45:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:47:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:49:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:51:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:53:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:55:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:57:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 12:59:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 13:01:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 13:03:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 13:05:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 13:07:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 13:09:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 13:11:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 13:13:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 13:15:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 13:17:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 13:19:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 13:21:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 13:23:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 13:25:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 13:27:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 13:29:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 13:31:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 13:33:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 13:35:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 13:37:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 13:39:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 13:41:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 13:43:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 13:45:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 13:47:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 13:49:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 13:51:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 13:53:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 13:55:25] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 13:55:57] "GET /api/tracked HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 13:56:18] "GET /api/scan_breakout_radar?universe=fno HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 13:56:23] "GET /api/stockchart/BHEL HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 13:56:27] "GET /s2chart/BHEL HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 13:56:27] "GET /static/swingedge.css HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 13:56:27] "GET /static/jobfetch.js HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 13:56:27] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 13:56:27] "GET /api/s2chart/BHEL HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 13:56:32] "GET /api/stockchart/BHEL?tf=15m HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 13:56:42] "GET /api/stockchart/BHEL?tf=5m HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 13:57:25] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 13:59:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 14:01:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 14:02:34] "GET /api/darvax?universe=nifty200&timeframe=daily HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 14:02:51] "GET /darvax-chart/MOTILALOFS HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 14:02:51] "GET /static/jobfetch.js HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 14:02:51] "GET /static/swingedge.css HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 14:02:51] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 14:02:51] "GET /api/darvax/chart/MOTILALOFS?tf=daily HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 14:03:09] "GET /darvax-chart/MOTILALOFS?tf=weekly HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 14:03:09] "GET /static/jobfetch.js HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 14:03:09] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 14:03:09] "GET /static/swingedge.css HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 14:03:11] "GET /api/darvax/chart/MOTILALOFS?tf=weekly HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 14:03:15] "GET /darvax-chart/MOTILALOFS HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 14:03:15] "GET /static/jobfetch.js HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 14:03:15] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 14:03:15] "GET /static/swingedge.css HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 14:03:15] "GET /api/darvax/chart/MOTILALOFS?tf=daily HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 14:03:25] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 14:04:31] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 14:05:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 14:06:31] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 14:07:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 14:08:31] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 14:09:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 14:10:31] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 14:11:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 14:12:31] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 14:13:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 14:14:31] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 14:15:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 14:16:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 14:17:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 14:18:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 14:19:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 14:20:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 14:21:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 14:22:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 14:23:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 14:24:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 14:25:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 14:26:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 14:27:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 14:28:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 14:29:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 14:30:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 14:31:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 15:55:14] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 15:55:14] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 15:55:14] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:08:42] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:10:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:12:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:14:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:16:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:18:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:20:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:22:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:24:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:26:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:28:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:30:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:32:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:34:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:36:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:38:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:40:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:42:31] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:44:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:46:36] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:48:36] "GET /api/scan_sector HTTP/1.1" 200 -
+==== Sat 12/12/2026 16:50:16.65 - STOPPED ==== 
+==== Sat 12/12/2026 16:50:18.44 - START ==== 
+Connecting market data (requested: yahoo)...
+[info] Using Yahoo Finance for market data (free; quotes may be delayed, no live option prices).
+Market data source: yahoo.
+Building universe (mode=nifty500)...
+Universe: Nifty 500 list -> 492 matched to tradeable Kite instruments (of 500 listed)
+Universe ready: 492 symbols.
+[background-alerts] loop started (every 15m during market hours)
+[background-alerts] episodic-pivot loop started (every 15m during market hours)
+[background-alerts] WSB loop started (every 15m during market hours, universe=nifty50)
+[background-alerts] breakout-radar loop started (every 5m during market hours)
+[job] 23 scan route(s) run as background jobs.
+ * Serving Flask app 'app'
+ * Debug mode: off
+[startup] Scans paused until 9:15 AM Mon - live tabs keep their last data.
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://10.83.108.133:5000
+Press CTRL+C to quit
+127.0.0.1 - - [12/Dec/2026 16:50:35] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:50:35] "GET /static/swingedge.css HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 16:50:35] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 16:50:35] "GET /static/jobfetch.js HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 16:50:35] "GET /static/stockchart.js HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 16:50:43] "GET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1" 404 -
+127.0.0.1 - - [12/Dec/2026 16:50:44] "GET /static/swingedge.css HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 16:50:47] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:50:47] "GET /static/jobfetch.js HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:50:47] "GET /static/velakit.js HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:50:47] "GET /static/swingedge.css HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:50:47] "GET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1" 404 -
+127.0.0.1 - - [12/Dec/2026 16:50:47] "GET /static/stockchart.js HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:50:48] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [12/Dec/2026 16:50:58] "GET /api/scan_sector HTTP/1.1" 202 -
+127.0.0.1 - - [12/Dec/2026 16:51:01] "GET /api/scan_sector HTTP/1.1" 202 -
+127.0.0.1 - - [12/Dec/2026 16:51:13] "GET /api/scan_sector HTTP/1.1" 202 -
+Warming Sector Analysis cache...
+  [warn] no Kite index instrument matched for sector 'NIFTY PVT BANK' � skipping. Check config.SECTOR_INDEX_NAMES against your Kite instrument dump if this sector matters to you.
+  [warn] no Kite index instrument matched for sector 'NIFTY MEDIA' � skipping. Check config.SECTOR_INDEX_NAMES against your Kite instrument dump if this sector matters to you.
+  [warn] no Kite index instrument matched for sector 'NIFTY HEALTHCARE' � skipping. Check config.SECTOR_INDEX_NAMES against your Kite instrument dump if this sector matters to you.
+  [warn] no Kite index instrument matched for sector 'NIFTY CONSUMER DURABLES' � skipping. Check config.SECTOR_INDEX_NAMES against your Kite instrument dump if this sector matters to you.
+  [warn] no Kite index instrument matched for sector 'NIFTY OIL AND GAS' � skipping. Check config.SECTOR_INDEX_NAMES against your Kite instrument dump if this sector matters to you.
+Warming Sector Analysis cache...
+  [warn] no Kite index instrument matched for sector 'NIFTY PVT BANK' � skipping. Check config.SECTOR_INDEX_NAMES against your Kite instrument dump if this sector matters to you.
+  [warn] no Kite index instrument matched for sector 'NIFTY MEDIA' � skipping. Check config.SECTOR_INDEX_NAMES against your Kite instrument dump if this sector matters to you.
+  [warn] no Kite index instrument matched for sector 'NIFTY HEALTHCARE' � skipping. Check config.SECTOR_INDEX_NAMES against your Kite instrument dump if this sector matters to you.
+  [warn] no Kite index instrument matched for sector 'NIFTY CONSUMER DURABLES' � skipping. Check config.SECTOR_INDEX_NAMES against your Kite instrument dump if this sector matters to you.
+  [warn] no Kite index instrument matched for sector 'NIFTY OIL AND GAS' � skipping. Check config.SECTOR_INDEX_NAMES against your Kite instrument dump if this sector matters to you.
+Sector Analysis ready: 10 sector(s).
+[job] /api/scan_sector finished in 55s (background)
+127.0.0.1 - - [12/Dec/2026 16:51:28] "GET /api/job/6c98d5a2e33a HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:51:28] "GET /api/scan_sector?refresh=1 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:51:35] "GET /api/scan_breakout_radar?universe=fno HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:52:48] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:54:48] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:56:23] "GET /api/stock_for_day?universe=nifty100 HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:56:48] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:58:00] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 16:58:00] "GET /static/jobfetch.js HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 16:58:00] "GET /static/velakit.js HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 16:58:00] "GET /static/stockchart.js HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 16:58:00] "GET /static/swingedge.css HTTP/1.1" 304 -
+127.0.0.1 - - [12/Dec/2026 16:58:00] "GET /api/scan_sector HTTP/1.1" 200 -
+127.0.0.1 - - [12/Dec/2026 17:00:00] "GET /api/scan_sector HTTP/1.1" 200 -
